@@ -10,6 +10,7 @@ import { releaseProviderKinds } from "@homarr/definitions";
 import { releasesRequestHandler } from "@homarr/request-handler/releases";
 
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { assertPublicHttpUrlAsync } from "../../services/public-url";
 import { throwIfActionForbiddenAsync } from "../board/board-access";
 
 const logger = createLogger({ module: "releasesRouter" });
@@ -89,13 +90,21 @@ export const releasesRouter = createTRPCRouter({
           const repositoryId = repository.id ?? repository.identifier;
           const savedRepo = savedRepos.get(`${repository.provider}:${repository.identifier}`);
           try {
+            // A provider URL that is not stored on the item comes straight from
+            // the caller and must never point at a private, loopback or
+            // link-local target (Emkraan/homelab-stacks#4959, APP-04).
+            const effectiveProviderUrl = savedRepo?.providerUrl ?? repository.providerUrl;
+            if (effectiveProviderUrl && savedRepo?.providerUrl === undefined) {
+              await assertPublicHttpUrlAsync(effectiveProviderUrl);
+            }
+
             const response = await releasesRequestHandler
               .handler({
                 id: repositoryId,
                 provider: repository.provider,
                 identifier: repository.identifier,
                 versionRegex: formatVersionFilterRegex(repository.versionFilter),
-                providerUrl: savedRepo?.providerUrl ?? repository.providerUrl,
+                providerUrl: effectiveProviderUrl,
                 token: savedRepo ? tokensByProvider.get(repository.provider) : undefined,
               })
               .getDataAsync();
