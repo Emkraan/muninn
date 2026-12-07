@@ -39,7 +39,7 @@ services:
       - REDIS_HOST=redis
       - REDIS_PORT=6379
       - REDIS_DATABASE_INDEX=1
-      - AUTH_PROVIDERS=credentials,oidc
+      - AUTH_PROVIDERS=oidc
       - AUTH_COOKIE_PREFIX=homarr
       # OIDC via Authentik (issuer = the Authentik 'muninn' application).
       - AUTH_OIDC_CLIENT_ID=RGzAocEnrFcgXESW4jM3mYKexneKKrn0LMCE9G4E
