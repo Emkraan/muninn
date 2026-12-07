@@ -23,8 +23,17 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     sed -i 's/nodeLinker: isolated/nodeLinker: hoisted/' pnpm-workspace.yaml
 
 COPY . .
+# pnpm 11.28+ asks for interactive confirmation before purging the node_modules
+# written by the isolated-linker `pnpm fetch` step above (the fetch workaround
+# flips the linker back to hoisted here). A Docker build has no TTY, so the
+# prompt aborts with ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY. pnpm's
+# documented answer is to run as CI; the build step below already declares the
+# same value via ARG CI. ENV scope stays in this builder stage.
+ENV CI=true
 # Follow the pnpm fetch pattern from https://pnpm.io/cli/fetch
-# --frozen-lockfile is omitted as recommended by the pnpm fetch docs
+# --frozen-lockfile is omitted as recommended by the pnpm fetch docs; note that
+# CI=true makes pnpm default frozen-lockfile to true, which is the stricter,
+# CI-appropriate behavior while keeping the flag omitted as the docs advise.
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --recursive
 
