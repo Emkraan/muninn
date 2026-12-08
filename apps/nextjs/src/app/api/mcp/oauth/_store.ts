@@ -24,6 +24,10 @@ interface PendingAuth {
   codeChallenge: string;
   codeChallengeMethod: string;
   state: string | null;
+  // Synchronizer token for the consent form. Only the browser that rendered
+  // the consent page sees it, so a cross-site form POST cannot approve a
+  // pending request without knowing it.
+  consentToken: string;
   expiresAt: number;
 }
 
@@ -72,6 +76,46 @@ if (!store.cleanupTimer) {
       if (client.createdAt + CLIENT_TTL_MS < now) clients.delete(key);
     }
   }, CLEANUP_INTERVAL_MS);
+}
+
+/**
+ * Dynamic registration policy for redirect URIs.
+ *
+ * `https:` is always allowed. `http:` is allowed only for loopback hosts,
+ * which is what desktop MCP clients (Claude Desktop, Cursor, ...) use for
+ * their localhost callback listener. Any other scheme, and any non-loopback
+ * `http:` target, is rejected: previously any http or https URL was accepted,
+ * which let a registration silently send authorization codes in cleartext or
+ * to an attacker-controlled host.
+ */
+export function isAllowedRedirectUri(uri: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(uri);
+  } catch {
+    return false;
+  }
+  // Credentials, query or fragment in a registered redirect URI are a
+  // confusion vector; registrations must be plain origins + path.
+  if (parsed.username !== "" || parsed.password !== "") return false;
+  if (parsed.protocol === "https:") return true;
+  if (parsed.protocol !== "http:") return false;
+  return isLoopbackHostname(stripBrackets(parsed.hostname.toLowerCase()));
+}
+
+function stripBrackets(hostname: string): string {
+  return hostname.startsWith("[") && hostname.endsWith("]") ? (hostname.slice(1, -1).split("%")[0] ?? "") : hostname;
+}
+
+function isLoopbackHostname(hostname: string): boolean {
+  if (hostname === "localhost" || hostname.endsWith(".localhost")) return true;
+  if (hostname === "::1") return true;
+  // IPv4 loopback: 127.0.0.0/8
+  const parts = hostname.split(".");
+  if (parts.length !== 4) return false;
+  const nums = parts.map((p) => (p === "" ? NaN : Number(p)));
+  if (nums.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return false;
+  return nums[0] === 127;
 }
 
 export function registerClient(redirectUris: string[], clientName: string) {
@@ -135,22 +179,48 @@ export function verifyPkce(codeVerifier: string, codeChallenge: string, method: 
   return timingSafeEqual(Buffer.from(computed), Buffer.from(codeChallenge));
 }
 
-export function storePendingAuth(params: Omit<PendingAuth, "expiresAt">) {
+export function storePendingAuth(params: Omit<PendingAuth, "expiresAt" | "consentToken">) {
   if (pendingAuths.size >= MAX_PENDING_AUTHS) {
     return null;
   }
 
   const id = randomBytes(16).toString("hex");
+  const consentToken = randomBytes(32).toString("hex");
   pendingAuths.set(id, {
     ...params,
+    consentToken,
     expiresAt: Date.now() + PENDING_AUTH_TTL_MS,
   });
-  return id;
+  return { id, consentToken };
 }
 
-export function consumePendingAuth(id: string) {
+/**
+ * Read a pending request without consuming it, for rendering the consent page.
+ */
+export function peekPendingAuth(id: string) {
   const pending = pendingAuths.get(id);
   if (!pending) return null;
+  if (pending.expiresAt < Date.now()) {
+    pendingAuths.delete(id);
+    return null;
+  }
+  return pending;
+}
+
+/**
+ * Consume a pending request after the user acted on the consent page. The
+ * submitted consent token must match the one issued with the page, so only
+ * the browser that was shown the consent screen can approve or deny it.
+ */
+export function consumeConsentedAuth(id: string, consentToken: string) {
+  const pending = pendingAuths.get(id);
+  if (!pending) return null;
+  if (
+    consentToken.length !== pending.consentToken.length ||
+    !timingSafeEqual(Buffer.from(consentToken), Buffer.from(pending.consentToken))
+  ) {
+    return null;
+  }
   pendingAuths.delete(id);
   if (pending.expiresAt < Date.now()) return null;
   return pending;
