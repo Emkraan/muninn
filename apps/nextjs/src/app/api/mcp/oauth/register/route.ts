@@ -1,4 +1,4 @@
-import { registerClient } from "../_store";
+import { registerClient, isAllowedRedirectUri } from "../_store";
 
 interface RateLimitStore {
   attempts: Map<string, { count: number; resetAt: number }>;
@@ -35,15 +35,6 @@ function getClientIp(req: Request): string {
   return forwarded?.split(",")[0]?.trim() ?? "unknown";
 }
 
-function isValidRedirectUri(uri: string): boolean {
-  try {
-    const parsed = new URL(uri);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
-
 export async function POST(req: Request) {
   const ip = getClientIp(req);
   const now = Date.now();
@@ -78,10 +69,13 @@ export async function POST(req: Request) {
     );
   }
 
-  const validUris = redirectUris.filter((uri): uri is string => typeof uri === "string" && isValidRedirectUri(uri));
+  const validUris = redirectUris.filter((uri): uri is string => typeof uri === "string" && isAllowedRedirectUri(uri));
   if (validUris.length !== redirectUris.length) {
     return Response.json(
-      { error: "invalid_client_metadata", error_description: "All redirect_uris must be valid http or https URLs" },
+      {
+        error: "invalid_client_metadata",
+        error_description: "redirect_uris must be https URLs, or http URLs on a loopback host (localhost or 127.x.x.x)",
+      },
       { status: 400 },
     );
   }
