@@ -23,6 +23,8 @@ jobs:
     uses: Emkraan/.github/.github/workflows/reusable-pr-check.yml@main
     with:
       runs-on: '["ubuntu-latest"]'
+      # Upstream Homarr text, kept verbatim: the fork's CHANGELOG and the upstream-derived nextjs README.
+      dash-exclude: CHANGELOG.md apps/nextjs/README.md
 
   check:
     name: Typecheck
