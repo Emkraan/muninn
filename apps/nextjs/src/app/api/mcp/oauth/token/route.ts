@@ -6,9 +6,14 @@ import { createLogger } from "@homarr/core/infrastructure/logs";
 import { db } from "@homarr/db";
 import { apiKeys } from "@homarr/db/schema";
 
-import { consumeAuthCode, verifyPkce } from "../_store";
+import { consumeAuthCode, getClient, verifyPkce } from "../_store";
 
 const logger = createLogger({ module: "mcpOAuthToken" });
+
+// OAuth-issued API keys are long-lived enough that desktop MCP clients do not
+// re-auth on every restart, but never immortal: an forgotten or leaked key
+// self-retires. The client can re-run its auth flow at any time.
+const OAUTH_API_KEY_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 interface RateLimitStore {
   failures: Map<string, { count: number; resetAt: number }>;
@@ -121,10 +126,13 @@ export async function POST(req: Request) {
     const randomToken = generateSecureRandomToken(24);
     const hashedToken = await hashPasswordAsync(randomToken);
 
+    const client = getClient(authCode.clientId);
     await db.insert(apiKeys).values({
       id,
       apiKey: hashedToken,
       userId: authCode.userId,
+      name: `MCP OAuth - ${client?.clientName ?? "unknown client"}`.slice(0, 256),
+      expiresAt: new Date(Date.now() + OAUTH_API_KEY_TTL_MS),
     });
 
     const accessToken = `${id}.${randomToken}`;
