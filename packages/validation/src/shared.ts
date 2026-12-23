@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { widgetOptionsRecordSchema } from "./any-value";
+
 import { integrationKinds, widgetKinds } from "@homarr/definitions";
 
 import { zodEnumFromArray } from "./enums";
@@ -40,7 +42,7 @@ export const sharedItemSchema = z.object({
 export const commonItemSchema = z
   .object({
     kind: zodEnumFromArray(widgetKinds),
-    options: z.record(z.string(), z.unknown()),
+    options: widgetOptionsRecordSchema,
   })
   .and(sharedItemSchema);
 

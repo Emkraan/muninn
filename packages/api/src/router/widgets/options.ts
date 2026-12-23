@@ -2,6 +2,8 @@ import { TRPCError } from "@trpc/server";
 import SuperJSON from "superjson";
 import { z } from "zod/v4";
 
+import { widgetOptionsRecordSchema } from "@homarr/validation/any-value";
+
 import { eq } from "@homarr/db";
 import { getServerSettingsAsync } from "@homarr/db/queries";
 import { boards, items } from "@homarr/db/schema";
@@ -53,7 +55,7 @@ export const optionsRouter = createTRPCRouter({
       z.object({
         itemId: z.string(),
         boardId: z.string(),
-        newOptions: z.record(z.string(), z.unknown()),
+        newOptions: widgetOptionsRecordSchema,
       }),
     )
     .output(documentedOutput(z.void()))

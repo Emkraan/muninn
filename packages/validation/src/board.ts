@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { widgetOptionsRecordSchema } from "./any-value";
+
 import {
   backgroundImageAttachments,
   backgroundImageRepeats,
@@ -131,6 +133,6 @@ export const boardSummarySchema = z.object({
 export const addItemToBoardSchema = z.object({
   boardId: z.string(),
   kind: zodEnumFromArray(widgetKinds),
-  options: z.record(z.string(), z.unknown()).default({}),
+  options: widgetOptionsRecordSchema.default({}),
   integrationIds: z.array(z.string()).default([]),
 });

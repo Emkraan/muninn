@@ -7,6 +7,7 @@ import { decryptSecret, encryptSecret } from "@homarr/common/server";
 import { customWidgetDefinitions, customWidgetSecrets } from "@homarr/db/schema";
 import { eq } from "@homarr/db";
 import { createLogger } from "@homarr/core/infrastructure/logs";
+import { anyValue } from "@homarr/validation/any-value";
 import {
   customWidgetAuthTypes,
   customWidgetCreateSchema,
@@ -65,7 +66,7 @@ export const customWidgetRouter = createTRPCRouter({
         protect: true,
       },
     })
-    .output(documentedOutput(z.record(z.string(), z.unknown())))
+    .output(documentedOutput(z.record(z.string(), anyValue("This answer is itself a JSON schema."))))
     .query(() => getImportJsonSchema()),
 
   all: protectedProcedure

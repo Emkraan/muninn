@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { widgetOptionsRecordSchema } from "@homarr/validation/any-value";
+
 import { boardPermissions, groupPermissionKeys, widgetKinds } from "@homarr/definitions";
 
 export const getPublicBoardsOutput = z.array(
@@ -54,7 +56,7 @@ export const getHomeBoardOutput = z.object({
   items: z.array(
     z.object({
       kind: z.enum(widgetKinds),
-      options: z.record(z.string(), z.unknown()),
+      options: widgetOptionsRecordSchema,
       id: z.string(),
       layouts: z.array(
         z.object({
@@ -136,7 +138,7 @@ export const getBoardByNameOutput = z.object({
   items: z.array(
     z.object({
       kind: z.enum(widgetKinds),
-      options: z.record(z.string(), z.unknown()),
+      options: widgetOptionsRecordSchema,
       id: z.string(),
       layouts: z.array(
         z.object({

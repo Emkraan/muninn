@@ -51,19 +51,19 @@
     "method": "GET",
     "path": "/api/health",
     "kind": "public",
-    "reason": "Health check."
+    "reason": "Health check, which tells whether the server answers."
   },
   {
     "method": "GET",
     "path": "/api/health/live",
     "kind": "public",
-    "reason": "Health check."
+    "reason": "Health check, which tells whether the server answers."
   },
   {
     "method": "GET",
     "path": "/api/health/ready",
     "kind": "public",
-    "reason": "Health check."
+    "reason": "Health check, which tells whether the server answers."
   },
   {
     "method": "GET",
@@ -327,6 +327,6 @@
     "method": "GET",
     "path": "/health",
     "kind": "public",
-    "reason": "Health check."
+    "reason": "Health check, which tells whether the server answers."
   }
 ]

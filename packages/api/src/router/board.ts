@@ -54,6 +54,7 @@ import {
 import { importOldmarrAsync } from "@homarr/old-import";
 import { importJsonFileSchema, oldmarrImportConfigurationSchema } from "@homarr/old-import/shared";
 import { oldmarrConfigSchema } from "@homarr/old-schema";
+import { anyValue, widgetOptionsRecordSchema } from "@homarr/validation/any-value";
 import {
   addItemToBoardSchema,
   boardByNameSchema,
@@ -90,7 +91,7 @@ import {
 // Defined above the router so the REST procedures can reference them; parseItem
 // (below) reuses outputItemSchema.
 const forKind = <T extends WidgetKind>(kind: T) =>
-  z.object({ kind: z.literal(kind), options: z.record(z.string(), z.unknown()) });
+  z.object({ kind: z.literal(kind), options: widgetOptionsRecordSchema });
 
 // A board item as returned to clients: a per-widget-kind union + the shared item
 // fields (id, per-layout grid position, integrations, advanced options).
@@ -142,7 +143,7 @@ const boardItemRefSchema = z.object({ id: z.string(), itemId: z.string() });
 const boardItemUpdateSchema = z.object({
   id: z.string(),
   itemId: z.string(),
-  options: z.record(z.string(), z.unknown()).optional(),
+  options: widgetOptionsRecordSchema.optional(),
   advancedOptions: sharedItemSchema.shape.advancedOptions.optional(),
   integrationIds: sharedItemSchema.shape.integrationIds.optional(),
   layouts: sharedItemSchema.shape.layouts.optional(),
@@ -1537,7 +1538,9 @@ export const boardRouter = createTRPCRouter({
     })
     .input(
       oldmarrImportConfigurationSchema.extend({
-        config: z.record(z.string(), z.unknown()).describe("The content of the exported JSON file."),
+        config: z
+          .record(z.string(), anyValue("The format belongs to old Homarr versions and is checked when it is read."))
+          .describe("The content of the exported JSON file."),
       }),
     )
     .output(z.void())

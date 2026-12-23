@@ -1,6 +1,11 @@
 import { z } from "zod/v4";
 
-import { groupPermissionKeys, integrationKinds, integrationPermissions } from "@homarr/definitions";
+import {
+  groupPermissionKeys,
+  integrationKinds,
+  integrationPermissions,
+  integrationSecretKinds,
+} from "@homarr/definitions";
 
 export const getKindsOutput = z.array(
   z.object({
@@ -110,31 +115,10 @@ export const getKindsOutput = z.array(
         z.literal("mediaOrganizer"),
       ]),
     ]),
-    requiredSecrets: z.union([
-      z.tuple([z.tuple([z.literal("apiKey")])]),
-      z.tuple([z.tuple([z.literal("username"), z.literal("password")])]),
-      z.tuple([z.tuple([z.literal("password")])]),
-      z.tuple([z.tuple([z.literal("apiKey")]), z.tuple([z.literal("username"), z.literal("password")])]),
-      z.tuple([z.tuple([]), z.tuple([z.literal("apiKey")])]),
-      z.tuple([z.tuple([z.literal("username"), z.literal("password")]), z.tuple([z.literal("apiKey")])]),
-      z.tuple([z.tuple([z.literal("apiKey")]), z.tuple([])]),
-      z.tuple([z.tuple([])]),
-      z.tuple([z.tuple([z.literal("username"), z.literal("tokenId"), z.literal("apiKey"), z.literal("realm")])]),
-      z.tuple([z.tuple([z.literal("opnsenseApiKey"), z.literal("opnsenseApiSecret")])]),
-      z.tuple([z.tuple([z.literal("topic")]), z.tuple([z.literal("topic"), z.literal("apiKey")])]),
-      z.tuple([z.tuple([z.literal("url")])]),
-      z.tuple([z.tuple([z.literal("patchmonApiKey"), z.literal("patchmonApiSecret")])]),
-      z.tuple([
-        z.tuple([]),
-        z.tuple([z.literal("slug")]),
-        z.tuple([z.literal("slug"), z.literal("apiKey")]),
-        z.tuple([z.literal("apiKey")]),
-      ]),
-      z.tuple([z.tuple([z.literal("username"), z.literal("password")]), z.tuple([])]),
-      z.tuple([z.tuple([z.literal("username"), z.literal("password")]), z.tuple([z.literal("apiKey")]), z.tuple([])]),
-      z.tuple([z.tuple([]), z.tuple([z.literal("username"), z.literal("password")]), z.tuple([z.literal("apiKey")])]),
-      z.tuple([z.tuple([]), z.tuple([z.literal("username"), z.literal("password")])]),
-    ]),
+    requiredSecrets: z
+      .array(z.array(z.enum(integrationSecretKinds)).readonly())
+      .readonly()
+      .describe("Each list is one way to sign in; an empty list means it also works without secrets."),
   }),
 );
 

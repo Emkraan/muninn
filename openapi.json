@@ -100,7 +100,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -121,7 +123,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -142,7 +146,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -163,7 +169,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -184,7 +192,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -205,7 +215,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -226,7 +238,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -247,7 +261,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -268,7 +284,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -289,7 +307,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -310,7 +330,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -331,7 +353,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -352,7 +376,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -373,7 +399,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -394,7 +422,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -415,7 +445,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -436,7 +468,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -457,7 +491,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -478,7 +514,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -499,7 +537,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -520,7 +560,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -541,7 +583,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -562,7 +606,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -583,7 +629,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -604,7 +652,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -625,7 +675,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -646,7 +698,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -667,7 +721,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -688,7 +744,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -709,7 +767,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -730,7 +790,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -751,7 +813,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -772,7 +836,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -793,7 +859,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -814,7 +882,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -835,7 +905,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -856,7 +928,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -877,7 +951,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -898,7 +974,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -919,7 +997,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -940,7 +1020,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -961,7 +1043,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -982,7 +1066,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1003,7 +1089,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1024,7 +1112,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1045,7 +1135,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1066,7 +1158,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1087,7 +1181,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1108,7 +1204,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1129,7 +1227,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1150,7 +1250,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1171,7 +1273,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1192,7 +1296,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -1213,7 +1319,9 @@
                           "type": "string"
                         },
                         "options": {
-                          "additionalProperties": {},
+                          "additionalProperties": {
+                            "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                          },
                           "propertyNames": {
                             "type": "string"
                           },
@@ -6102,7 +6210,9 @@
                             "type": "array"
                           },
                           "options": {
-                            "additionalProperties": {},
+                            "additionalProperties": {
+                              "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                            },
                             "propertyNames": {
                               "type": "string"
                             },
@@ -6890,7 +7000,9 @@
                             "type": "array"
                           },
                           "options": {
-                            "additionalProperties": {},
+                            "additionalProperties": {
+                              "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                            },
                             "propertyNames": {
                               "type": "string"
                             },
@@ -7253,7 +7365,9 @@
               "schema": {
                 "properties": {
                   "config": {
-                    "additionalProperties": {},
+                    "additionalProperties": {
+                      "x-any": "The format belongs to old Homarr versions and is checked when it is read."
+                    },
                     "description": "The content of the exported JSON file.",
                     "propertyNames": {
                       "type": "string"
@@ -7426,7 +7540,9 @@
                     "type": "string"
                   },
                   "options": {
-                    "additionalProperties": {},
+                    "additionalProperties": {
+                      "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                    },
                     "default": {},
                     "propertyNames": {
                       "type": "string"
@@ -8282,7 +8398,9 @@
                               "type": "string"
                             },
                             "options": {
-                              "additionalProperties": {},
+                              "additionalProperties": {
+                                "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                              },
                               "propertyNames": {
                                 "type": "string"
                               },
@@ -8987,7 +9105,9 @@
                     "type": "array"
                   },
                   "options": {
-                    "additionalProperties": {},
+                    "additionalProperties": {
+                      "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                    },
                     "propertyNames": {
                       "type": "string"
                     },
@@ -10808,15 +10928,8 @@
                     "type": "string"
                   },
                   "fileName": {
-                    "allOf": [
-                      {
-                        "pattern": "^[\\w\\-. ]+$"
-                      },
-                      {
-                        "pattern": "\\.(crt|pem)$"
-                      }
-                    ],
                     "description": "Name to store the certificate under, ending in .crt or .pem.",
+                    "pattern": "^[\\w\\-. ]+\\.(crt|pem)$",
                     "type": "string"
                   }
                 },
@@ -14002,7 +14115,9 @@
                     {
                       "additionalProperties": false,
                       "properties": {
-                        "displayData": {},
+                        "displayData": {
+                          "x-any": "What the address answers, after the display settings."
+                        },
                         "rawResponse": {
                           "type": "string"
                         },
@@ -14127,7 +14242,9 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "additionalProperties": {},
+                  "additionalProperties": {
+                    "x-any": "This answer is itself a JSON schema."
+                  },
                   "propertyNames": {
                     "type": "string"
                   },
@@ -14219,7 +14336,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "description": "The data of the address the widget reads, after its own display settings."
+                  "x-any": "The data of the address the widget reads, after its own display settings."
                 }
               }
             },
@@ -14585,7 +14702,9 @@
                       ]
                     },
                     "displayConfig": {
-                      "additionalProperties": {},
+                      "additionalProperties": {
+                        "x-any": "Each display type has its own settings; get_custom_widget_schema describes them."
+                      },
                       "propertyNames": {
                         "type": "string"
                       },
@@ -15680,7 +15799,9 @@
                       ]
                     },
                     "displayConfig": {
-                      "additionalProperties": {},
+                      "additionalProperties": {
+                        "x-any": "Each display type has its own settings; get_custom_widget_schema describes them."
+                      },
                       "propertyNames": {
                         "type": "string"
                       },
@@ -19969,402 +20090,34 @@
                         "type": "string"
                       },
                       "requiredSecrets": {
-                        "anyOf": [
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
+                        "description": "Each list is one way to sign in; an empty list means it also works without secrets.",
+                        "items": {
+                          "items": {
+                            "enum": [
+                              "apiKey",
+                              "username",
+                              "password",
+                              "tokenId",
+                              "realm",
+                              "personalAccessToken",
+                              "topic",
+                              "opnsenseApiKey",
+                              "opnsenseApiSecret",
+                              "patchmonApiKey",
+                              "patchmonApiSecret",
+                              "url",
+                              "privateKey",
+                              "githubAppId",
+                              "githubInstallationId",
+                              "slug"
                             ],
-                            "type": "array"
+                            "type": "string"
                           },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "username",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "password",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "password",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "username",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "password",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "username",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "password",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "username",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "tokenId",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "realm",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "opnsenseApiKey",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "opnsenseApiSecret",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "topic",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "topic",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "url",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "patchmonApiKey",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "patchmonApiSecret",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "slug",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "slug",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "username",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "password",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "username",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "password",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "username",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "password",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "apiKey",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          },
-                          {
-                            "prefixItems": [
-                              {
-                                "prefixItems": [],
-                                "type": "array"
-                              },
-                              {
-                                "prefixItems": [
-                                  {
-                                    "const": "username",
-                                    "type": "string"
-                                  },
-                                  {
-                                    "const": "password",
-                                    "type": "string"
-                                  }
-                                ],
-                                "type": "array"
-                              }
-                            ],
-                            "type": "array"
-                          }
-                        ]
+                          "readOnly": true,
+                          "type": "array"
+                        },
+                        "readOnly": true,
+                        "type": "array"
                       }
                     },
                     "required": [
@@ -37890,7 +37643,9 @@
                     "type": "string"
                   },
                   "newOptions": {
-                    "additionalProperties": {},
+                    "additionalProperties": {
+                      "x-any": "Each kind of widget has its own options; get_board returns the ones in use."
+                    },
                     "propertyNames": {
                       "type": "string"
                     },

@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { anyValue } from "@homarr/validation/any-value";
+
 export const allOutput = z.array(
   z.object({
     id: z.string(),
@@ -27,7 +29,10 @@ export const allOutput = z.array(
 
 export const byIdOutput = z.object({
   enabled: z.boolean(),
-  displayConfig: z.record(z.string(), z.unknown()),
+  displayConfig: z.record(
+    z.string(),
+    anyValue("Each display type has its own settings; get_custom_widget_schema describes them."),
+  ),
   secrets: z.array(
     z.object({ kind: z.enum(["password", "apiKey", "username"]), hasValue: z.boolean(), updatedAt: z.date() }),
   ),
@@ -79,7 +84,10 @@ export const exportOutput = z.object({
     "actionButton",
     "customJsx",
   ]),
-  displayConfig: z.record(z.string(), z.unknown()),
+  displayConfig: z.record(
+    z.string(),
+    anyValue("Each display type has its own settings; get_custom_widget_schema describes them."),
+  ),
 });
 
 export const previewOutput = z.union([
@@ -94,7 +102,7 @@ export const previewOutput = z.union([
     success: z.literal(true),
     responseInfo: z.object({ status: z.number(), statusText: z.string() }),
     rawResponse: z.string(),
-    displayData: z.unknown(),
+    displayData: anyValue("What the address answers, after the display settings."),
     error: z.undefined().optional(),
   }),
   z.object({

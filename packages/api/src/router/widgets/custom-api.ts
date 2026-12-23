@@ -2,6 +2,8 @@ import { TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { z } from "zod/v4";
 
+import { anyValue } from "@homarr/validation/any-value";
+
 import { decryptSecret } from "@homarr/common/server";
 import { customWidgetDefinitions } from "@homarr/db/schema";
 import { eq } from "@homarr/db";
@@ -30,11 +32,7 @@ export const customApiRouter = createTRPCRouter({
       },
     })
     .input(z.object({ definitionId: z.string() }))
-    .output(
-      documentedOutput(
-        z.unknown().describe("The data of the address the widget reads, after its own display settings."),
-      ),
-    )
+    .output(documentedOutput(anyValue("The data of the address the widget reads, after its own display settings.")))
     .query(async ({ ctx, input }) => {
       const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
         where: eq(customWidgetDefinitions.id, input.definitionId),

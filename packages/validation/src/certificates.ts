@@ -6,8 +6,9 @@ export const certificateValidFileNameSchema = z.string().regex(/^[\w\-. ]+$/);
 
 /** The same rules as {@link checkCertificateFile} for callers that send JSON instead of a form. */
 export const certificateCreateSchema = z.object({
-  fileName: certificateValidFileNameSchema
-    .regex(/\.(crt|pem)$/)
+  fileName: z
+    .string()
+    .regex(/^[\w\-. ]+\.(crt|pem)$/)
     .describe("Name to store the certificate under, ending in .crt or .pem."),
   content: z
     .string()
