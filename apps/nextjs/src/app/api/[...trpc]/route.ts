@@ -1,39 +1,22 @@
-import type { NextRequest } from "next/server";
-import { createOpenApiFetchHandler } from "trpc-to-openapi";
+import { NextRequest } from "next/server";
 
-import { createTRPCContext } from "@homarr/api";
-import { getOpenApiRouterAsync } from "@homarr/api/open-api";
 import { API_KEY_HEADER_NAME } from "@homarr/auth/api-key";
-import { createLogger } from "@homarr/core/infrastructure/logs";
-import { ErrorWithMetadata } from "@homarr/core/infrastructure/logs/error";
 
+import { handleRestRequestAsync } from "../_rest";
 import { createUnauthorizedResponse, getSessionFromApiKeyHeaderAsync } from "../_session";
 
-const logger = createLogger({ module: "trpcOpenApiRoute" });
-
-const handlerAsync = async (req: NextRequest) => {
-  const hasApiKey = req.headers.has(API_KEY_HEADER_NAME);
-
-  logger.info(`Creating OpenAPI fetch handler for user ${hasApiKey ? "with an api key" : "without an api key"}`);
-
-  const session = await getSessionFromApiKeyHeaderAsync(req);
+/**
+ * The address of the REST operations before they moved to /api/v1. It answers for
+ * one release so that callers can move. Remove this file in the release after that.
+ */
+const handlerAsync = async (request: NextRequest) => {
+  const session = await getSessionFromApiKeyHeaderAsync(request);
   // Answering as if no key was sent would hide an expired key behind an empty list.
-  if (hasApiKey && !session) return createUnauthorizedResponse();
+  if (request.headers.has(API_KEY_HEADER_NAME) && !session) return createUnauthorizedResponse();
 
-  // Fallback to JSON if no content type is set
-  if (!req.headers.has("Content-Type")) {
-    req.headers.set("Content-Type", "application/json");
-  }
-
-  return createOpenApiFetchHandler({
-    req,
-    endpoint: "/",
-    router: await getOpenApiRouterAsync(),
-    createContext: () => createTRPCContext({ session, headers: req.headers }),
-    onError({ error, path, type }) {
-      logger.error(new ErrorWithMetadata("tRPC Error occured", { path, type }, { cause: error }));
-    },
-  });
+  const url = new URL(request.url);
+  url.pathname = url.pathname.replace(/^\/api\//, "/api/v1/");
+  return await handleRestRequestAsync(new NextRequest(url, request), session);
 };
 
 export {

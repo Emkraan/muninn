@@ -66,8 +66,9 @@ const findRouteFiles = (directory: string): string[] =>
     return /^route\.tsx?$/.test(entry.name) ? [path] : [];
   });
 
-// These two serve the procedures, which are compared one by one.
-const procedureRoutes = ["/api/[...trpc]", "/api/trpc/[trpc]"];
+// These serve the procedures, which are compared one by one. /api/[...trpc] is the earlier
+// address of the same operations and passes every request on to the handler of /api/v1.
+const procedureRoutes = ["/api/v1/[...trpc]", "/api/[...trpc]", "/api/trpc/[trpc]"];
 
 const getFileRoutes = () =>
   findRouteFiles(appDirectory).flatMap((file) => {
@@ -79,7 +80,13 @@ const getFileRoutes = () =>
   });
 
 const compareSurface = (routes: string[], documented: string[], exempt: string[]) => ({
-  neither: routes.filter((route) => !documented.includes(route) && !exempt.includes(route)),
+  // The web page has its own address for some documented operations, without /v1.
+  neither: routes.filter(
+    (route) =>
+      !documented.includes(route) &&
+      !documented.includes(route.replace(" /api/", " /api/v1/")) &&
+      !exempt.includes(route),
+  ),
   both: exempt.filter((route) => documented.includes(route)),
   deadOperations: documented.filter((route) => !routes.includes(route)),
   deadExemptions: exempt.filter((route) => !routes.includes(route)),
@@ -112,6 +119,12 @@ describe("API surface", () => {
     const routes = getProcedureRoutes(await loadProceduresAsync(router));
 
     expect(compareSurface(routes, [], []).neither).toEqual(["GET /api/trpc/added.secretly"]);
+  });
+
+  test("the address of the web page is covered only by the same operation under /api/v1", () => {
+    const routes = ["GET /api/report", "POST /api/report", "GET /api/loose"];
+
+    expect(compareSurface(routes, ["GET /api/v1/report"], []).neither).toEqual(["POST /api/report", "GET /api/loose"]);
   });
 
   test("entries that no longer have a route are reported", () => {
@@ -161,10 +174,11 @@ describe("OpenAPI document", () => {
     expect(new Set(operationIds).size).toBe(operationIds.length);
 
     for (const { name, operation } of operations) {
+      expect(name).toMatch(/^[A-Z]+ \/api\/v1\//);
       expect(operation.operationId, name).toMatch(/^[a-z]+(_[a-z]+)+$/);
       expect(operation.summary, name).toMatch(/^[A-Z][^\n]+\.$/);
       expect(operation.tags.length, name).toBe(1);
-      expect(operation.security, name).toContainEqual({ apikey: [] });
+      expect(operation.security, name).toEqual([{ apikey: [] }]);
 
       const permission = operation["x-permission"];
       if (permission !== null) expect(groupPermissionKeys, name).toContain(permission);
@@ -190,9 +204,6 @@ describe("OpenAPI document", () => {
       if (!openapi) continue;
       const operation = operations.get(`${openapi.method} ${openapi.path}`);
       expect(operation?.["x-permission"], name).toBe(permission ?? null);
-      // Only what the web page also shows without sign-in may be read without a key.
-      const isAnonymous = operation?.security.some((requirement) => Object.keys(requirement).length === 0) ?? false;
-      expect(isAnonymous, name).toBe(permission === undefined);
     }
   });
 });

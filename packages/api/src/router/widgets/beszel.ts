@@ -30,7 +30,7 @@ export const beszelRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/beszel/systems",
+        path: "/api/v1/widgets/beszel/systems",
         operationId: "list_beszel_systems",
         summary: "List the systems Beszel watches with their current load.",
         tags: ["widgets"],
@@ -85,7 +85,7 @@ export const beszelRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/beszel/alerts",
+        path: "/api/v1/widgets/beszel/alerts",
         operationId: "list_beszel_alerts",
         summary: "List Beszel alerts and, if asked, past ones.",
         tags: ["widgets"],
@@ -168,7 +168,7 @@ export const beszelRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/beszel/system-stats",
+        path: "/api/v1/widgets/beszel/system-stats",
         operationId: "get_beszel_system_stats",
         summary: "Show the load history of one system in Beszel.",
         tags: ["widgets"],

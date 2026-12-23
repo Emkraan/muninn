@@ -11,7 +11,7 @@ export const iconsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/icons",
+        path: "/api/v1/icons",
         operationId: "search_icons",
         summary: "Find icons by name.",
         tags: ["tools"],

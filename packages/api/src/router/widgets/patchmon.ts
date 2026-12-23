@@ -10,7 +10,7 @@ export const patchmonRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/patchmon/stats",
+        path: "/api/v1/widgets/patchmon/stats",
         operationId: "get_patchmon_stats",
         summary: "Count the hosts that need updates in PatchMon.",
         tags: ["widgets"],

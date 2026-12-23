@@ -36,7 +36,7 @@ Alternatively, you can [open the full interactive API reference](/api-reference)
 
 ## Authentication
 
-Many endpoints will require you to authenticate. At the top of the API reference, you'll find a button to authenticate yourself with an API key.
+Every operation under `/api/v1` requires an API key; the session of a signed-in browser is not accepted there. At the top of the API reference, you'll find a button to authenticate yourself with an API key.
 You can obtain API keys from the "Authentication" tab at the top of the page.
 A key can be given an expiry when you create it, or left to never expire. An expired key fails authentication outright.
 
@@ -44,7 +44,7 @@ Keys are also scoped. A key's scopes are intersected with its owner's current pe
 
 When you create a key through the API, the answer contains it as `token`. This is the only time it is shown. A key can create further keys only when it holds the `other-manage-api-keys` permission, and never with scopes it does not have itself.
 
-A request with a wrong or expired key is answered with `401`, also for operations that work without a key.
+A request with no key, or with a wrong or expired one, is answered with `401`.
 
 ### Service keys
 
@@ -69,10 +69,10 @@ API key authentication works with both endpoint types:
 
 | Endpoint Type | Path Pattern    | API Key Support |
 | ------------- | --------------- | --------------- |
-| OpenAPI       | `/api/...`      | ✅ Supported    |
+| OpenAPI       | `/api/v1/...`   | ✅ Supported    |
 | tRPC          | `/api/trpc/...` | ✅ Supported    |
 
-Use the OpenAPI endpoints. API keys on `/api/trpc/...` are deprecated and will stop working there in a later release.
+Use the OpenAPI endpoints. API keys on `/api/trpc/...` are deprecated and will stop working there in a later release. The same goes for the OpenAPI operations at their earlier address `/api/...`, without `/v1`.
 
 ### Usage Examples
 

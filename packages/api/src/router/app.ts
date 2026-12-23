@@ -93,7 +93,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/apps/paginated",
+        path: "/api/v1/apps/paginated",
         operationId: "list_apps_paginated",
         summary: "List apps, one page at a time.",
         tags: ["apps"],
@@ -147,7 +147,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/apps",
+        path: "/api/v1/apps",
         operationId: "list_apps",
         summary: "List every app you can see.",
         tags: ["apps"],
@@ -193,7 +193,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/apps/search",
+        path: "/api/v1/apps/search",
         operationId: "search_apps",
         summary: "Find apps by name.",
         tags: ["apps"],
@@ -230,7 +230,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/apps/selectable",
+        path: "/api/v1/apps/selectable",
         operationId: "list_selectable_apps",
         summary: "List the apps you can put on a board.",
         tags: ["apps"],
@@ -259,7 +259,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/apps/{id}",
+        path: "/api/v1/apps/{id}",
         operationId: "get_app",
         summary: "Show one app.",
         tags: ["apps"],
@@ -295,7 +295,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/apps/duplicate-tags",
+        path: "/api/v1/apps/duplicate-tags",
         operationId: "get_duplicate_app_tags",
         summary: "Show which apps share a name and the short tag that tells them apart.",
         tags: ["apps"],
@@ -344,7 +344,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/apps",
+        path: "/api/v1/apps",
         operationId: "create_app",
         summary: "Create an app.",
         tags: ["apps"],
@@ -437,7 +437,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/apps/{id}",
+        path: "/api/v1/apps/{id}",
         operationId: "update_app",
         summary: "Change an app.",
         tags: ["apps"],
@@ -480,7 +480,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/apps/{id}",
+        path: "/api/v1/apps/{id}",
         operationId: "delete_app",
         summary: "Delete an app.",
         tags: ["apps"],
@@ -500,7 +500,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/apps/{id}/permissions",
+        path: "/api/v1/apps/{id}/permissions",
         operationId: "get_app_permissions",
         summary: "Show who may use, change or manage an app.",
         tags: ["apps"],
@@ -586,7 +586,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/apps/{entityId}/permissions/users",
+        path: "/api/v1/apps/{entityId}/permissions/users",
         operationId: "set_app_user_permissions",
         summary: "Replace the people who have access to an app.",
         tags: ["apps"],
@@ -641,7 +641,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/apps/{entityId}/permissions/groups",
+        path: "/api/v1/apps/{entityId}/permissions/groups",
         operationId: "set_app_group_permissions",
         summary: "Replace the groups that have access to an app.",
         tags: ["apps"],

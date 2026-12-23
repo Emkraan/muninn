@@ -31,6 +31,9 @@ const readServiceKeys = () => {
 
     // A header never carries surrounding white space, so a value with it could not be used.
     const value = rawValue?.trim() ?? "";
+    // A stack passes the variable on also when nothing was set for it.
+    if (value === "") continue;
+
     const principalId = `${principalPrefix}${name.toLowerCase()}`;
 
     if (value.length < minimumKeyLength) {

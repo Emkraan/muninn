@@ -20,7 +20,7 @@ export const indexerManagerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/indexers",
+        path: "/api/v1/widgets/indexers",
         operationId: "list_indexers",
         summary: "List indexers and whether each one works.",
         tags: ["widgets"],
@@ -45,7 +45,7 @@ export const indexerManagerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/indexers/test",
+        path: "/api/v1/widgets/indexers/test",
         operationId: "test_indexers",
         summary: "Test every indexer.",
         tags: ["widgets"],

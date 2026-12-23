@@ -18,7 +18,7 @@ export const mediaServerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/media-server/streams",
+        path: "/api/v1/widgets/media-server/streams",
         operationId: "list_media_streams",
         summary: "List what is playing on the media servers.",
         tags: ["widgets"],

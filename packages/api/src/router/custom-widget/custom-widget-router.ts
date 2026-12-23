@@ -59,7 +59,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/custom-widgets/schema",
+        path: "/api/v1/custom-widgets/schema",
         operationId: "get_custom_widget_schema",
         summary: "Show the JSON schema a custom widget must follow.",
         tags: ["customWidgets"],
@@ -73,7 +73,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/custom-widgets",
+        path: "/api/v1/custom-widgets",
         operationId: "list_custom_widgets",
         summary: "List custom widgets.",
         tags: ["customWidgets"],
@@ -103,7 +103,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/custom-widgets/{id}",
+        path: "/api/v1/custom-widgets/{id}",
         operationId: "get_custom_widget",
         summary: "Show one custom widget without its secret values.",
         tags: ["customWidgets"],
@@ -145,7 +145,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/custom-widgets",
+        path: "/api/v1/custom-widgets",
         operationId: "create_custom_widget",
         summary: "Create a custom widget.",
         tags: ["customWidgets"],
@@ -191,7 +191,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/custom-widgets/{id}",
+        path: "/api/v1/custom-widgets/{id}",
         operationId: "update_custom_widget",
         summary: "Change a custom widget.",
         tags: ["customWidgets"],
@@ -249,7 +249,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/custom-widgets/{id}/enabled",
+        path: "/api/v1/custom-widgets/{id}/enabled",
         operationId: "set_custom_widget_enabled",
         summary: "Turn a custom widget on or off.",
         tags: ["customWidgets"],
@@ -277,7 +277,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/custom-widgets/{id}",
+        path: "/api/v1/custom-widgets/{id}",
         operationId: "delete_custom_widget",
         summary: "Delete a custom widget.",
         tags: ["customWidgets"],
@@ -304,7 +304,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/custom-widgets/{id}/export",
+        path: "/api/v1/custom-widgets/{id}/export",
         operationId: "export_custom_widget",
         summary: "Return a custom widget as a file another Muninn can import, without secrets.",
         tags: ["customWidgets"],
@@ -346,7 +346,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/custom-widgets/import",
+        path: "/api/v1/custom-widgets/import",
         operationId: "import_custom_widget",
         summary: "Create a custom widget from an exported one.",
         tags: ["customWidgets"],
@@ -381,7 +381,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/custom-widgets/preview",
+        path: "/api/v1/custom-widgets/preview",
         operationId: "preview_custom_widget",
         summary: "Call the service of an unsaved custom widget and show the result.",
         tags: ["customWidgets"],
@@ -479,7 +479,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/custom-widgets/{id}/duplicate",
+        path: "/api/v1/custom-widgets/{id}/duplicate",
         operationId: "duplicate_custom_widget",
         summary: "Copy a custom widget.",
         tags: ["customWidgets"],
@@ -534,7 +534,7 @@ export const customWidgetRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/custom-widgets/{definitionId}/execute",
+        path: "/api/v1/custom-widgets/{definitionId}/execute",
         operationId: "execute_custom_widget",
         summary: "Run the action button of a custom widget.",
         tags: ["customWidgets"],

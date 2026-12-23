@@ -16,7 +16,7 @@ export const nodesRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/nodes",
+        path: "/api/v1/kubernetes/nodes",
         operationId: "list_kubernetes_nodes",
         summary: "List cluster nodes with their load.",
         tags: ["kubernetes"],

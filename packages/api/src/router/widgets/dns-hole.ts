@@ -15,7 +15,7 @@ export const dnsHoleRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/dns-hole/summary",
+        path: "/api/v1/widgets/dns-hole/summary",
         operationId: "get_dns_hole_summary",
         summary: "Show how many DNS queries were blocked.",
         tags: ["widgets"],
@@ -44,7 +44,7 @@ export const dnsHoleRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/dns-hole/enable",
+        path: "/api/v1/widgets/dns-hole/enable",
         operationId: "enable_dns_blocking",
         summary: "Turn DNS blocking on.",
         tags: ["widgets"],
@@ -68,7 +68,7 @@ export const dnsHoleRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/dns-hole/disable",
+        path: "/api/v1/widgets/dns-hole/disable",
         operationId: "disable_dns_blocking",
         summary: "Turn DNS blocking off, for a while or until it is turned on again.",
         tags: ["widgets"],

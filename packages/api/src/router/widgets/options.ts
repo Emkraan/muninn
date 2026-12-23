@@ -19,7 +19,7 @@ export const optionsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/option-settings",
+        path: "/api/v1/widgets/option-settings",
         operationId: "get_widget_option_settings",
         summary: "Show the server settings that widget options depend on.",
         tags: ["widgets"],
@@ -43,7 +43,7 @@ export const optionsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/widgets/items/{itemId}/options",
+        path: "/api/v1/widgets/items/{itemId}/options",
         operationId: "update_widget_options",
         summary: "Change the options of one widget on a board.",
         tags: ["widgets"],

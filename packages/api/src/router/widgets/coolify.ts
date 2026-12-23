@@ -11,7 +11,7 @@ export const coolifyRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/coolify/instances",
+        path: "/api/v1/widgets/coolify/instances",
         operationId: "list_coolify_instances",
         summary: "Show Coolify servers with their applications and services.",
         tags: ["widgets"],

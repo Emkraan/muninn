@@ -41,6 +41,8 @@ services:
       - REDIS_DATABASE_INDEX=1
       - AUTH_PROVIDERS=oidc
       - AUTH_COOKIE_PREFIX=homarr
+      # How Claudius signs in to the API; the value comes from Key Vault through the stack environment.
+      - SERVICE_KEY_CLAUDIUS=${SERVICE_KEY_CLAUDIUS:-}
       # OIDC via Authentik (issuer = the Authentik 'muninn' application).
       - AUTH_OIDC_CLIENT_ID=RGzAocEnrFcgXESW4jM3mYKexneKKrn0LMCE9G4E
       - AUTH_OIDC_ISSUER=https://auth.emkraan.com/application/o/muninn/

@@ -17,7 +17,7 @@ export const smartHomeRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/smart-home/entities/{entityId}",
+        path: "/api/v1/widgets/smart-home/entities/{entityId}",
         operationId: "get_smart_home_entity_state",
         summary: "Show the state of one smart home entity.",
         tags: ["widgets"],
@@ -42,7 +42,7 @@ export const smartHomeRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/smart-home/entities/{entityId}/switch",
+        path: "/api/v1/widgets/smart-home/entities/{entityId}/switch",
         operationId: "switch_smart_home_entity",
         summary: "Switch one smart home entity.",
         tags: ["widgets"],
@@ -68,7 +68,7 @@ export const smartHomeRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/smart-home/automations/{automationId}/run",
+        path: "/api/v1/widgets/smart-home/automations/{automationId}/run",
         operationId: "run_smart_home_automation",
         summary: "Run one smart home automation.",
         tags: ["widgets"],

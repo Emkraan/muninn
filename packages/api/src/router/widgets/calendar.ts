@@ -18,7 +18,7 @@ export const calendarRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/calendar/events",
+        path: "/api/v1/widgets/calendar/events",
         operationId: "list_calendar_events",
         summary: "List the calendar events of one month.",
         tags: ["widgets"],

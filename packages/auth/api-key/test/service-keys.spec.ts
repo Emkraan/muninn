@@ -94,6 +94,18 @@ describe("service keys", () => {
     expect(logged.join()).not.toContain(goodKey);
   });
 
+  test("an empty variable means not configured and is not reported", async () => {
+    const db = createDb();
+    vi.stubEnv("SERVICE_KEY_CLAUDIUS", "");
+    vi.stubEnv("SERVICE_KEY_BLANK", "  ");
+
+    logServiceKeys();
+
+    expect(logged).toEqual([]);
+    expect(getServicePrincipalIds()).toEqual([]);
+    expect(await getSessionFromApiKeyAsync(db, "", ...requestParams)).toBeNull();
+  });
+
   test("a key that a service made stops working with the service", async () => {
     const db = createDb();
     const key = createKey();

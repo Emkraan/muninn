@@ -19,7 +19,7 @@ export const logRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/logs",
+        path: "/api/v1/logs",
         operationId: "tail_logs",
         summary: "Listen to the server log for a few seconds and return the lines written.",
         tags: ["logs"],

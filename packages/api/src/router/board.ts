@@ -155,7 +155,7 @@ const boardSectionRefSchema = z.object({ id: z.string(), sectionId: z.string() }
 const getBoardByIdMeta = {
   openapi: {
     method: "GET" as const,
-    path: "/api/boards/{id}" as const,
+    path: "/api/v1/boards/{id}" as const,
     operationId: "get_board",
     summary: "Show a board with its sections and items.",
     tags: ["boards"],
@@ -171,7 +171,7 @@ const getBoardByIdMeta = {
 const saveBoardMeta = {
   openapi: {
     method: "PUT" as const,
-    path: "/api/boards/{id}" as const,
+    path: "/api/v1/boards/{id}" as const,
     operationId: "save_board",
     summary: "Replace the sections and items of a board.",
     tags: ["boards"],
@@ -188,7 +188,7 @@ const saveBoardMeta = {
 const saveLayoutsMeta = {
   openapi: {
     method: "PATCH" as const,
-    path: "/api/boards/{id}/layouts" as const,
+    path: "/api/v1/boards/{id}/layouts" as const,
     operationId: "set_board_layouts",
     summary: "Replace the screen layouts of a board.",
     tags: ["boards"],
@@ -222,7 +222,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/boards/public",
+        path: "/api/v1/boards/public",
         operationId: "list_public_boards",
         summary: "List the boards anyone can open.",
         tags: ["boards"],
@@ -245,7 +245,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/boards/for-group",
+        path: "/api/v1/boards/for-group",
         operationId: "list_boards_for_group",
         summary: "List the boards a group can use as its home board.",
         tags: ["boards"],
@@ -288,7 +288,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/boards",
+        path: "/api/v1/boards",
         operationId: "list_boards",
         summary: "List the boards you can see.",
         tags: ["boards"],
@@ -376,7 +376,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/boards/search",
+        path: "/api/v1/boards/search",
         operationId: "search_boards",
         summary: "Find boards by name.",
         tags: ["boards"],
@@ -462,7 +462,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/boards",
+        path: "/api/v1/boards",
         operationId: "create_board",
         summary: "Create a board.",
         tags: ["boards"],
@@ -522,7 +522,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/boards/{id}/duplicate",
+        path: "/api/v1/boards/{id}/duplicate",
         operationId: "duplicate_board",
         summary: "Copy a board under a new name.",
         tags: ["boards"],
@@ -751,7 +751,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/boards/{id}/name",
+        path: "/api/v1/boards/{id}/name",
         operationId: "rename_board",
         summary: "Rename a board.",
         tags: ["boards"],
@@ -777,7 +777,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/boards/{id}/visibility",
+        path: "/api/v1/boards/{id}/visibility",
         operationId: "set_board_visibility",
         summary: "Make a board public or private.",
         tags: ["boards"],
@@ -815,7 +815,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/boards/{id}",
+        path: "/api/v1/boards/{id}",
         operationId: "delete_board",
         summary: "Delete a board.",
         tags: ["boards"],
@@ -840,7 +840,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/boards/{id}/home",
+        path: "/api/v1/boards/{id}/home",
         operationId: "set_home_board",
         summary: "Make a board your own home board.",
         tags: ["boards"],
@@ -864,7 +864,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/boards/{id}/mobile-home",
+        path: "/api/v1/boards/{id}/mobile-home",
         operationId: "set_mobile_home_board",
         summary: "Make a board your own home board on phones.",
         tags: ["boards"],
@@ -888,7 +888,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/boards/home",
+        path: "/api/v1/boards/home",
         operationId: "get_home_board",
         summary: "Show the board you land on, with its sections and items.",
         tags: ["boards"],
@@ -924,7 +924,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/boards/by-name",
+        path: "/api/v1/boards/by-name",
         operationId: "get_board_by_name",
         summary: "Show a board by its name, with its sections and items.",
         tags: ["boards"],
@@ -965,7 +965,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/boards/{id}/items/{itemId}",
+        path: "/api/v1/boards/{id}/items/{itemId}",
         operationId: "delete_board_item",
         summary: "Remove one item from a board.",
         tags: ["boards"],
@@ -990,7 +990,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/boards/{id}/items/{itemId}",
+        path: "/api/v1/boards/{id}/items/{itemId}",
         operationId: "update_board_item",
         summary: "Change one item on a board.",
         tags: ["boards"],
@@ -1028,7 +1028,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/boards/{id}/sections",
+        path: "/api/v1/boards/{id}/sections",
         operationId: "add_board_section",
         summary: "Add a section to a board.",
         tags: ["boards"],
@@ -1058,7 +1058,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/boards/{id}/sections/{sectionId}",
+        path: "/api/v1/boards/{id}/sections/{sectionId}",
         operationId: "update_board_section",
         summary: "Change one section of a board.",
         tags: ["boards"],
@@ -1092,7 +1092,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/boards/{id}/sections/{sectionId}",
+        path: "/api/v1/boards/{id}/sections/{sectionId}",
         operationId: "delete_board_section",
         summary: "Remove a section from a board.",
         tags: ["boards"],
@@ -1267,7 +1267,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/boards/{id}/settings",
+        path: "/api/v1/boards/{id}/settings",
         operationId: "update_board_settings",
         summary: "Change the look and settings of a board.",
         tags: ["boards"],
@@ -1324,7 +1324,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/boards/{id}/permissions",
+        path: "/api/v1/boards/{id}/permissions",
         operationId: "get_board_permissions",
         summary: "Show who may view, change or manage a board.",
         tags: ["boards"],
@@ -1410,7 +1410,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/boards/{entityId}/permissions/users",
+        path: "/api/v1/boards/{entityId}/permissions/users",
         operationId: "set_board_user_permissions",
         summary: "Replace the people who have access to a board.",
         tags: ["boards"],
@@ -1465,7 +1465,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/boards/{entityId}/permissions/groups",
+        path: "/api/v1/boards/{entityId}/permissions/groups",
         operationId: "set_board_group_permissions",
         summary: "Replace the groups that have access to a board.",
         tags: ["boards"],
@@ -1529,7 +1529,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/boards/import",
+        path: "/api/v1/boards/import",
         operationId: "import_board",
         summary: "Create a board from an exported Homarr configuration of the versions before 1.0.",
         tags: ["boards"],
@@ -1559,7 +1559,7 @@ export const boardRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/boards/items",
+        path: "/api/v1/boards/items",
         operationId: "add_board_item",
         summary: "Add an item to a board.",
         tags: ["boards"],

@@ -12,7 +12,7 @@ export const networkControllerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/network-controller/summary",
+        path: "/api/v1/widgets/network-controller/summary",
         operationId: "get_network_summary",
         summary: "Show the state of the network and how many clients it has.",
         tags: ["widgets"],

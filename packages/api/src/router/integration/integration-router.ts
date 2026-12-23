@@ -122,7 +122,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/kinds",
+        path: "/api/v1/integrations/kinds",
         operationId: "list_integration_kinds",
         summary: "List the services Muninn can connect to and the secrets each one needs.",
         tags: ["integrations"],
@@ -147,7 +147,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations",
+        path: "/api/v1/integrations",
         operationId: "list_integrations",
         summary: "List the integrations you can use.",
         tags: ["integrations"],
@@ -184,7 +184,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/manageable",
+        path: "/api/v1/integrations/manageable",
         operationId: "list_manageable_integrations",
         summary: "List the integrations you may change.",
         tags: ["integrations"],
@@ -219,7 +219,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/searchable",
+        path: "/api/v1/integrations/searchable",
         operationId: "list_searchable_integrations",
         summary: "List the integrations you may search in.",
         tags: ["integrations"],
@@ -242,7 +242,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/by-category",
+        path: "/api/v1/integrations/by-category",
         operationId: "list_integrations_by_category",
         summary: "List the integrations of one category, such as media requests.",
         tags: ["integrations"],
@@ -265,7 +265,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/search",
+        path: "/api/v1/integrations/search",
         operationId: "search_integrations",
         summary: "Find integrations by name.",
         tags: ["integrations"],
@@ -319,7 +319,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/{id}",
+        path: "/api/v1/integrations/{id}",
         operationId: "get_integration",
         summary: "Show one integration without its secret values.",
         tags: ["integrations"],
@@ -398,7 +398,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/integrations",
+        path: "/api/v1/integrations",
         operationId: "create_integration",
         summary: "Test and save a new integration.",
         tags: ["integrations"],
@@ -491,7 +491,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/integrations/{id}",
+        path: "/api/v1/integrations/{id}",
         operationId: "update_integration",
         summary: "Test and save changes to an integration.",
         tags: ["integrations"],
@@ -613,7 +613,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/integrations/{id}/test",
+        path: "/api/v1/integrations/{id}/test",
         operationId: "test_integration",
         summary: "Test the saved connection of an integration.",
         tags: ["integrations"],
@@ -656,7 +656,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/integrations/{id}",
+        path: "/api/v1/integrations/{id}",
         operationId: "delete_integration",
         summary: "Delete an integration and its stored secrets.",
         tags: ["integrations"],
@@ -691,7 +691,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/{id}/permissions",
+        path: "/api/v1/integrations/{id}/permissions",
         operationId: "get_integration_permissions",
         summary: "Show who may use, act on or manage an integration.",
         tags: ["integrations"],
@@ -777,7 +777,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/integrations/{entityId}/permissions/users",
+        path: "/api/v1/integrations/{entityId}/permissions/users",
         operationId: "set_integration_user_permissions",
         summary: "Replace the people who have access to an integration.",
         tags: ["integrations"],
@@ -835,7 +835,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/integrations/{entityId}/permissions/groups",
+        path: "/api/v1/integrations/{entityId}/permissions/groups",
         operationId: "set_integration_group_permissions",
         summary: "Replace the groups that have access to an integration.",
         tags: ["integrations"],
@@ -893,7 +893,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/{integrationId}/search",
+        path: "/api/v1/integrations/{integrationId}/search",
         operationId: "search_in_integration",
         summary: "Search the content of one integration.",
         tags: ["integrations"],
@@ -917,7 +917,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/media-requests/targets",
+        path: "/api/v1/media-requests/targets",
         operationId: "list_media_request_targets",
         summary: "List the integrations that accept media requests.",
         tags: ["mediaRequests"],
@@ -950,7 +950,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/media-requests/search",
+        path: "/api/v1/media-requests/search",
         operationId: "search_requestable_media",
         summary: "Find films and series that can be requested.",
         tags: ["mediaRequests"],
@@ -1013,7 +1013,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/integrations/{integrationId}/media-requests/options",
+        path: "/api/v1/integrations/{integrationId}/media-requests/options",
         operationId: "get_media_request_options",
         summary: "Show what can be chosen when requesting a film or series.",
         tags: ["mediaRequests"],
@@ -1037,7 +1037,7 @@ export const integrationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/integrations/{integrationId}/media-requests",
+        path: "/api/v1/integrations/{integrationId}/media-requests",
         operationId: "request_media",
         summary: "Request a film or series.",
         tags: ["mediaRequests"],

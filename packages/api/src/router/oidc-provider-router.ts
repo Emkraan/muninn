@@ -154,7 +154,7 @@ export const oidcProviderRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/sign-in-providers",
+        path: "/api/v1/sign-in-providers",
         operationId: "list_sign_in_providers",
         summary: "List sign-in providers without their client secrets.",
         tags: ["signInProviders"],
@@ -176,7 +176,7 @@ export const oidcProviderRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/sign-in-providers",
+        path: "/api/v1/sign-in-providers",
         operationId: "save_sign_in_provider",
         summary: "Create a sign-in provider, or change the one with the id given.",
         tags: ["signInProviders"],
@@ -249,7 +249,7 @@ export const oidcProviderRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/sign-in-providers/{id}",
+        path: "/api/v1/sign-in-providers/{id}",
         operationId: "delete_sign_in_provider",
         summary: "Delete a sign-in provider.",
         tags: ["signInProviders"],
@@ -281,7 +281,7 @@ export const oidcProviderRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/sign-in-providers/{id}/verify",
+        path: "/api/v1/sign-in-providers/{id}/verify",
         operationId: "verify_sign_in_provider",
         summary: "Check a sign-in provider without signing anyone in.",
         tags: ["signInProviders"],

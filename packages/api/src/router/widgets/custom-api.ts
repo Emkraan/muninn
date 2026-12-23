@@ -24,7 +24,7 @@ export const customApiRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/custom-widgets/{definitionId}/data",
+        path: "/api/v1/custom-widgets/{definitionId}/data",
         operationId: "get_custom_widget_data",
         summary: "Fetch what a custom widget shows.",
         tags: ["customWidgets"],

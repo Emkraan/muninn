@@ -27,7 +27,7 @@ export const healthMonitoringRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/health-monitoring/systems",
+        path: "/api/v1/widgets/health-monitoring/systems",
         operationId: "list_system_health",
         summary: "Show the load, disks and temperature of servers.",
         tags: ["widgets"],
@@ -57,7 +57,7 @@ export const healthMonitoringRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/health-monitoring/volumes",
+        path: "/api/v1/widgets/health-monitoring/volumes",
         operationId: "list_storage_volumes",
         summary: "List the storage volumes of a Synology server.",
         tags: ["widgets"],
@@ -84,7 +84,7 @@ export const healthMonitoringRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/health-monitoring/cluster",
+        path: "/api/v1/widgets/health-monitoring/cluster",
         operationId: "get_cluster_health",
         summary: "Show the nodes, machines and storage of a Proxmox cluster.",
         tags: ["widgets"],

@@ -17,7 +17,7 @@ const errorResponse = (description: string) => ({
  * Next.js routes under apps/nextjs/src/app/api and are described here by hand.
  */
 export const fileRoutePaths = {
-  "/api/audit/export": {
+  "/api/v1/audit/export": {
     get: {
       operationId: "export_audit_log",
       summary: "Download the audit log as a CSV file.",
@@ -38,7 +38,7 @@ export const fileRoutePaths = {
       "x-permission": "other-audit-export" satisfies GroupPermissionKey,
     },
   },
-  "/api/backup/export": {
+  "/api/v1/backup/export": {
     get: {
       operationId: "export_backup",
       summary: "Download a backup of the database as a zip file.",
@@ -59,7 +59,7 @@ export const fileRoutePaths = {
       "x-permission": "other-manage-backup" satisfies GroupPermissionKey,
     },
   },
-  "/api/backup/import": {
+  "/api/v1/backup/import": {
     post: {
       operationId: "restore_backup",
       summary: "Replace the database with a backup and restart the server.",

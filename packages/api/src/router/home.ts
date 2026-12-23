@@ -44,7 +44,7 @@ export const homeRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/home/stats",
+        path: "/api/v1/home/stats",
         operationId: "get_home_stats",
         summary: "Count the boards, apps, people and other things you can manage.",
         tags: ["info"],

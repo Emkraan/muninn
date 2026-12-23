@@ -10,7 +10,7 @@ export const paperlessNgxRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/paperless-ngx/stats",
+        path: "/api/v1/widgets/paperless-ngx/stats",
         operationId: "get_paperless_stats",
         summary: "Count the documents, tags and senders in Paperless-ngx.",
         tags: ["widgets"],

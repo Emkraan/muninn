@@ -12,7 +12,7 @@ export const upsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/ups",
+        path: "/api/v1/widgets/ups",
         operationId: "list_ups_status",
         summary: "Show the charge and load of battery backups.",
         tags: ["widgets"],

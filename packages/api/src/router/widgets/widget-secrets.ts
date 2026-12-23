@@ -24,7 +24,7 @@ export const widgetSecretsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/widgets/items/{itemId}/secrets/{kind}",
+        path: "/api/v1/widgets/items/{itemId}/secrets/{kind}",
         operationId: "set_widget_secret",
         summary: "Store a secret for one widget; it is never shown again.",
         tags: ["widgets"],
@@ -69,7 +69,7 @@ export const widgetSecretsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/widgets/items/{itemId}/secrets/{kind}",
+        path: "/api/v1/widgets/items/{itemId}/secrets/{kind}",
         operationId: "delete_widget_secret",
         summary: "Delete a stored secret of one widget.",
         tags: ["widgets"],
@@ -97,7 +97,7 @@ export const widgetSecretsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/items/{itemId}/secrets",
+        path: "/api/v1/widgets/items/{itemId}/secrets",
         operationId: "list_widget_secret_kinds",
         summary: "List which secrets one widget has, without their values.",
         tags: ["widgets"],

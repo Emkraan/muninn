@@ -22,7 +22,7 @@ export const analyticsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/analytics/send",
+        path: "/api/v1/analytics/send",
         operationId: "send_analytics",
         summary: "Send the anonymous usage report now.",
         tags: ["settings"],

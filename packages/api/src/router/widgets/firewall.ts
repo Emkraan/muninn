@@ -44,7 +44,7 @@ export const firewallRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/firewall/cpu",
+        path: "/api/v1/widgets/firewall/cpu",
         operationId: "get_firewall_cpu",
         summary: "Show the processor load of firewalls.",
         tags: ["widgets"],
@@ -58,7 +58,7 @@ export const firewallRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/firewall/interfaces",
+        path: "/api/v1/widgets/firewall/interfaces",
         operationId: "get_firewall_interfaces",
         summary: "Show the traffic on firewall interfaces.",
         tags: ["widgets"],
@@ -72,7 +72,7 @@ export const firewallRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/firewall/version",
+        path: "/api/v1/widgets/firewall/version",
         operationId: "get_firewall_version",
         summary: "Show the software version of firewalls.",
         tags: ["widgets"],
@@ -86,7 +86,7 @@ export const firewallRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/firewall/memory",
+        path: "/api/v1/widgets/firewall/memory",
         operationId: "get_firewall_memory",
         summary: "Show the memory use of firewalls.",
         tags: ["widgets"],

@@ -16,7 +16,7 @@ export const mediaTranscodingRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/media-transcoding",
+        path: "/api/v1/widgets/media-transcoding",
         operationId: "get_media_transcoding_status",
         summary: "Show the queue and workers of a transcoding server.",
         tags: ["widgets"],

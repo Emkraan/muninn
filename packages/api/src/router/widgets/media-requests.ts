@@ -23,7 +23,7 @@ export const mediaRequestsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/media-requests/requests",
+        path: "/api/v1/widgets/media-requests/requests",
         operationId: "list_media_requests",
         summary: "List recent media requests.",
         tags: ["widgets"],
@@ -66,7 +66,7 @@ export const mediaRequestsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/media-requests/stats",
+        path: "/api/v1/widgets/media-requests/stats",
         operationId: "get_media_request_stats",
         summary: "Count media requests by status and person.",
         tags: ["widgets"],
@@ -104,7 +104,7 @@ export const mediaRequestsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/media-requests/requests/{requestId}/answer",
+        path: "/api/v1/widgets/media-requests/requests/{requestId}/answer",
         operationId: "answer_media_request",
         summary: "Approve or decline a media request.",
         tags: ["widgets"],

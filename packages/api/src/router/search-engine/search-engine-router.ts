@@ -60,7 +60,7 @@ export const searchEngineRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/search-engines",
+        path: "/api/v1/search-engines",
         operationId: "list_search_engines",
         summary: "List search engines, one page at a time.",
         tags: ["searchEngines"],
@@ -88,7 +88,7 @@ export const searchEngineRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/search-engines/selectable",
+        path: "/api/v1/search-engines/selectable",
         operationId: "list_selectable_search_engines",
         summary: "List the id and name of the search engines you can pick from.",
         tags: ["searchEngines"],
@@ -114,7 +114,7 @@ export const searchEngineRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/search-engines/{id}",
+        path: "/api/v1/search-engines/{id}",
         operationId: "get_search_engine",
         summary: "Show one search engine.",
         tags: ["searchEngines"],
@@ -153,7 +153,7 @@ export const searchEngineRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/search-engines/default",
+        path: "/api/v1/search-engines/default",
         operationId: "get_default_search_engine",
         summary: "Show the search engine used when none is named.",
         tags: ["searchEngines"],
@@ -229,7 +229,7 @@ export const searchEngineRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/search-engines/search",
+        path: "/api/v1/search-engines/search",
         operationId: "search_search_engines",
         summary: "Find search engines by their short code.",
         tags: ["searchEngines"],
@@ -269,7 +269,7 @@ export const searchEngineRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/search-engines",
+        path: "/api/v1/search-engines",
         operationId: "create_search_engine",
         summary: "Add a search engine.",
         tags: ["searchEngines"],
@@ -297,7 +297,7 @@ export const searchEngineRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/search-engines/{id}",
+        path: "/api/v1/search-engines/{id}",
         operationId: "update_search_engine",
         summary: "Change a search engine.",
         tags: ["searchEngines"],
@@ -342,7 +342,7 @@ export const searchEngineRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/search-engines/{id}",
+        path: "/api/v1/search-engines/{id}",
         operationId: "delete_search_engine",
         summary: "Delete a search engine.",
         tags: ["searchEngines"],

@@ -34,7 +34,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/groups",
+        path: "/api/v1/groups",
         operationId: "list_groups",
         summary: "List every group with its members.",
         tags: ["groups"],
@@ -77,7 +77,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/groups/paginated",
+        path: "/api/v1/groups/paginated",
         operationId: "list_groups_paginated",
         summary: "List groups with their members, one page at a time.",
         tags: ["groups"],
@@ -123,7 +123,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/groups/{id}",
+        path: "/api/v1/groups/{id}",
         operationId: "get_group",
         summary: "Show one group with its members and permissions.",
         tags: ["groups"],
@@ -201,7 +201,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/groups/selectable",
+        path: "/api/v1/groups/selectable",
         operationId: "list_selectable_groups",
         summary: "List the id and name of the groups you can pick from.",
         tags: ["groups"],
@@ -240,7 +240,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/groups/search",
+        path: "/api/v1/groups/search",
         operationId: "search_groups",
         summary: "Find groups by name.",
         tags: ["groups"],
@@ -291,7 +291,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/groups",
+        path: "/api/v1/groups",
         operationId: "create_group",
         summary: "Create a group and return its id.",
         tags: ["groups"],
@@ -320,7 +320,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/groups/{id}",
+        path: "/api/v1/groups/{id}",
         operationId: "rename_group",
         summary: "Rename a group.",
         tags: ["groups"],
@@ -347,7 +347,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/groups/{id}/settings",
+        path: "/api/v1/groups/{id}/settings",
         operationId: "update_group_settings",
         summary: "Change the home boards of a group.",
         tags: ["groups"],
@@ -372,7 +372,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/groups/positions",
+        path: "/api/v1/groups/positions",
         operationId: "set_group_positions",
         summary: "Set the order of the groups, which decides whose settings win.",
         tags: ["groups"],
@@ -406,7 +406,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/groups/{groupId}/permissions",
+        path: "/api/v1/groups/{groupId}/permissions",
         operationId: "set_group_permissions",
         summary: "Replace the permissions a group grants.",
         tags: ["groups"],
@@ -448,7 +448,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/groups/{groupId}/owner",
+        path: "/api/v1/groups/{groupId}/owner",
         operationId: "transfer_group_ownership",
         summary: "Make another person the owner of a group.",
         tags: ["groups"],
@@ -473,7 +473,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/groups/{id}",
+        path: "/api/v1/groups/{id}",
         operationId: "delete_group",
         summary: "Delete a group.",
         tags: ["groups"],
@@ -494,7 +494,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/groups/{groupId}/members/{userId}",
+        path: "/api/v1/groups/{groupId}/members/{userId}",
         operationId: "add_group_member",
         summary: "Add a person to a group.",
         tags: ["groups"],
@@ -537,7 +537,7 @@ export const groupRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/groups/{groupId}/members/{userId}",
+        path: "/api/v1/groups/{groupId}/members/{userId}",
         operationId: "remove_group_member",
         summary: "Remove a person from a group.",
         tags: ["groups"],

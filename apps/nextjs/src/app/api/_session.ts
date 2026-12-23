@@ -1,8 +1,8 @@
-import { NextResponse, userAgent } from "next/server";
 import type { NextRequest } from "next/server";
+import { NextResponse, userAgent } from "next/server";
+import type { Session } from "next-auth";
 
 import { API_KEY_HEADER_NAME, getSessionFromApiKeyAsync } from "@homarr/auth/api-key";
-import { auth } from "@homarr/auth/next";
 import { ipAddressFromHeaders } from "@homarr/common/server";
 import { db } from "@homarr/db";
 
@@ -14,14 +14,17 @@ export const getSessionFromApiKeyHeaderAsync = async (request: NextRequest) =>
     userAgent(request).ua,
   );
 
-/**
- * For routes that a browser and an API key both use. A request that sends a key
- * is judged by that key alone: a wrong key never falls back to the cookie.
- */
-export const getSessionFromRequestAsync = async (request: NextRequest) => {
-  if (!request.headers.has(API_KEY_HEADER_NAME)) return await auth();
-  return await getSessionFromApiKeyHeaderAsync(request);
-};
-
 export const createUnauthorizedResponse = () =>
-  NextResponse.json({ message: "The API key is not valid", code: "UNAUTHORIZED" }, { status: 401 });
+  NextResponse.json({ message: "A valid API key is needed", code: "UNAUTHORIZED" }, { status: 401 });
+
+/**
+ * Everything under /api/v1 answers to an API key and nothing else. The session
+ * cookie of a signed-in browser is never read there, so another web page cannot
+ * make that browser write anything.
+ */
+export const withApiKey =
+  (handleAsync: (request: NextRequest, session: Session) => Promise<Response> | Response) =>
+  async (request: NextRequest) => {
+    const session = await getSessionFromApiKeyHeaderAsync(request);
+    return session ? await handleAsync(request, session) : createUnauthorizedResponse();
+  };

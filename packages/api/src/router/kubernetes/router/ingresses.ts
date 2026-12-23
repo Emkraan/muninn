@@ -15,7 +15,7 @@ export const ingressesRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/ingresses",
+        path: "/api/v1/kubernetes/ingresses",
         operationId: "list_kubernetes_ingresses",
         summary: "List cluster ingresses and where they lead.",
         tags: ["kubernetes"],

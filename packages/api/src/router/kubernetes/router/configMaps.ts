@@ -14,7 +14,7 @@ export const configMapsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/config-maps",
+        path: "/api/v1/kubernetes/config-maps",
         operationId: "list_kubernetes_config_maps",
         summary: "List the names of cluster config maps.",
         tags: ["kubernetes"],

@@ -20,7 +20,7 @@ export const timetableRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/timetable",
+        path: "/api/v1/widgets/timetable",
         operationId: "get_timetable",
         summary: "Show the next departures of a station.",
         tags: ["widgets"],
@@ -44,7 +44,7 @@ export const timetableRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/timetable/stations",
+        path: "/api/v1/widgets/timetable/stations",
         operationId: "search_stations",
         summary: "Find a station by name.",
         tags: ["widgets"],

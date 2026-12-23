@@ -30,7 +30,7 @@ export const inviteRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/invites",
+        path: "/api/v1/invites",
         operationId: "list_invites",
         summary: "List open invites.",
         tags: ["invites"],
@@ -66,7 +66,7 @@ export const inviteRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/invites",
+        path: "/api/v1/invites",
         operationId: "create_invite",
         summary: "Create an invite link for a new person.",
         tags: ["invites"],
@@ -116,7 +116,7 @@ export const inviteRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/invites/{id}",
+        path: "/api/v1/invites/{id}",
         operationId: "delete_invite",
         summary: "Delete an invite.",
         tags: ["invites"],

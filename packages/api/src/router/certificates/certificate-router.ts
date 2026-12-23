@@ -63,7 +63,7 @@ export const certificateRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/certificates",
+        path: "/api/v1/certificates",
         operationId: "create_certificate",
         summary: "Trust a certificate, given as PEM text.",
         tags: ["certificates"],
@@ -80,7 +80,7 @@ export const certificateRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/certificates",
+        path: "/api/v1/certificates",
         operationId: "list_certificates",
         summary: "List the certificates added to the trusted ones.",
         tags: ["certificates"],
@@ -120,7 +120,7 @@ export const certificateRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/certificates/trusted-hostnames",
+        path: "/api/v1/certificates/trusted-hostnames",
         operationId: "list_trusted_hostnames",
         summary: "List the host names accepted for a certificate that does not carry them.",
         tags: ["certificates"],
@@ -138,7 +138,7 @@ export const certificateRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/certificates/trusted-hostnames",
+        path: "/api/v1/certificates/trusted-hostnames",
         operationId: "trust_certificate_hostname",
         summary: "Accept a certificate for a host name it does not carry.",
         tags: ["certificates"],
@@ -183,7 +183,7 @@ export const certificateRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/certificates/trusted-hostnames",
+        path: "/api/v1/certificates/trusted-hostnames",
         operationId: "delete_trusted_hostname",
         summary: "Stop accepting a certificate for a host name it does not carry.",
         tags: ["certificates"],
@@ -218,7 +218,7 @@ export const certificateRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/certificates",
+        path: "/api/v1/certificates",
         operationId: "delete_certificate",
         summary: "Delete a trusted certificate and the host names accepted for it.",
         tags: ["certificates"],

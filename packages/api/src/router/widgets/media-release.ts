@@ -12,7 +12,7 @@ export const mediaReleaseRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/media-releases",
+        path: "/api/v1/widgets/media-releases",
         operationId: "list_media_releases",
         summary: "List what was newly added to the media servers.",
         tags: ["widgets"],

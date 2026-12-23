@@ -234,7 +234,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/users",
+        path: "/api/v1/users",
         operationId: "create_user",
         summary: "Create a person with a password.",
         tags: ["users"],
@@ -286,7 +286,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/users/profileImage",
+        path: "/api/v1/users/profileImage",
         operationId: "set_user_picture",
         summary: "Set or clear the picture of a person.",
         tags: ["users"],
@@ -353,7 +353,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/users",
+        path: "/api/v1/users",
         operationId: "list_users",
         summary: "List every person.",
         tags: ["users"],
@@ -388,7 +388,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/users/selectable",
+        path: "/api/v1/users/selectable",
         operationId: "list_selectable_users",
         summary: "List the id and name of the people you can pick from.",
         tags: ["users"],
@@ -438,7 +438,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/users/search",
+        path: "/api/v1/users/search",
         operationId: "search_users",
         summary: "Find people by name.",
         tags: ["users"],
@@ -467,7 +467,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/users/me",
+        path: "/api/v1/users/me",
         operationId: "get_current_user",
         summary: "Show who you are signed in as and which permissions you hold.",
         tags: ["users"],
@@ -513,7 +513,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/users/{userId}",
+        path: "/api/v1/users/{userId}",
         operationId: "get_user",
         summary: "Show one person with their profile and preferences.",
         tags: ["users"],
@@ -567,7 +567,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/users/profile",
+        path: "/api/v1/users/profile",
         operationId: "update_user_profile",
         summary: "Change the name and email address of a person.",
         tags: ["users"],
@@ -621,7 +621,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/users/{userId}",
+        path: "/api/v1/users/{userId}",
         operationId: "delete_user",
         summary: "Delete a person.",
         tags: ["users"],
@@ -648,7 +648,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/users/{userId}/changePassword",
+        path: "/api/v1/users/{userId}/changePassword",
         operationId: "set_user_password",
         summary: "Change the password of a person.",
         tags: ["users"],
@@ -724,7 +724,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/users/changeHome",
+        path: "/api/v1/users/changeHome",
         operationId: "set_user_home_boards",
         summary: "Set the home boards of a person.",
         tags: ["users"],
@@ -778,7 +778,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/users/search-preferences",
+        path: "/api/v1/users/search-preferences",
         operationId: "update_user_search_preferences",
         summary: "Change the search preferences of a person.",
         tags: ["users"],
@@ -795,7 +795,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/users/changeScheme",
+        path: "/api/v1/users/changeScheme",
         operationId: "set_color_scheme",
         summary: "Switch your own account between light and dark.",
         tags: ["users"],
@@ -814,7 +814,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/users/right-click-widgets",
+        path: "/api/v1/users/right-click-widgets",
         operationId: "set_right_click_on_widgets",
         summary: "Turn the right-click menu on widgets on or off for a person.",
         tags: ["users"],
@@ -843,7 +843,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/users/ping-icons",
+        path: "/api/v1/users/ping-icons",
         operationId: "set_ping_icons",
         summary: "Turn status icons on or off for a person.",
         tags: ["users"],
@@ -875,7 +875,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/users/firstDayOfWeek",
+        path: "/api/v1/users/firstDayOfWeek",
         operationId: "set_first_day_of_week",
         summary: "Set the day the week starts on for a person.",
         tags: ["users"],
@@ -917,7 +917,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/users/me/tours/complete",
+        path: "/api/v1/users/me/tours/complete",
         operationId: "complete_tour",
         summary: "Mark a guided tour as finished for your own account.",
         tags: ["users"],
@@ -938,7 +938,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/users/me/tours/reset",
+        path: "/api/v1/users/me/tours/reset",
         operationId: "reset_tours",
         summary: "Show the guided tours again for your own account.",
         tags: ["users"],
@@ -959,7 +959,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/users/me/tours",
+        path: "/api/v1/users/me/tours",
         operationId: "get_tour_status",
         summary: "Show which guided tours your own account has finished.",
         tags: ["users"],
@@ -997,7 +997,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/users/{userId}/access",
+        path: "/api/v1/users/{userId}/access",
         operationId: "get_user_access",
         summary: "Show the apps, boards and integrations a person can reach.",
         tags: ["users"],
@@ -1089,7 +1089,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/users/{userId}/access/apps",
+        path: "/api/v1/users/{userId}/access/apps",
         operationId: "grant_app_to_user",
         summary: "Give a person access to an app.",
         tags: ["users"],
@@ -1115,7 +1115,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/users/{userId}/access/apps/{appId}",
+        path: "/api/v1/users/{userId}/access/apps/{appId}",
         operationId: "revoke_app_from_user",
         summary: "Take away a person's own access to an app.",
         tags: ["users"],
@@ -1137,7 +1137,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/users/{userId}/access/boards",
+        path: "/api/v1/users/{userId}/access/boards",
         operationId: "grant_board_to_user",
         summary: "Give a person access to a board.",
         tags: ["users"],
@@ -1163,7 +1163,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/users/{userId}/access/boards/{boardId}",
+        path: "/api/v1/users/{userId}/access/boards/{boardId}",
         operationId: "revoke_board_from_user",
         summary: "Take away a person's own access to a board.",
         tags: ["users"],
@@ -1185,7 +1185,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/users/{userId}/access/integrations",
+        path: "/api/v1/users/{userId}/access/integrations",
         operationId: "grant_integration_to_user",
         summary: "Give a person access to an integration.",
         tags: ["users"],
@@ -1216,7 +1216,7 @@ export const userRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/users/{userId}/access/integrations/{integrationId}",
+        path: "/api/v1/users/{userId}/access/integrations/{integrationId}",
         operationId: "revoke_integration_from_user",
         summary: "Take away a person's own access to an integration.",
         tags: ["users"],

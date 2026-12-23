@@ -58,7 +58,7 @@ export const mediaRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/medias",
+        path: "/api/v1/medias",
         operationId: "list_media",
         summary: "List uploaded pictures, one page at a time.",
         tags: ["media"],
@@ -125,7 +125,7 @@ export const mediaRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/medias",
+        path: "/api/v1/medias",
         operationId: "create_media",
         summary: "Upload a picture and return its id.",
         tags: ["media"],
@@ -147,7 +147,7 @@ export const mediaRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/medias/{id}",
+        path: "/api/v1/medias/{id}",
         operationId: "delete_media",
         summary: "Delete an uploaded picture.",
         tags: ["media"],

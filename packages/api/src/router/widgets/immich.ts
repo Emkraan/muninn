@@ -25,7 +25,7 @@ export const immichRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/immich/stats",
+        path: "/api/v1/widgets/immich/stats",
         operationId: "get_immich_stats",
         summary: "Count the photos and videos in Immich.",
         tags: ["widgets"],
@@ -45,7 +45,7 @@ export const immichRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/immich/albums/{albumId}",
+        path: "/api/v1/widgets/immich/albums/{albumId}",
         operationId: "get_immich_album",
         summary: "Show one Immich album with its photos.",
         tags: ["widgets"],
@@ -70,7 +70,7 @@ export const immichRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/immich/albums",
+        path: "/api/v1/widgets/immich/albums",
         operationId: "list_immich_albums",
         summary: "List Immich albums.",
         tags: ["widgets"],
