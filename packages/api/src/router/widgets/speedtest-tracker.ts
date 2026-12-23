@@ -11,7 +11,7 @@ export const speedtestTrackerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/speedtest-tracker",
+        path: "/api/v1/widgets/speedtest-tracker",
         operationId: "get_speedtest_results",
         summary: "Show the latest and average internet speed results.",
         tags: ["widgets"],

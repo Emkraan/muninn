@@ -31,7 +31,7 @@ export const umamiRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/umami/websites",
+        path: "/api/v1/widgets/umami/websites",
         operationId: "list_umami_websites",
         summary: "List the websites Umami counts visits for.",
         tags: ["widgets"],
@@ -55,7 +55,7 @@ export const umamiRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/umami/visitor-stats",
+        path: "/api/v1/widgets/umami/visitor-stats",
         operationId: "get_umami_visitor_stats",
         summary: "Show visits to one website over time.",
         tags: ["widgets"],
@@ -95,7 +95,7 @@ export const umamiRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/umami/event-names",
+        path: "/api/v1/widgets/umami/event-names",
         operationId: "list_umami_event_names",
         summary: "List the event names one website reports.",
         tags: ["widgets"],
@@ -123,7 +123,7 @@ export const umamiRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/umami/top-pages",
+        path: "/api/v1/widgets/umami/top-pages",
         operationId: "list_umami_top_pages",
         summary: "List the most visited pages of one website.",
         tags: ["widgets"],
@@ -165,7 +165,7 @@ export const umamiRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/umami/top-referrers",
+        path: "/api/v1/widgets/umami/top-referrers",
         operationId: "list_umami_top_referrers",
         summary: "List where the visitors of one website come from.",
         tags: ["widgets"],
@@ -207,7 +207,7 @@ export const umamiRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/umami/event-series",
+        path: "/api/v1/widgets/umami/event-series",
         operationId: "get_umami_event_series",
         summary: "Show how often events happened on one website over time.",
         tags: ["widgets"],
@@ -250,7 +250,7 @@ export const umamiRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/umami/active-visitors",
+        path: "/api/v1/widgets/umami/active-visitors",
         operationId: "get_umami_active_visitors",
         summary: "Count the people on one website now.",
         tags: ["widgets"],

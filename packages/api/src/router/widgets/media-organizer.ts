@@ -13,7 +13,7 @@ export const mediaOrganizerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/media-organizer",
+        path: "/api/v1/widgets/media-organizer",
         operationId: "get_media_organizer_queue",
         summary: "List missing and queued films and episodes.",
         tags: ["widgets"],

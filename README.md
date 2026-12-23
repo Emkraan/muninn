@@ -238,9 +238,10 @@ Muninn exposes a documented, versioned REST API.
 
 - **OpenAPI document** - served without sign-in at `/api/openapi.json` (and `/api/openapi`), and rendered as an interactive console in-app at Manage, Tools, API. A copy is committed as [openapi.json](openapi.json); `pnpm -F @homarr/api codegen:openapi` regenerates it, and CI fails when it is out of date or when a route is neither in it nor in [api-exemptions.json](api-exemptions.json).
 - **MCP endpoint** - `/api/mcp`, generated from the same procedures for agent and tooling use.
+- **Operations** - served under `/api/v1/...` to API keys. The earlier address `/api/...` still answers for one release.
 - **API keys** - created under Manage, API keys. Each key is scoped (it can never exceed its owner's permissions) and optionally expires. Present a key in the `ApiKey` request header.
 - **Service keys** - `SERVICE_KEY_<NAME>` in the environment (at least 32 random characters) signs the service `<name>` in with every permission, without a key made in the web page.
-- **Board-as-code** - the whole board is customizable over REST. Read a board (`GET /api/boards/{id}`), write it back (`PUT /api/boards/{id}`), or make granular changes to items and sections (`.../items/{itemId}`, `.../sections/{sectionId}`). Board writes use optimistic concurrency: read the board's `version`, send it back as `expectedVersion`, and a concurrent edit returns `409 Conflict` instead of overwriting the other change.
+- **Board-as-code** - the whole board is customizable over REST. Read a board (`GET /api/v1/boards/{id}`), write it back (`PUT /api/v1/boards/{id}`), or make granular changes to items and sections (`.../items/{itemId}`, `.../sections/{sectionId}`). Board writes use optimistic concurrency: read the board's `version`, send it back as `expectedVersion`, and a concurrent edit returns `409 Conflict` instead of overwriting the other change.
 
 ## Local Development
 

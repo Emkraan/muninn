@@ -36,7 +36,7 @@ export const locationRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/locations/search",
+        path: "/api/v1/locations/search",
         operationId: "search_cities",
         summary: "Find a city and its coordinates by name.",
         tags: ["tools"],

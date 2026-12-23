@@ -10,7 +10,7 @@ export const bazarrRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/bazarr/badges",
+        path: "/api/v1/widgets/bazarr/badges",
         operationId: "get_bazarr_badges",
         summary: "Count the missing subtitles in Bazarr.",
         tags: ["widgets"],

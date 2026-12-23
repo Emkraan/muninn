@@ -23,7 +23,7 @@ export const cronJobsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/cron-jobs/{name}/trigger",
+        path: "/api/v1/cron-jobs/{name}/trigger",
         operationId: "trigger_cron_job",
         summary: "Run a scheduled job now.",
         tags: ["cronJobs"],
@@ -40,7 +40,7 @@ export const cronJobsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/cron-jobs/{name}/start",
+        path: "/api/v1/cron-jobs/{name}/start",
         operationId: "start_cron_job",
         summary: "Start the timer of a scheduled job until the next restart.",
         tags: ["cronJobs"],
@@ -57,7 +57,7 @@ export const cronJobsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/cron-jobs/{name}/stop",
+        path: "/api/v1/cron-jobs/{name}/stop",
         operationId: "stop_cron_job",
         summary: "Stop the timer of a scheduled job until the next restart.",
         tags: ["cronJobs"],
@@ -74,7 +74,7 @@ export const cronJobsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/cron-jobs/{name}/interval",
+        path: "/api/v1/cron-jobs/{name}/interval",
         operationId: "set_cron_job_interval",
         summary: "Change how often a scheduled job runs.",
         tags: ["cronJobs"],
@@ -96,7 +96,7 @@ export const cronJobsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/cron-jobs/{name}/disable",
+        path: "/api/v1/cron-jobs/{name}/disable",
         operationId: "disable_cron_job",
         summary: "Turn a scheduled job off.",
         tags: ["cronJobs"],
@@ -113,7 +113,7 @@ export const cronJobsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/cron-jobs/{name}/enable",
+        path: "/api/v1/cron-jobs/{name}/enable",
         operationId: "enable_cron_job",
         summary: "Turn a scheduled job on.",
         tags: ["cronJobs"],
@@ -130,7 +130,7 @@ export const cronJobsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/cron-jobs",
+        path: "/api/v1/cron-jobs",
         operationId: "list_cron_jobs",
         summary: "List the scheduled jobs and when they run.",
         tags: ["cronJobs"],
@@ -146,7 +146,7 @@ export const cronJobsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/cron-jobs/statuses",
+        path: "/api/v1/cron-jobs/statuses",
         operationId: "list_cron_job_statuses",
         summary: "Show when each scheduled job last ran and how it ended.",
         tags: ["cronJobs"],

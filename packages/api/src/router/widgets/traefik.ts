@@ -11,7 +11,7 @@ export const traefikRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/traefik",
+        path: "/api/v1/widgets/traefik",
         operationId: "get_traefik_overview",
         summary: "Count the routers, services and errors in Traefik.",
         tags: ["widgets"],

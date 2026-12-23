@@ -12,7 +12,7 @@ export const vpnRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/vpn",
+        path: "/api/v1/widgets/vpn",
         operationId: "list_vpn_status",
         summary: "Show the state and public address of VPN connections.",
         tags: ["widgets"],

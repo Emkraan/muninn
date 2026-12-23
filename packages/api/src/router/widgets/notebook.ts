@@ -14,7 +14,7 @@ export const notebookRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/widgets/notebook/{itemId}/content",
+        path: "/api/v1/widgets/notebook/{itemId}/content",
         operationId: "set_notebook_content",
         summary: "Replace the text of a notebook on a board.",
         tags: ["widgets"],

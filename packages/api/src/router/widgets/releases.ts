@@ -38,7 +38,7 @@ export const releasesRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/releases/latest",
+        path: "/api/v1/widgets/releases/latest",
         operationId: "list_latest_releases",
         summary: "Show the latest release of each repository named.",
         tags: ["widgets"],

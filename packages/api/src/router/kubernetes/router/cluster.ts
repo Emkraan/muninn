@@ -18,7 +18,7 @@ export const clusterRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/cluster",
+        path: "/api/v1/kubernetes/cluster",
         operationId: "get_kubernetes_cluster",
         summary: "Show the version and capacity of the cluster.",
         tags: ["kubernetes"],
@@ -154,7 +154,7 @@ export const clusterRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/resource-counts",
+        path: "/api/v1/kubernetes/resource-counts",
         operationId: "get_kubernetes_resource_counts",
         summary: "Count the resources of each kind in the cluster.",
         tags: ["kubernetes"],

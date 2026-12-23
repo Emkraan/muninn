@@ -10,7 +10,7 @@ export const bangsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/bangs/search",
+        path: "/api/v1/bangs/search",
         operationId: "search_bangs",
         summary: "Find search shortcuts such as !w.",
         tags: ["searchEngines"],

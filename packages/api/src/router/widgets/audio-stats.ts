@@ -11,7 +11,7 @@ export const audioStatsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/audio-stats",
+        path: "/api/v1/widgets/audio-stats",
         operationId: "get_audio_library_stats",
         summary: "Count the music or audiobooks in a library and show what is playing.",
         tags: ["widgets"],

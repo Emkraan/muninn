@@ -49,7 +49,7 @@ export const anchorNotesRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/anchor-notes/notes",
+        path: "/api/v1/widgets/anchor-notes/notes",
         operationId: "list_anchor_notes",
         summary: "List notes in Anchor.",
         tags: ["widgets"],
@@ -71,7 +71,7 @@ export const anchorNotesRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/anchor-notes/notes/{noteId}",
+        path: "/api/v1/widgets/anchor-notes/notes/{noteId}",
         operationId: "get_anchor_note",
         summary: "Show one note in Anchor.",
         tags: ["widgets"],
@@ -93,7 +93,7 @@ export const anchorNotesRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/widgets/anchor-notes/notes/{noteId}",
+        path: "/api/v1/widgets/anchor-notes/notes/{noteId}",
         operationId: "update_anchor_note",
         summary: "Change one note in Anchor.",
         tags: ["widgets"],

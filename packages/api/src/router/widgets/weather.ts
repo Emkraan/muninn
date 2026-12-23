@@ -16,7 +16,7 @@ export const weatherRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/weather",
+        path: "/api/v1/widgets/weather",
         operationId: "get_weather",
         summary: "Show the current weather and forecast for a place.",
         tags: ["widgets"],

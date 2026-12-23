@@ -13,7 +13,7 @@ export const updateCheckerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/updates",
+        path: "/api/v1/updates",
         operationId: "list_available_updates",
         summary: "List newer Muninn releases.",
         tags: ["info"],

@@ -11,8 +11,9 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { robustMigrateSqlite } from "@homarr/db/robust-migrate";
 
-import { GET as exportAsync } from "../export/route";
-import { POST as importAsync } from "../import/route";
+import { GET as exportForPageAsync } from "../export/route";
+import { GET as exportAsync } from "../../v1/backup/export/route";
+import { POST as importAsync } from "../../v1/backup/import/route";
 
 const state = vi.hoisted(() => ({ databasePath: "", encryptionKey: "", session: null as unknown }));
 
@@ -32,13 +33,17 @@ vi.mock("@homarr/common/env", () => ({
   },
 }));
 vi.mock("@homarr/db", () => ({ db: { query: { onboarding: { findFirst: () => ({ step: "finish" }) } } } }));
-vi.mock("../../_session", () => ({ getSessionFromRequestAsync: () => state.session }));
+vi.mock("@homarr/auth/api-key", () => ({
+  API_KEY_HEADER_NAME: "ApiKey",
+  getSessionFromApiKeyAsync: () => state.session,
+}));
+vi.mock("@homarr/auth/next", () => ({ auth: () => state.session }));
 
 const createSession = (isApiKey?: true) => ({ isApiKey, user: { permissions: ["other-manage-backup"] } });
 const createKey = () => randomBytes(32).toString("hex");
 
 const exportZipAsync = async () => {
-  const response = await exportAsync(new NextRequest("http://localhost/api/backup/export"));
+  const response = await exportAsync(new NextRequest("http://localhost/api/v1/backup/export"));
   expect(response.status).toBe(200);
   return Buffer.from(await response.arrayBuffer());
 };
@@ -46,7 +51,7 @@ const exportZipAsync = async () => {
 const importZipAsync = async (zip: Buffer) => {
   const body = new FormData();
   body.set("file", new File([new Uint8Array(zip)], "backup.zip"));
-  return await importAsync(new NextRequest("http://localhost/api/backup/import", { method: "POST", body }));
+  return await importAsync(new NextRequest("http://localhost/api/v1/backup/import", { method: "POST", body }));
 };
 
 const withDatabase = <TResult>(callback: (database: InstanceType<typeof Database>) => TResult) => {
@@ -109,7 +114,9 @@ describe("backup with an API key", () => {
 
   test("a person still gets the encryption key with the file", async () => {
     state.session = createSession();
-    expect(new AdmZip(await exportZipAsync()).readAsText("metadata.json")).toContain(state.encryptionKey);
+    const response = await exportForPageAsync(new NextRequest("http://localhost/api/backup/export"));
+    const zip = new AdmZip(Buffer.from(await response.arrayBuffer()));
+    expect(zip.readAsText("metadata.json")).toContain(state.encryptionKey);
   });
 
   test("without the permission both are refused", async () => {

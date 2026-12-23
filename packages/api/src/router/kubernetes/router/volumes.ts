@@ -14,7 +14,7 @@ export const volumesRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/volumes",
+        path: "/api/v1/kubernetes/volumes",
         operationId: "list_kubernetes_volumes",
         summary: "List cluster volume claims.",
         tags: ["kubernetes"],

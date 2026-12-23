@@ -19,7 +19,7 @@ export const downloadsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/downloads",
+        path: "/api/v1/widgets/downloads",
         operationId: "list_downloads",
         summary: "List downloads and the speed of each download client.",
         tags: ["widgets"],
@@ -53,7 +53,7 @@ export const downloadsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/downloads/pause",
+        path: "/api/v1/widgets/downloads/pause",
         operationId: "pause_downloads",
         summary: "Pause every download of the clients named.",
         tags: ["widgets"],
@@ -81,7 +81,7 @@ export const downloadsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/downloads/pause-item",
+        path: "/api/v1/widgets/downloads/pause-item",
         operationId: "pause_download",
         summary: "Pause one download.",
         tags: ["widgets"],
@@ -105,7 +105,7 @@ export const downloadsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/downloads/resume",
+        path: "/api/v1/widgets/downloads/resume",
         operationId: "resume_downloads",
         summary: "Resume every download of the clients named.",
         tags: ["widgets"],
@@ -133,7 +133,7 @@ export const downloadsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/downloads/resume-item",
+        path: "/api/v1/widgets/downloads/resume-item",
         operationId: "resume_download",
         summary: "Resume one download.",
         tags: ["widgets"],
@@ -157,7 +157,7 @@ export const downloadsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/widgets/downloads/delete-item",
+        path: "/api/v1/widgets/downloads/delete-item",
         operationId: "delete_download",
         summary: "Remove one download and, if asked, its files.",
         tags: ["widgets"],

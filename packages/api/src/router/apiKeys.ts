@@ -33,7 +33,7 @@ export const apiKeysRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/api-keys",
+        path: "/api/v1/api-keys",
         operationId: "list_api_keys",
         summary: "List API keys, never their values.",
         tags: ["apiKeys"],
@@ -108,7 +108,7 @@ export const apiKeysRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/api-keys",
+        path: "/api/v1/api-keys",
         operationId: "create_api_key",
         summary: "Create an API key and return it once.",
         tags: ["apiKeys"],
@@ -175,7 +175,7 @@ export const apiKeysRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/api-keys/{id}",
+        path: "/api/v1/api-keys/{id}",
         operationId: "update_api_key_scopes",
         summary: "Change what one of your own API keys may do.",
         tags: ["apiKeys"],
@@ -221,7 +221,7 @@ export const apiKeysRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "DELETE",
-        path: "/api/api-keys/{apiKeyId}",
+        path: "/api/v1/api-keys/{apiKeyId}",
         operationId: "delete_api_key",
         summary: "Delete an API key.",
         tags: ["apiKeys"],

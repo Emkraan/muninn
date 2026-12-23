@@ -12,7 +12,7 @@ export const sectionRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PUT",
-        path: "/api/sections/{sectionId}/collapsed",
+        path: "/api/v1/sections/{sectionId}/collapsed",
         operationId: "set_section_collapsed",
         summary: "Open or close a board section for your own account.",
         tags: ["boards"],

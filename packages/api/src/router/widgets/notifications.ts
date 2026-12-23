@@ -16,7 +16,7 @@ export const notificationsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/notifications",
+        path: "/api/v1/widgets/notifications",
         operationId: "list_notifications",
         summary: "List notifications from the services named.",
         tags: ["widgets"],

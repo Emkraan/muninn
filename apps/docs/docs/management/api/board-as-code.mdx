@@ -12,11 +12,11 @@ A Muninn board is a document: metadata, responsive breakpoint layouts, sections,
 
 There are three ways to work with it, and you can mix them freely:
 
-- **Read the whole board.** `GET /api/boards/{id}` returns the full document, including an optimistic-concurrency token.
-- **Write the whole board.** `PUT /api/boards/{id}` replaces the board's sections and items in one atomic transaction.
+- **Read the whole board.** `GET /api/v1/boards/{id}` returns the full document, including an optimistic-concurrency token.
+- **Write the whole board.** `PUT /api/v1/boards/{id}` replaces the board's sections and items in one atomic transaction.
 - **Change one element.** The item and section routes apply a single change server side and return the saved board.
 
-Every write on this surface needs modify permission on the board. The whole-board write and the granular item and section routes all run through the same persistence function, so their behaviour cannot drift apart. The one exception is `POST /api/boards/items`, which inserts its own rows directly; the gotchas below cover what that changes.
+Every write on this surface needs modify permission on the board. The whole-board write and the granular item and section routes all run through the same persistence function, so their behaviour cannot drift apart. The one exception is `POST /api/v1/boards/items`, which inserts its own rows directly; the gotchas below cover what that changes.
 
 ## Authentication
 
@@ -26,7 +26,7 @@ Three things matter for board work:
 
 - A key acts as the user who owns it, and never carries more permission than that user currently holds. Board access, group membership and integration grants are all resolved against that user.
 - A scoped key can hold less. Its scopes are expanded with the permissions they imply and then intersected with the owner's live permission set. That intersection narrows global permissions only, so per-board grants held by the owner still apply. A key can also be given an expiry, and a key past its expiry fails authentication outright.
-- `GET /api/boards/{id}` is readable without a key when the board is public. Every write route requires an authenticated caller.
+- Every route requires an API key, also for reading a public board.
 
 ## Routes
 
@@ -34,31 +34,31 @@ The board-as-code surface:
 
 | Method   | Path                                    | What it does                                                                          |
 | -------- | --------------------------------------- | ------------------------------------------------------------------------------------- |
-| `GET`    | `/api/boards/{id}`                      | Read the full board document: metadata, settings, breakpoint layouts, sections, items   |
-| `PUT`    | `/api/boards/{id}`                      | Replace the board's sections and items atomically                                       |
-| `PATCH`  | `/api/boards/{id}/layouts`              | Replace the responsive breakpoint layouts                                               |
-| `POST`   | `/api/boards/items`                     | Add one item and auto-place it. The board id goes in the body, not the path             |
-| `PATCH`  | `/api/boards/{id}/items/{itemId}`       | Update one item. Only the fields you send change                                        |
-| `DELETE` | `/api/boards/{id}/items/{itemId}`       | Remove one item                                                                         |
-| `POST`   | `/api/boards/{id}/sections`             | Add one section                                                                         |
-| `PATCH`  | `/api/boards/{id}/sections/{sectionId}` | Replace one section                                                                     |
-| `DELETE` | `/api/boards/{id}/sections/{sectionId}` | Remove one section, if it is empty                                                      |
+| `GET`    | `/api/v1/boards/{id}`                      | Read the full board document: metadata, settings, breakpoint layouts, sections, items   |
+| `PUT`    | `/api/v1/boards/{id}`                      | Replace the board's sections and items atomically                                       |
+| `PATCH`  | `/api/v1/boards/{id}/layouts`              | Replace the responsive breakpoint layouts                                               |
+| `POST`   | `/api/v1/boards/items`                     | Add one item and auto-place it. The board id goes in the body, not the path             |
+| `PATCH`  | `/api/v1/boards/{id}/items/{itemId}`       | Update one item. Only the fields you send change                                        |
+| `DELETE` | `/api/v1/boards/{id}/items/{itemId}`       | Remove one item                                                                         |
+| `POST`   | `/api/v1/boards/{id}/sections`             | Add one section                                                                         |
+| `PATCH`  | `/api/v1/boards/{id}/sections/{sectionId}` | Replace one section                                                                     |
+| `DELETE` | `/api/v1/boards/{id}/sections/{sectionId}` | Remove one section, if it is empty                                                      |
 
-Every route above returns the full board document, except `POST /api/boards/items`, which returns `{ "itemId": "..." }`.
+Every route above returns the full board document, except `POST /api/v1/boards/items`, which returns `{ "itemId": "..." }`.
 
 The routes around it, which a script usually needs too:
 
 | Method   | Path                           | What it does                                             |
 | -------- | ------------------------------ | -------------------------------------------------------- |
-| `GET`    | `/api/boards`                  | List the boards you can access                            |
-| `POST`   | `/api/boards`                  | Create a board with a name, column count and public flag  |
-| `POST`   | `/api/boards/{id}/duplicate`   | Duplicate a board under a new name                        |
-| `PATCH`  | `/api/boards/{id}/settings`    | Update visual and behaviour settings                      |
-| `PATCH`  | `/api/boards/{id}/name`        | Rename a board                                            |
-| `PATCH`  | `/api/boards/{id}/visibility`  | Switch a board between `public` and `private`             |
-| `PATCH`  | `/api/boards/{id}/home`        | Set the calling user's desktop home board                 |
-| `PATCH`  | `/api/boards/{id}/mobile-home` | Set the calling user's mobile home board                  |
-| `DELETE` | `/api/boards/{id}`             | Delete a board                                            |
+| `GET`    | `/api/v1/boards`                  | List the boards you can access                            |
+| `POST`   | `/api/v1/boards`                  | Create a board with a name, column count and public flag  |
+| `POST`   | `/api/v1/boards/{id}/duplicate`   | Duplicate a board under a new name                        |
+| `PATCH`  | `/api/v1/boards/{id}/settings`    | Update visual and behaviour settings                      |
+| `PATCH`  | `/api/v1/boards/{id}/name`        | Rename a board                                            |
+| `PATCH`  | `/api/v1/boards/{id}/visibility`  | Switch a board between `public` and `private`             |
+| `PATCH`  | `/api/v1/boards/{id}/home`        | Set the calling user's desktop home board                 |
+| `PATCH`  | `/api/v1/boards/{id}/mobile-home` | Set the calling user's mobile home board                  |
+| `DELETE` | `/api/v1/boards/{id}`             | Delete a board                                            |
 
 Those routes are not all on modify. Renaming, changing visibility and deleting need full permission on the board. Updating settings needs modify. The two home-board routes need only view. Creating or duplicating a board needs the "Create boards" permission, and duplicating also needs view on the source board.
 
@@ -66,7 +66,7 @@ The generated specification is authoritative for exact field types. Open it with
 
 ## The board document
 
-`GET /api/boards/{id}` returns:
+`GET /api/v1/boards/{id}` returns:
 
 - `id`, `name`, `version`, `isPublic`, `creatorId` and a `creator` object.
 - `layouts`: the responsive breakpoint layouts, sorted by `breakpoint` ascending. Each has `id`, `name`, `columnCount` and `breakpoint`.
@@ -89,7 +89,7 @@ To add an element through `PUT`, append an entry with an id you mint yourself. I
 
 ## Breakpoint layouts
 
-Breakpoint layouts are not part of the `PUT` body. They have their own route, `PATCH /api/boards/{id}/layouts`, and it is also a full replacement: a layout that exists on the board but is missing from the payload is deleted. Each entry needs `id`, `name` (1 to 32 characters), `columnCount` (1 to 24) and `breakpoint` (0 to 32767).
+Breakpoint layouts are not part of the `PUT` body. They have their own route, `PATCH /api/v1/boards/{id}/layouts`, and it is also a full replacement: a layout that exists on the board but is missing from the payload is deleted. Each entry needs `id`, `name` (1 to 32 characters), `columnCount` (1 to 24) and `breakpoint` (0 to 32767).
 
 Two things happen automatically when the payload differs from what is stored:
 
@@ -129,7 +129,7 @@ KEY='<id>.<token>'
 BOARD=jz1x8k2m4p9q
 
 # 1. Read the board.
-board=$(curl -sf -H "ApiKey: $KEY" "$BASE/api/boards/$BOARD")
+board=$(curl -sf -H "ApiKey: $KEY" "$BASE/api/v1/boards/$BOARD")
 
 # 2. Modify it: switch every clock widget to 24 hour time.
 payload=$(jq -c '{
@@ -139,7 +139,7 @@ payload=$(jq -c '{
 }' <<<"$board")
 
 # 3. Write it back, guarded by the version you read.
-curl -sf -X PUT "$BASE/api/boards/$BOARD" \
+curl -sf -X PUT "$BASE/api/v1/boards/$BOARD" \
   -H "ApiKey: $KEY" \
   -H 'Content-Type: application/json' \
   -d "$payload"
@@ -168,10 +168,10 @@ apply() {
 }
 
 for attempt in 1 2 3 4 5; do
-  payload=$(curl -sf -H "ApiKey: $KEY" "$BASE/api/boards/$BOARD" | apply)
+  payload=$(curl -sf -H "ApiKey: $KEY" "$BASE/api/v1/boards/$BOARD" | apply)
 
   status=$(curl -s -o /tmp/muninn-save.json -w '%{http_code}' \
-    -X PUT "$BASE/api/boards/$BOARD" \
+    -X PUT "$BASE/api/v1/boards/$BOARD" \
     -H "ApiKey: $KEY" \
     -H 'Content-Type: application/json' \
     -d "$payload")
@@ -194,11 +194,11 @@ A successful save returns a fresh read of the board, so the `version` in the res
 
 `expectedVersion` is optional. Leave it out and the version is still incremented, so other readers notice the change, but no conflict check runs and your write wins over any concurrent edit. That is reasonable for a board only your script owns, and a bad idea for a board people also edit in the browser.
 
-The version only moves on the board content path: `PUT /api/boards/{id}` and the granular item and section routes. The layouts, settings, name and visibility routes, and `POST /api/boards/items`, do not touch it.
+The version only moves on the board content path: `PUT /api/v1/boards/{id}` and the granular item and section routes. The layouts, settings, name and visibility routes, and `POST /api/v1/boards/items`, do not touch it.
 
 ## Granular endpoints
 
-`PATCH` and `DELETE` on an item, and the three section routes, are a convenience over the whole-board write. Each one reads the board, applies your single change, and calls the same save function using the version it just read, so it cannot clobber a save that landed in the meantime. They do not accept `expectedVersion` from you. `POST /api/boards/items` is not one of these: it writes its own rows and takes no part in the version guard.
+`PATCH` and `DELETE` on an item, and the three section routes, are a convenience over the whole-board write. Each one reads the board, applies your single change, and calls the same save function using the version it just read, so it cannot clobber a save that landed in the meantime. They do not accept `expectedVersion` from you. `POST /api/v1/boards/items` is not one of these: it writes its own rows and takes no part in the version guard.
 
 Reach for the whole-board `PUT` when you generate a board from a source of truth, or when several changes have to land together. It is also the only way to move many items at once.
 
@@ -206,10 +206,10 @@ Reach for a granular route when you have one change to make and no full document
 
 Their extra rules:
 
-- `PATCH /api/boards/{id}/sections/{sectionId}` rejects a body whose `section.id` differs from the path `sectionId` with a `400`. Otherwise the underlying whole-board diff would delete the section named in the path and insert the body's section as a new one.
-- `DELETE /api/boards/{id}/sections/{sectionId}` returns `400` while the section still holds items or a nested dynamic sub-section. Move or remove those first.
-- `POST /api/boards/{id}/sections` returns `409` if a section with that id is already on the board. Read the `message` to tell that apart from a version conflict.
-- `PATCH /api/boards/{id}/items/{itemId}` takes any of `options`, `advancedOptions`, `integrationIds` and `layouts`. Fields you leave out are untouched. `options`, `advancedOptions` and `integrationIds` are replaced whole, so `options` is not merged into the stored options. `layouts` is the exception: each entry updates the item's existing position for that `layoutId`, entries you omit are left alone, and an entry for a layout the item has no position for is silently dropped.
+- `PATCH /api/v1/boards/{id}/sections/{sectionId}` rejects a body whose `section.id` differs from the path `sectionId` with a `400`. Otherwise the underlying whole-board diff would delete the section named in the path and insert the body's section as a new one.
+- `DELETE /api/v1/boards/{id}/sections/{sectionId}` returns `400` while the section still holds items or a nested dynamic sub-section. Move or remove those first.
+- `POST /api/v1/boards/{id}/sections` returns `409` if a section with that id is already on the board. Read the `message` to tell that apart from a version conflict.
+- `PATCH /api/v1/boards/{id}/items/{itemId}` takes any of `options`, `advancedOptions`, `integrationIds` and `layouts`. Fields you leave out are untouched. `options`, `advancedOptions` and `integrationIds` are replaced whole, so `options` is not merged into the stored options. `layouts` is the exception: each entry updates the item's existing position for that `layoutId`, entries you omit are left alone, and an entry for a layout the item has no position for is silently dropped.
 
 ## Binding integrations to items
 
@@ -233,11 +233,11 @@ You may bind an integration when you hold a grant on it directly or through one 
 
 :::warning
 
-`GET /api/integrations` lists everything you can see, which is wider than what you can bind. An entry whose `permissions.hasUseAccess` is `false` is visible to you through a board, and binding it will be rejected.
+`GET /api/v1/integrations` lists everything you can see, which is wider than what you can bind. An entry whose `permissions.hasUseAccess` is `false` is visible to you through a board, and binding it will be rejected.
 
 :::
 
-`POST /api/boards/items` behaves slightly differently, because every binding it creates is new: it first rejects ids that do not exist at all with a `400` listing them, then applies the same access check to all of them.
+`POST /api/v1/boards/items` behaves slightly differently, because every binding it creates is new: it first rejects ids that do not exist at all with a `400` listing them, then applies the same access check to all of them.
 
 ## Apps a board author needs
 
@@ -245,16 +245,16 @@ The `app` widget stores an app id in its `appId` option, so laying out apps from
 
 | Method   | Path                   | What it does                                                                       |
 | -------- | ---------------------- | ---------------------------------------------------------------------------------- |
-| `GET`    | `/api/apps`            | List every app you can see                                                          |
-| `GET`    | `/api/apps/selectable` | The same list trimmed to `id`, `name`, `iconUrl`, `href`, `pingUrl`, `description`  |
-| `GET`    | `/api/apps/search`     | Search apps by name                                                                 |
-| `GET`    | `/api/apps/paginated`  | Paginated list with your per-app permission flags                                   |
-| `GET`    | `/api/apps/{id}`       | Read one app                                                                        |
-| `POST`   | `/api/apps`            | Create an app. Requires the "Create apps" permission                                |
-| `PATCH`  | `/api/apps/{id}`       | Update an app                                                                       |
-| `DELETE` | `/api/apps/{id}`       | Delete an app                                                                       |
+| `GET`    | `/api/v1/apps`            | List every app you can see                                                          |
+| `GET`    | `/api/v1/apps/selectable` | The same list trimmed to `id`, `name`, `iconUrl`, `href`, `pingUrl`, `description`  |
+| `GET`    | `/api/v1/apps/search`     | Search apps by name                                                                 |
+| `GET`    | `/api/v1/apps/paginated`  | Paginated list with your per-app permission flags                                   |
+| `GET`    | `/api/v1/apps/{id}`       | Read one app                                                                        |
+| `POST`   | `/api/v1/apps`            | Create an app. Requires the "Create apps" permission                                |
+| `PATCH`  | `/api/v1/apps/{id}`       | Update an app                                                                       |
+| `DELETE` | `/api/v1/apps/{id}`       | Delete an app                                                                       |
 
-`POST /api/apps` deduplicates on name **and** URL together, across the whole instance and regardless of who owns the existing record. If an app with the same name and the same URL already exists, no new record is created: you are granted use access to the existing one and the response carries `"referencedExisting": true` alongside that app's `appId`. Same name with a different URL is a genuinely different app and is created as one, with you as its full holder.
+`POST /api/v1/apps` deduplicates on name **and** URL together, across the whole instance and regardless of who owns the existing record. If an app with the same name and the same URL already exists, no new record is created: you are granted use access to the existing one and the response carries `"referencedExisting": true` alongside that app's `appId`. Same name with a different URL is a genuinely different app and is created as one, with you as its full holder.
 
 So always place the `appId` from the response, never an id you assumed. See [Apps](/docs/management/apps) for what the fields mean.
 
@@ -262,11 +262,11 @@ So always place the `appId` from the response, never an id you assumed. See [App
 
 **A forbidden board looks like a missing one.** Board permission failures return `404` with `Board not found`, deliberately, so the API does not confirm that a board exists to someone who may not see it. A `404` on a write can mean the board is not there or that you lack modify on it.
 
-**Not every write bumps the version.** `POST /api/boards/items` inserts directly and leaves `version` alone. A `PUT` built from a read taken before that call therefore still carries a matching `expectedVersion`, passes the guard, and deletes the item that route added. Take the read immediately before the write.
+**Not every write bumps the version.** `POST /api/v1/boards/items` inserts directly and leaves `version` alone. A `PUT` built from a read taken before that call therefore still carries a matching `expectedVersion`, passes the guard, and deletes the item that route added. Take the read immediately before the write.
 
-**Give every item a layout entry for every breakpoint layout.** An item missing an entry for one of the board's layouts still saves, but a later `PATCH /api/boards/{id}/layouts` that adds a breakpoint or changes a column count has to regenerate positions from the existing layouts, and can fail with a server error when an item has no position to read there.
+**Give every item a layout entry for every breakpoint layout.** An item missing an entry for one of the board's layouts still saves, but a later `PATCH /api/v1/boards/{id}/layouts` that adds a breakpoint or changes a column count has to regenerate positions from the existing layouts, and can fail with a server error when an item has no position to read there.
 
-**`PUT` cannot fill in a position that does not exist yet.** For an item already on the board, the save only updates the position row matching that item and that layout; it never inserts a missing one. New items get exactly the entries you supply. So the way to introduce a breakpoint is `PATCH /api/boards/{id}/layouts`, which clones positions for every item and dynamic section, and only then to move things around with `PUT`.
+**`PUT` cannot fill in a position that does not exist yet.** For an item already on the board, the save only updates the position row matching that item and that layout; it never inserts a missing one. New items get exactly the entries you supply. So the way to introduce a breakpoint is `PATCH /api/v1/boards/{id}/layouts`, which clones positions for every item and dynamic section, and only then to move things around with `PUT`.
 
 **Section kind cannot be changed.** A section update writes offsets, options and name, never `kind`. Send `"kind": "category"` for a section stored as `empty` and it stays `empty`, and its `name` stays null. Delete the section and add a new one instead.
 
@@ -274,15 +274,15 @@ So always place the `appId` from the response, never an id you assumed. See [App
 
 **`collapsed` is read only here.** It is per-user state, and no route on this REST surface writes it. Send the value you read.
 
-**Board names are restricted.** A name is 1 to 255 characters of letters, digits, hyphen and underscore only, so no spaces and no dots. Renaming and duplicating additionally reject a case-insensitive collision with an existing name, returning `409` and `Board with similar name already exists`. `POST /api/boards` does not run that check, so a colliding name fails at the database level instead of with a clean `409`. Slugify infrastructure names before you feed them in.
+**Board names are restricted.** A name is 1 to 255 characters of letters, digits, hyphen and underscore only, so no spaces and no dots. Renaming and duplicating additionally reject a case-insensitive collision with an existing name, returning `409` and `Board with similar name already exists`. `POST /api/v1/boards` does not run that check, so a colliding name fails at the database level instead of with a clean `409`. Slugify infrastructure names before you feed them in.
 
-**A new board is not empty.** `POST /api/boards` also inserts one `empty` section and one breakpoint layout named `Base` at breakpoint `0` with the column count you asked for. That is why `POST /api/boards/items` works straight after a create.
+**A new board is not empty.** `POST /api/v1/boards` also inserts one `empty` section and one breakpoint layout named `Base` at breakpoint `0` with the column count you asked for. That is why `POST /api/v1/boards/items` works straight after a create.
 
 **Widget options are not validated.** `options` is an untyped map on both read and write, so a misspelled key is stored as written and no error is raised. Check the result in the browser.
 
-**`POST /api/boards/items` needs somewhere to put things.** It places the item in the first section of kind `empty`, ordered by `yOffset`, and returns `400` when the board has none. It also returns `400` when that section's grid has no free position for the widget's default size.
+**`POST /api/v1/boards/items` needs somewhere to put things.** It places the item in the first section of kind `empty`, ordered by `yOffset`, and returns `400` when the board has none. It also returns `400` when that section's grid has no free position for the widget's default size.
 
-**`409` is not in the generated specification.** The document declares `400`, `401`, `403` and `500` for the board write routes, plus `404` on all of them except `POST /api/boards/{id}/sections` and `POST /api/boards/items`. The conflict response is returned at runtime regardless, so a generated client may need the case added by hand.
+**`409` is not in the generated specification.** The document declares `400`, `401`, `403` and `500` for the board write routes, plus `404` on all of them except `POST /api/v1/boards/{id}/sections` and `POST /api/v1/boards/items`. The conflict response is returned at runtime regardless, so a generated client may need the case added by hand.
 
 **Unreadable items disappear from reads.** An item that fails to parse, most often one stored with a widget kind this build does not know, is logged and skipped, so it is absent from `GET`. It is also absent from the server's own comparison set, so a later save does not delete it. It just stays invisible over this surface.
 

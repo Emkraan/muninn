@@ -29,7 +29,7 @@ export const auditRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/audit",
+        path: "/api/v1/audit",
         operationId: "list_audit_entries",
         summary: "List audit log entries, newest first.",
         tags: ["audit"],
@@ -116,7 +116,7 @@ export const auditRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/audit/stats",
+        path: "/api/v1/audit/stats",
         operationId: "get_audit_stats",
         summary: "Count audit log entries by day, action and person.",
         tags: ["audit"],
@@ -225,7 +225,7 @@ export const auditRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/audit/verify",
+        path: "/api/v1/audit/verify",
         operationId: "verify_audit_log",
         summary: "Check that no audit log entry was changed or removed.",
         tags: ["audit"],

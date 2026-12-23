@@ -25,7 +25,7 @@ export const rssFeedRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/rss-feeds",
+        path: "/api/v1/widgets/rss-feeds",
         operationId: "list_rss_entries",
         summary: "List the newest entries of RSS feeds.",
         tags: ["widgets"],

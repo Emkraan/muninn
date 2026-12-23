@@ -14,7 +14,7 @@ export const secretsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/secrets",
+        path: "/api/v1/kubernetes/secrets",
         operationId: "list_kubernetes_secrets",
         summary: "List the names of cluster secrets, never their values.",
         tags: ["kubernetes"],

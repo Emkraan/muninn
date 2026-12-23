@@ -49,7 +49,7 @@ export const serverSettingsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/settings/culture",
+        path: "/api/v1/settings/culture",
         operationId: "get_culture_settings",
         summary: "Show the default language.",
         tags: ["settings"],
@@ -65,7 +65,7 @@ export const serverSettingsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/settings",
+        path: "/api/v1/settings",
         operationId: "get_server_settings",
         summary: "Show every server setting.",
         tags: ["settings"],
@@ -81,7 +81,7 @@ export const serverSettingsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/settings/board",
+        path: "/api/v1/settings/board",
         operationId: "get_board_default_settings",
         summary: "Show the server settings that apply to every board.",
         tags: ["settings"],
@@ -103,7 +103,7 @@ export const serverSettingsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/settings/board",
+        path: "/api/v1/settings/board",
         operationId: "update_board_default_settings",
         summary: "Change the server settings that apply to every board.",
         tags: ["settings"],
@@ -156,7 +156,7 @@ export const serverSettingsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "PATCH",
-        path: "/api/settings/{settingsKey}",
+        path: "/api/v1/settings/{settingsKey}",
         operationId: "update_server_settings",
         summary: "Change one group of server settings.",
         tags: ["settings"],

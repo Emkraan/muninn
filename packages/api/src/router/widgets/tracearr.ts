@@ -11,7 +11,7 @@ export const tracearrRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/tracearr",
+        path: "/api/v1/widgets/tracearr",
         operationId: "get_tracearr_dashboard",
         summary: "Show streams, people and rule violations in Tracearr.",
         tags: ["widgets"],

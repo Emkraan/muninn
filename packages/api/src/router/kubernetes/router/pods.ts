@@ -19,7 +19,7 @@ export const podsRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/pods",
+        path: "/api/v1/kubernetes/pods",
         operationId: "list_kubernetes_pods",
         summary: "List cluster pods and their state.",
         tags: ["kubernetes"],

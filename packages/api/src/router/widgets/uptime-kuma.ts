@@ -11,7 +11,7 @@ export const uptimeKumaRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/uptime-kuma",
+        path: "/api/v1/widgets/uptime-kuma",
         operationId: "get_uptime_kuma_status",
         summary: "Show which Uptime Kuma monitors are up.",
         tags: ["widgets"],

@@ -21,7 +21,7 @@ export const dockerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/docker/containers",
+        path: "/api/v1/docker/containers",
         operationId: "list_containers",
         summary: "List Docker containers with their state and use.",
         tags: ["docker"],
@@ -50,7 +50,7 @@ export const dockerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/docker/containers/start",
+        path: "/api/v1/docker/containers/start",
         operationId: "start_containers",
         summary: "Start the containers named.",
         tags: ["docker"],
@@ -77,7 +77,7 @@ export const dockerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/docker/containers/stop",
+        path: "/api/v1/docker/containers/stop",
         operationId: "stop_containers",
         summary: "Stop the containers named.",
         tags: ["docker"],
@@ -104,7 +104,7 @@ export const dockerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/docker/containers/restart",
+        path: "/api/v1/docker/containers/restart",
         operationId: "restart_containers",
         summary: "Restart the containers named.",
         tags: ["docker"],
@@ -132,7 +132,7 @@ export const dockerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "POST",
-        path: "/api/docker/containers/remove",
+        path: "/api/v1/docker/containers/remove",
         operationId: "remove_containers",
         summary: "Remove the containers named.",
         tags: ["docker"],
@@ -161,7 +161,7 @@ export const dockerRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/docker/containers/{id}/logs",
+        path: "/api/v1/docker/containers/{id}/logs",
         operationId: "get_container_logs",
         summary: "Show the last lines a container wrote.",
         tags: ["docker"],

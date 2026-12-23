@@ -15,7 +15,7 @@ export const minecraftRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/minecraft/status",
+        path: "/api/v1/widgets/minecraft/status",
         operationId: "get_minecraft_server_status",
         summary: "Show whether a Minecraft server is up and who is on it.",
         tags: ["widgets"],

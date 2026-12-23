@@ -137,8 +137,6 @@ const describeOperations = (
       operation.description = `Needs: ${access}`;
     }
     if (confirm) operation["x-confirm"] = confirm;
-    // Also answers without a key, for example for what a public board shows.
-    if (permission === undefined) operation.security = [{}, ...(operation.security ?? [])];
   }
 };
 

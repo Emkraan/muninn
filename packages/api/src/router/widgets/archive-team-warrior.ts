@@ -10,7 +10,7 @@ export const archiveTeamWarriorRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/archive-team-warrior/status",
+        path: "/api/v1/widgets/archive-team-warrior/status",
         operationId: "get_archive_team_warrior_status",
         summary: "Show what an ArchiveTeam Warrior is working on.",
         tags: ["widgets"],

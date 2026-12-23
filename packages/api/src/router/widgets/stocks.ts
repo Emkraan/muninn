@@ -18,7 +18,7 @@ export const stockPriceRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/stocks/price-history",
+        path: "/api/v1/widgets/stocks/price-history",
         operationId: "get_stock_price_history",
         summary: "Show the price history of a stock.",
         tags: ["widgets"],

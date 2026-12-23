@@ -14,7 +14,7 @@ export const namespacesRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/kubernetes/namespaces",
+        path: "/api/v1/kubernetes/namespaces",
         operationId: "list_kubernetes_namespaces",
         summary: "List cluster namespaces.",
         tags: ["kubernetes"],

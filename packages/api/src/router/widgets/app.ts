@@ -14,7 +14,7 @@ export const appRouter = createTRPCRouter({
     .meta({
       openapi: {
         method: "GET",
-        path: "/api/widgets/app-status",
+        path: "/api/v1/widgets/app-status",
         operationId: "ping_app",
         summary: "Check whether an app answers.",
         tags: ["widgets"],
