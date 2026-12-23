@@ -7,7 +7,7 @@ tags:
 ---
 
 Using the Muninn API, you can interface with the application with your own code and business logic.
-It enables you to trigger almost all actions that you can perform from the Muninn UI.
+Everything you can do in the web page, including the management pages, has an operation in the API. The few exceptions, such as sign-in pages and live streams that only a page can use, are listed with their reason in [`api-exemptions.json`](https://github.com/Emkraan/muninn/blob/main/api-exemptions.json).
 With the API, you can build resilient systems that automatically update Muninn with data - for example syncing it with
 your deployments in a cluster or dynamically adding integrations depending on how many replicas you run.
 
@@ -22,6 +22,16 @@ To access the documentation, you'll need to spin up an instance of Muninn.
 Navigate to `Management` > `Tools` > `API`.
 You can copy the JSON url into your OpenAPI client or try out the endpoints directly from your browser.
 
+Every instance also serves the document at `/api/openapi.json` (and at `/api/openapi`). It can be read without signing in, so a client can load it before it has a key. It describes the API and contains no data of your instance.
+
+Next to the usual fields, each operation carries:
+
+| Field          | Meaning |
+| -------------- | ------- |
+| `x-permission` | The permission the operation needs, or `null` when it needs none beyond being signed in |
+| `x-access`     | What else is needed when it depends on the board, app, integration or person you ask for |
+| `x-confirm`    | The question to ask a person first. Set on operations that delete something or cannot be undone |
+
 Alternatively, you can [open the full interactive API reference](/api-reference) directly in your browser.
 
 ## Authentication
@@ -31,6 +41,19 @@ You can obtain API keys from the "Authentication" tab at the top of the page.
 A key can be given an expiry when you create it, or left to never expire. An expired key fails authentication outright.
 
 Keys are also scoped. A key's scopes are intersected with its owner's current permissions, so a key can hold less than its owner but never more, and it loses access the moment the owner does. The intersection narrows global permissions only: grants made directly on a specific board, app or integration still apply. See [Access Control](/docs/management/access-control) for how those two layers fit together.
+
+When you create a key through the API, the answer contains it as `token`. This is the only time it is shown. A key can create further keys only when it holds the `other-manage-api-keys` permission, and never with scopes it does not have itself.
+
+A request with a wrong or expired key is answered with `401`, also for operations that work without a key.
+
+### Service keys
+
+A service that runs next to Muninn can get its key from the deployment instead of from the web page. Set an environment variable named `SERVICE_KEY_<NAME>` to a random value of at least 32 characters, for example from `openssl rand -hex 32`, and send that value in the `ApiKey` header.
+
+- The service signs in as `service:<name>` in lower case and holds every permission. That name is also the actor in the audit log.
+- Each service gets its own variable. Removing the variable and restarting Muninn ends its access and that of all keys it created.
+- A value that is too short is refused with a line in the log when Muninn starts. The value itself is never stored or logged.
+- The list of keys shows it as set by the deployment. It cannot be deleted there.
 
 ### API Key Format
 
@@ -49,7 +72,7 @@ API key authentication works with both endpoint types:
 | OpenAPI       | `/api/...`      | ✅ Supported    |
 | tRPC          | `/api/trpc/...` | ✅ Supported    |
 
-If no API key is provided, Muninn falls back to session cookie authentication (for browser-based access).
+Use the OpenAPI endpoints. API keys on `/api/trpc/...` are deprecated and will stop working there in a later release.
 
 ### Usage Examples
 

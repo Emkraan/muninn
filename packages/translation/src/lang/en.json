@@ -5079,6 +5079,7 @@
                 "never": "Never",
                 "neverUsed": "Never used",
                 "legacyBadge": "Legacy (full access)",
+                "deploymentBadge": "Set by the deployment",
                 "scopeCount": "{count} scopes",
                 "header": {
                   "id": "ID",

@@ -44,6 +44,10 @@ export async function register() {
       }
     }
 
+    // A service key that is too short is refused with a log line; the app starts anyway.
+    const { logServiceKeys } = await import("@homarr/auth/api-key");
+    logServiceKeys();
+
     // ---------------------------------------------------------------------------
     // Scheduled tasks and WebSocket server (existing behaviour)
     // ---------------------------------------------------------------------------

@@ -5,11 +5,24 @@ import type { KubernetesBaseResource } from "@homarr/definitions";
 import { kubernetesMiddleware } from "../../../middlewares/kubernetes";
 import { createTRPCRouter, permissionRequiredProcedure } from "../../../trpc";
 import { KubernetesClient } from "../kubernetes-client";
+import { documentedOutput } from "../../../documented-output";
+import { getConfigMapsOutput } from "../../../output-schemas/kubernetes/config-maps";
 
 export const configMapsRouter = createTRPCRouter({
   getConfigMaps: permissionRequiredProcedure
     .requiresPermission("other-manage-kubernetes")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/kubernetes/config-maps",
+        operationId: "list_kubernetes_config_maps",
+        summary: "List the names of cluster config maps.",
+        tags: ["kubernetes"],
+        protect: true,
+      },
+    })
     .concat(kubernetesMiddleware())
+    .output(documentedOutput(getConfigMapsOutput))
     .query(async (): Promise<KubernetesBaseResource[]> => {
       const { coreApi } = KubernetesClient.getInstance();
 

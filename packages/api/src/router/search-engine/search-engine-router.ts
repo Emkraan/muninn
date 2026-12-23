@@ -9,10 +9,17 @@ import { and, asc, eq, likeInsensitive, startsWithInsensitive } from "@homarr/db
 import { getServerSettingByKeyAsync, updateServerSettingByKeyAsync } from "@homarr/db/queries";
 import { searchEngines, users } from "@homarr/db/schema";
 import { byIdSchema, paginatedSchema, searchSchema } from "@homarr/validation/common";
-import { searchEngineEditSchema, searchEngineManageSchema } from "@homarr/validation/search-engine";
+import { searchEngineCreateRequestSchema, searchEngineUpdateRequestSchema } from "@homarr/validation/search-engine";
 
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../../trpc";
 import { IntegrationAccessControl } from "../integration/integration-access-control";
+import { documentedOutput } from "../../documented-output";
+import {
+  getPaginatedOutput,
+  byIdOutput,
+  getDefaultSearchEngineOutput,
+  searchOutput,
+} from "../../output-schemas/search-engine";
 
 const logger = createLogger({ module: "searchEngineRouter" });
 
@@ -49,23 +56,47 @@ const throwIfIntegrationNotUsableAsync = async (
 };
 
 export const searchEngineRouter = createTRPCRouter({
-  getPaginated: protectedProcedure.input(paginatedSchema).query(async ({ input, ctx }) => {
-    const whereQuery = input.search ? likeInsensitive(searchEngines.name, input.search) : undefined;
-    const searchEngineCount = await ctx.db.$count(searchEngines, whereQuery);
+  getPaginated: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/search-engines",
+        operationId: "list_search_engines",
+        summary: "List search engines, one page at a time.",
+        tags: ["searchEngines"],
+        protect: true,
+      },
+    })
+    .input(paginatedSchema)
+    .output(documentedOutput(getPaginatedOutput))
+    .query(async ({ input, ctx }) => {
+      const whereQuery = input.search ? likeInsensitive(searchEngines.name, input.search) : undefined;
+      const searchEngineCount = await ctx.db.$count(searchEngines, whereQuery);
 
-    const dbSearachEngines = await ctx.db.query.searchEngines.findMany({
-      limit: input.pageSize,
-      offset: (input.page - 1) * input.pageSize,
-      where: whereQuery,
-    });
+      const dbSearachEngines = await ctx.db.query.searchEngines.findMany({
+        limit: input.pageSize,
+        offset: (input.page - 1) * input.pageSize,
+        where: whereQuery,
+      });
 
-    return {
-      items: dbSearachEngines,
-      totalCount: searchEngineCount,
-    };
-  }),
+      return {
+        items: dbSearachEngines,
+        totalCount: searchEngineCount,
+      };
+    }),
   getSelectable: protectedProcedure
-    .input(z.object({ withIntegrations: z.boolean() }).default({ withIntegrations: true }))
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/search-engines/selectable",
+        operationId: "list_selectable_search_engines",
+        summary: "List the id and name of the search engines you can pick from.",
+        tags: ["searchEngines"],
+        protect: true,
+      },
+    })
+    .input(z.object({ withIntegrations: z.boolean().default(true) }).default({ withIntegrations: true }))
+    .output(documentedOutput(z.array(z.object({ value: z.string(), label: z.string() }))))
     .query(async ({ ctx, input }) => {
       return await ctx.db.query.searchEngines
         .findMany({
@@ -79,125 +110,174 @@ export const searchEngineRouter = createTRPCRouter({
         .then((engines) => engines.map((engine) => ({ value: engine.id, label: engine.name })));
     }),
 
-  byId: protectedProcedure.input(byIdSchema).query(async ({ ctx, input }) => {
-    const searchEngine = await ctx.db.query.searchEngines.findFirst({
-      where: eq(searchEngines.id, input.id),
-    });
-
-    if (!searchEngine) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "Search engine not found",
+  byId: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/search-engines/{id}",
+        operationId: "get_search_engine",
+        summary: "Show one search engine.",
+        tags: ["searchEngines"],
+        protect: true,
+      },
+    })
+    .input(byIdSchema)
+    .output(documentedOutput(byIdOutput))
+    .query(async ({ ctx, input }) => {
+      const searchEngine = await ctx.db.query.searchEngines.findFirst({
+        where: eq(searchEngines.id, input.id),
       });
-    }
 
-    return searchEngine.type === "fromIntegration"
-      ? {
-          ...searchEngine,
-          type: "fromIntegration" as const,
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          integrationId: searchEngine.integrationId!,
-        }
-      : {
-          ...searchEngine,
-          type: "generic" as const,
-          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-          urlTemplate: searchEngine.urlTemplate!,
-        };
-  }),
-  getDefaultSearchEngine: publicProcedure.query(async ({ ctx }) => {
-    const withVisibleIntegration = createIntegrationStripper(ctx);
+      if (!searchEngine) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Search engine not found",
+        });
+      }
 
-    const userDefaultId = ctx.session?.user.id
-      ? ((await ctx.db.query.users
-          .findFirst({
-            where: eq(users.id, ctx.session.user.id),
-            columns: {
-              defaultSearchEngineId: true,
-            },
-          })
-          .then((user) => user?.defaultSearchEngineId)) ?? null)
-      : null;
+      return searchEngine.type === "fromIntegration"
+        ? {
+            ...searchEngine,
+            type: "fromIntegration" as const,
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            integrationId: searchEngine.integrationId!,
+          }
+        : {
+            ...searchEngine,
+            type: "generic" as const,
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            urlTemplate: searchEngine.urlTemplate!,
+          };
+    }),
+  getDefaultSearchEngine: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/search-engines/default",
+        operationId: "get_default_search_engine",
+        summary: "Show the search engine used when none is named.",
+        tags: ["searchEngines"],
+        protect: true,
+      },
+    })
+    .output(documentedOutput(getDefaultSearchEngineOutput))
+    .query(async ({ ctx }) => {
+      const withVisibleIntegration = createIntegrationStripper(ctx);
 
-    if (userDefaultId) {
-      return await withVisibleIntegration(
-        await ctx.db.query.searchEngines.findFirst({
-          where: eq(searchEngines.id, userDefaultId),
-          with: {
-            integration: {
+      const userDefaultId = ctx.session?.user.id
+        ? ((await ctx.db.query.users
+            .findFirst({
+              where: eq(users.id, ctx.session.user.id),
               columns: {
-                kind: true,
-                url: true,
-                id: true,
+                defaultSearchEngineId: true,
+              },
+            })
+            .then((user) => user?.defaultSearchEngineId)) ?? null)
+        : null;
+
+      if (userDefaultId) {
+        return await withVisibleIntegration(
+          await ctx.db.query.searchEngines.findFirst({
+            where: eq(searchEngines.id, userDefaultId),
+            with: {
+              integration: {
+                columns: {
+                  kind: true,
+                  url: true,
+                  id: true,
+                },
               },
             },
-          },
-        }),
-      );
-    }
+          }),
+        );
+      }
 
-    const searchSettings = await getServerSettingByKeyAsync(ctx.db, "search");
+      const searchSettings = await getServerSettingByKeyAsync(ctx.db, "search");
 
-    if (!searchSettings.defaultSearchEngineId) return null;
+      if (!searchSettings.defaultSearchEngineId) return null;
 
-    const serverDefault = await ctx.db.query.searchEngines.findFirst({
-      where: eq(searchEngines.id, searchSettings.defaultSearchEngineId),
-      with: {
-        integration: {
-          columns: {
-            kind: true,
-            url: true,
-            id: true,
+      const serverDefault = await ctx.db.query.searchEngines.findFirst({
+        where: eq(searchEngines.id, searchSettings.defaultSearchEngineId),
+        with: {
+          integration: {
+            columns: {
+              kind: true,
+              url: true,
+              id: true,
+            },
           },
         },
-      },
-    });
-
-    if (serverDefault) return await withVisibleIntegration(serverDefault);
-
-    // Remove the default search engine ID from settings if it does not longer exist
-    try {
-      await updateServerSettingByKeyAsync(ctx.db, "search", {
-        ...searchSettings,
-        defaultSearchEngineId: null,
       });
-    } catch (error) {
-      logger.warn(
-        new Error("Failed to update search settings after default search engine not found", { cause: error }),
-      );
-    }
 
-    return null;
-  }),
-  search: publicProcedure.input(searchSchema).query(async ({ ctx, input }) => {
-    const withVisibleIntegration = createIntegrationStripper(ctx);
-    const results = await ctx.db.query.searchEngines.findMany({
-      // Public dashboards have no session: restrict anonymous users to generic
-      // (non-integration) engines so custom search engines work there too (#4132),
-      // while integration-backed engines stay available only when signed in.
-      where: and(
-        startsWithInsensitive(searchEngines.short, input.query),
-        ctx.session?.user ? undefined : eq(searchEngines.type, "generic"),
-      ),
-      with: {
-        integration: {
-          columns: {
-            kind: true,
-            url: true,
-            id: true,
+      if (serverDefault) return await withVisibleIntegration(serverDefault);
+
+      // Remove the default search engine ID from settings if it does not longer exist
+      try {
+        await updateServerSettingByKeyAsync(ctx.db, "search", {
+          ...searchSettings,
+          defaultSearchEngineId: null,
+        });
+      } catch (error) {
+        logger.warn(
+          new Error("Failed to update search settings after default search engine not found", { cause: error }),
+        );
+      }
+
+      return null;
+    }),
+  search: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/search-engines/search",
+        operationId: "search_search_engines",
+        summary: "Find search engines by their short code.",
+        tags: ["searchEngines"],
+        protect: true,
+      },
+    })
+    .input(searchSchema)
+    .output(documentedOutput(searchOutput))
+    .query(async ({ ctx, input }) => {
+      const withVisibleIntegration = createIntegrationStripper(ctx);
+      const results = await ctx.db.query.searchEngines.findMany({
+        // Public dashboards have no session: restrict anonymous users to generic
+        // (non-integration) engines so custom search engines work there too (#4132),
+        // while integration-backed engines stay available only when signed in.
+        where: and(
+          startsWithInsensitive(searchEngines.short, input.query),
+          ctx.session?.user ? undefined : eq(searchEngines.type, "generic"),
+        ),
+        with: {
+          integration: {
+            columns: {
+              kind: true,
+              url: true,
+              id: true,
+            },
           },
         },
-      },
-      limit: input.limit,
-    });
+        limit: input.limit,
+      });
 
-    // Being signed in was the only requirement here, so any user could read the
-    // kind and internal url of every integration backing a search engine.
-    return await Promise.all(results.map(withVisibleIntegration));
-  }),
+      // Being signed in was the only requirement here, so any user could read the
+      // kind and internal url of every integration backing a search engine.
+      return await Promise.all(results.map(withVisibleIntegration));
+    }),
   create: permissionRequiredProcedure
     .requiresPermission("search-engine-create")
-    .input(searchEngineManageSchema)
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/search-engines",
+        operationId: "create_search_engine",
+        summary: "Add a search engine.",
+        tags: ["searchEngines"],
+        protect: true,
+      },
+    })
+    .input(searchEngineCreateRequestSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await throwIfIntegrationNotUsableAsync(ctx, "integrationId" in input ? input.integrationId : null);
 
@@ -214,7 +294,18 @@ export const searchEngineRouter = createTRPCRouter({
     }),
   update: permissionRequiredProcedure
     .requiresPermission("search-engine-modify-all")
-    .input(searchEngineEditSchema)
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/search-engines/{id}",
+        operationId: "update_search_engine",
+        summary: "Change a search engine.",
+        tags: ["searchEngines"],
+        protect: true,
+      },
+    })
+    .input(searchEngineUpdateRequestSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       const searchEngine = await ctx.db.query.searchEngines.findFirst({
         where: eq(searchEngines.id, input.id),
@@ -248,7 +339,19 @@ export const searchEngineRouter = createTRPCRouter({
     }),
   delete: permissionRequiredProcedure
     .requiresPermission("search-engine-full-all")
+    .meta({
+      openapi: {
+        method: "DELETE",
+        path: "/api/search-engines/{id}",
+        operationId: "delete_search_engine",
+        summary: "Delete a search engine.",
+        tags: ["searchEngines"],
+        protect: true,
+      },
+      confirm: "Delete this search engine for everyone?",
+    })
     .input(byIdSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await ctx.db
         .update(users)

@@ -1,3 +1,48 @@
+diff --git a/dist/esm/adapters/node-http/core.mjs b/dist/esm/adapters/node-http/core.mjs
+index bc28e259be6deb8165013115f662739dab278a6f..fe6a59b7d2bf97b8cb014c9782b7a09a28fff773 100644
+--- a/dist/esm/adapters/node-http/core.mjs
++++ b/dist/esm/adapters/node-http/core.mjs
+@@ -2,7 +2,7 @@ import { TRPCError } from '@trpc/server';
+ import { getErrorShape } from '@trpc/server/unstable-core-do-not-import';
+ import { ZodArray } from 'zod/v4';
+ import { generateOpenApiDocument } from '../../generator/index.mjs';
+-import { acceptsRequestBody, normalizePath, getInputOutputParsers, coerceSchema, instanceofZodTypeLikeVoid, instanceofZodTypeObject, instanceofZodTypeOptional, unwrapZodType, zodSupportsCoerce, getContentType, getRequestSignal, } from '../../utils/index.mjs';
++import { acceptsRequestBody, normalizePath, getInputOutputParsers, coerceSchema, instanceofZodTypeLikeVoid, instanceofZodTypeObject, unwrapZodType, zodSupportsCoerce, getContentType, getRequestSignal, } from '../../utils/index.mjs';
+ import { TRPC_ERROR_CODE_HTTP_STATUS, getErrorFromUnknown } from './errors.mjs';
+ import { getBody, getQuery } from './input.mjs';
+ import { createProcedureCache } from './procedures.mjs';
+@@ -72,20 +72,19 @@ export const createOpenApiNodeHttpHandler = (opts) => {
+             if (zodSupportsCoerce && instanceofZodTypeObject(unwrappedSchema)) {
+                 if (!useBody) {
+                     for (const [key, shape] of Object.entries(unwrappedSchema.shape)) {
+-                        let isArray = false;
+-                        // Check if it's a direct array
+-                        if (shape instanceof ZodArray) {
+-                            isArray = true;
++                        if (input[key] === undefined)
++                            continue;
++                        let innerType = shape;
++                        while (['optional', 'nullable', 'default', 'prefault'].includes(innerType.def.type)) {
++                            innerType = innerType.unwrap();
+                         }
+-                        // Check if it's an optional array
+-                        else if (instanceofZodTypeOptional(shape)) {
+-                            const innerType = shape.unwrap();
+-                            if (innerType instanceof ZodArray) {
+-                                isArray = true;
+-                            }
++                        if (innerType instanceof ZodArray) {
++                            if (!Array.isArray(input[key]))
++                                input[key] = [input[key]];
+                         }
+-                        if (isArray && input[key] !== undefined && !Array.isArray(input[key])) {
+-                            input[key] = [input[key]];
++                        // Boolean("false") is true
++                        else if (innerType.def.type === 'boolean' && ['false', '0'].includes(input[key])) {
++                            input[key] = false;
+                         }
+                     }
+                 }
 diff --git a/dist/esm/utils/zod.mjs b/dist/esm/utils/zod.mjs
 index a3fda1a5b5403a659bfc70653a94102e607f8b80..070d9728f9b41add50e5d30d3aa559be91018ccd 100644
 --- a/dist/esm/utils/zod.mjs

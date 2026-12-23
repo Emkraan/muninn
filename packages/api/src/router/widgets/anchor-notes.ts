@@ -8,6 +8,12 @@ import { anchorNoteRequestHandler, anchorNotesListRequestHandler } from "@homarr
 
 import { createOneIntegrationMiddleware } from "../../middlewares/integration";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import {
+  anchorNotesListNotesOutput,
+  anchorNotesGetNoteOutput,
+  anchorNotesUpdateNoteOutput,
+} from "../../output-schemas/widgets/anchor-notes";
 
 const noteIdInput = z.object({
   noteId: z.string(),
@@ -40,8 +46,20 @@ const normalizeAnchorContent = (content: string | undefined) => {
 
 export const anchorNotesRouter = createTRPCRouter({
   listNotes: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/anchor-notes/notes",
+        operationId: "list_anchor_notes",
+        summary: "List notes in Anchor.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to the integration, or a board you can see that shows it.",
+    })
     .concat(createOneIntegrationMiddleware("query", "anchor"))
     .input(anchorNotesListInputSchema)
+    .output(documentedOutput(anchorNotesListNotesOutput))
     .query(async ({ ctx, input }) => {
       const handler = anchorNotesListRequestHandler.handler(ctx.integration, { ...input, limit: input.limit ?? 50 });
 
@@ -50,8 +68,20 @@ export const anchorNotesRouter = createTRPCRouter({
       return data;
     }),
   getNote: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/anchor-notes/notes/{noteId}",
+        operationId: "get_anchor_note",
+        summary: "Show one note in Anchor.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to the integration, or a board you can see that shows it.",
+    })
     .concat(createOneIntegrationMiddleware("query", "anchor"))
     .input(noteIdInput)
+    .output(documentedOutput(anchorNotesGetNoteOutput))
     .query(async ({ ctx, input }) => {
       const handler = anchorNoteRequestHandler.handler(ctx.integration, { noteId: input.noteId });
 
@@ -60,8 +90,20 @@ export const anchorNotesRouter = createTRPCRouter({
       return data;
     }),
   updateNote: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PATCH",
+        path: "/api/widgets/anchor-notes/notes/{noteId}",
+        operationId: "update_anchor_note",
+        summary: "Change one note in Anchor.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to the integration.",
+    })
     .concat(createOneIntegrationMiddleware("interact", "anchor"))
     .input(anchorNoteUpdateInputSchema)
+    .output(documentedOutput(anchorNotesUpdateNoteOutput))
     .mutation(async ({ ctx, input }) => {
       const integrationInstance = await createIntegrationAsync(ctx.integration);
       const normalizedContent = normalizeAnchorContent(input.content);

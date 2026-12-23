@@ -12,17 +12,28 @@ import {
 
 import { dockerMiddleware } from "../../middlewares/docker";
 import { createTRPCRouter, permissionRequiredProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { getContainersOutput } from "../../output-schemas/docker";
 
 export const dockerRouter = createTRPCRouter({
   getContainers: permissionRequiredProcedure
     .requiresPermission("other-manage-docker")
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/docker/containers",
+        operationId: "list_containers",
+        summary: "List Docker containers with their state and use.",
+        tags: ["docker"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description: "List all Docker containers with their state, image, CPU/memory usage, and ports",
       },
     })
     .concat(dockerMiddleware())
+    .output(documentedOutput(getContainersOutput))
     .query(async () => {
       const innerHandler = dockerContainersRequestHandler.handler({});
       const result = await innerHandler.getDataAsync();
@@ -37,6 +48,14 @@ export const dockerRouter = createTRPCRouter({
   startAll: permissionRequiredProcedure
     .requiresPermission("other-manage-docker")
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/docker/containers/start",
+        operationId: "start_containers",
+        summary: "Start the containers named.",
+        tags: ["docker"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description: "Start Docker containers. REQUIRED: ids (array of container ID strings from docker_getContainers)",
@@ -44,6 +63,7 @@ export const dockerRouter = createTRPCRouter({
     })
     .concat(dockerMiddleware())
     .input(z.object({ ids: z.array(z.string()) }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input }) => {
       await Promise.allSettled(
         input.ids.map(async (id) => {
@@ -55,6 +75,14 @@ export const dockerRouter = createTRPCRouter({
   stopAll: permissionRequiredProcedure
     .requiresPermission("other-manage-docker")
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/docker/containers/stop",
+        operationId: "stop_containers",
+        summary: "Stop the containers named.",
+        tags: ["docker"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description: "Stop Docker containers. REQUIRED: ids (array of container ID strings from docker_getContainers)",
@@ -62,6 +90,7 @@ export const dockerRouter = createTRPCRouter({
     })
     .concat(dockerMiddleware())
     .input(z.object({ ids: z.array(z.string()) }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input }) => {
       await Promise.allSettled(
         input.ids.map(async (id) => {
@@ -73,6 +102,14 @@ export const dockerRouter = createTRPCRouter({
   restartAll: permissionRequiredProcedure
     .requiresPermission("other-manage-docker")
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/docker/containers/restart",
+        operationId: "restart_containers",
+        summary: "Restart the containers named.",
+        tags: ["docker"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description:
@@ -81,6 +118,7 @@ export const dockerRouter = createTRPCRouter({
     })
     .concat(dockerMiddleware())
     .input(z.object({ ids: z.array(z.string()) }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input }) => {
       await Promise.allSettled(
         input.ids.map(async (id) => {
@@ -92,6 +130,15 @@ export const dockerRouter = createTRPCRouter({
   removeAll: permissionRequiredProcedure
     .requiresPermission("other-manage-docker")
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/docker/containers/remove",
+        operationId: "remove_containers",
+        summary: "Remove the containers named.",
+        tags: ["docker"],
+        protect: true,
+      },
+      confirm: "Remove these containers and anything stored only inside them?",
       mcp: {
         enabled: true,
         description:
@@ -100,6 +147,7 @@ export const dockerRouter = createTRPCRouter({
     })
     .concat(dockerMiddleware())
     .input(z.object({ ids: z.array(z.string()) }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input }) => {
       await Promise.allSettled(
         input.ids.map(async (id) => {
@@ -111,6 +159,14 @@ export const dockerRouter = createTRPCRouter({
   logs: permissionRequiredProcedure
     .requiresPermission("other-manage-docker")
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/docker/containers/{id}/logs",
+        operationId: "get_container_logs",
+        summary: "Show the last lines a container wrote.",
+        tags: ["docker"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description:
@@ -121,9 +177,15 @@ export const dockerRouter = createTRPCRouter({
     .input(
       z.object({
         id: z.string(),
-        tail: z.number().min(1).max(1000).optional(),
+        tail: z
+          .number()
+          .min(1)
+          .max(1000)
+          .optional()
+          .describe("How many of the last lines to return, 200 unless given."),
       }),
     )
+    .output(documentedOutput(z.object({ logs: z.string() })))
     .query(async ({ input }) => {
       const logs = await getContainerLogsAsync(input.id, input.tail ?? 200);
 
@@ -144,7 +206,12 @@ export const dockerRouter = createTRPCRouter({
     .input(
       z.object({
         id: z.string(),
-        tail: z.number().min(1).max(1000).optional(),
+        tail: z
+          .number()
+          .min(1)
+          .max(1000)
+          .optional()
+          .describe("How many of the last lines to return, 200 unless given."),
       }),
     )
     .subscription(({ input }) => {

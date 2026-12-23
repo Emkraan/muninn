@@ -19,21 +19,30 @@ export const locationSearchCityInput = z.object({
   query: z.string(),
 });
 
-export const locationSearchCityOutput = z
-  .object({
-    results: z.array(citySchema),
-  })
-  .or(
-    z
-      .object({
-        generationtime_ms: z.number(),
-      })
-      .refine((data) => Object.keys(data).length === 1, { message: "Invalid response" })
-      .transform(() => ({ results: [] })), // We fallback to empty array if no results
-  );
+const locationSearchCityOutput = z.object({ results: z.array(citySchema) });
+
+// The document cannot describe a transform, so the answer of the service is read here and not in .output().
+const geocodingResponseSchema = locationSearchCityOutput.or(
+  z
+    .object({
+      generationtime_ms: z.number(),
+    })
+    .refine((data) => Object.keys(data).length === 1, { message: "Invalid response" })
+    .transform(() => ({ results: [] })), // We fallback to empty array if no results
+);
 
 export const locationRouter = createTRPCRouter({
   searchCity: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/locations/search",
+        operationId: "search_cities",
+        summary: "Find a city and its coordinates by name.",
+        tags: ["tools"],
+        protect: true,
+      },
+    })
     .input(locationSearchCityInput)
     .output(locationSearchCityOutput)
     .query(async ({ input }) => {
@@ -43,6 +52,6 @@ export const locationRouter = createTRPCRouter({
           { signal },
         );
       });
-      return (await res.json()) as z.infer<typeof locationSearchCityOutput>;
+      return geocodingResponseSchema.parse(await res.json());
     }),
 });

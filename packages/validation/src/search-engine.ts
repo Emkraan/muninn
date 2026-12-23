@@ -36,3 +36,34 @@ export const searchEngineEditSchema = createManageSearchEngineSchema((schema) =>
     })
     .omit({ short: true }),
 );
+
+// The form schemas above are a union, which an OpenAPI request body or path
+// cannot describe as one object. These take the same fields flat and hand them
+// to the form schema, so there is still one set of rules.
+const searchEngineRequestShape = {
+  type: z.enum(["generic", "fromIntegration"] satisfies SearchEngineType[]),
+  urlTemplate: z
+    .string()
+    .optional()
+    .describe("Address to open, with %s where the search goes. Needed when type is generic."),
+  integrationId: z.string().optional().describe("Integration to search in. Used when type is fromIntegration."),
+};
+
+const parseWith = <TSchema extends z.ZodType>(schema: TSchema, value: unknown, context: z.RefinementCtx) => {
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+
+  for (const issue of result.error.issues) {
+    context.addIssue({ code: "custom", message: issue.message, path: issue.path });
+  }
+  return z.NEVER;
+};
+
+export const searchEngineCreateRequestSchema = baseSearchEngineManageSchema
+  .extend(searchEngineRequestShape)
+  .transform((value, context) => parseWith(searchEngineManageSchema, value, context));
+
+export const searchEngineUpdateRequestSchema = baseSearchEngineManageSchema
+  .omit({ short: true })
+  .extend({ ...searchEngineRequestShape, id: z.string() })
+  .transform((value, context) => parseWith(searchEngineEditSchema, value, context));

@@ -9,7 +9,7 @@ export interface StreamSession {
   currentlyPlaying: {
     type: "audio" | "video" | "tv" | "movie";
     name: string;
-    seasonName: string | undefined;
+    seasonName?: string;
     episodeName?: string | null;
     albumName?: string | null;
     episodeCount?: number | null;

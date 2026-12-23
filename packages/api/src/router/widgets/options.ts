@@ -9,21 +9,46 @@ import { boards, items } from "@homarr/db/schema";
 import type { WidgetOptionsSettings } from "../../../../widgets/src";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
 import { throwIfActionForbiddenAsync } from "../board/board-access";
+import { documentedOutput } from "../../documented-output";
+import { optionsGetWidgetOptionSettingsOutput } from "../../output-schemas/widgets/options";
 
 export const optionsRouter = createTRPCRouter({
-  getWidgetOptionSettings: publicProcedure.query(async ({ ctx }): Promise<WidgetOptionsSettings> => {
-    const serverSettings = await getServerSettingsAsync(ctx.db);
-
-    return {
-      server: {
-        board: {
-          enableStatusByDefault: serverSettings.board.enableStatusByDefault,
-          forceDisableStatus: serverSettings.board.forceDisableStatus,
-        },
+  getWidgetOptionSettings: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/option-settings",
+        operationId: "get_widget_option_settings",
+        summary: "Show the server settings that widget options depend on.",
+        tags: ["widgets"],
+        protect: true,
       },
-    };
-  }),
+    })
+    .output(documentedOutput(optionsGetWidgetOptionSettingsOutput))
+    .query(async ({ ctx }): Promise<WidgetOptionsSettings> => {
+      const serverSettings = await getServerSettingsAsync(ctx.db);
+
+      return {
+        server: {
+          board: {
+            enableStatusByDefault: serverSettings.board.enableStatusByDefault,
+            forceDisableStatus: serverSettings.board.forceDisableStatus,
+          },
+        },
+      };
+    }),
   saveItemOptions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PATCH",
+        path: "/api/widgets/items/{itemId}/options",
+        operationId: "update_widget_options",
+        summary: "Change the options of one widget on a board.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
+    })
     .input(
       z.object({
         itemId: z.string(),
@@ -31,6 +56,7 @@ export const optionsRouter = createTRPCRouter({
         newOptions: z.record(z.string(), z.unknown()),
       }),
     )
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "modify");
 

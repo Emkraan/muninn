@@ -1,5 +1,6 @@
 import { lookup } from "node:dns/promises";
 import net from "node:net";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod/v4";
 
 import { invalidateOidcProvidersCache } from "@homarr/auth";
@@ -12,6 +13,8 @@ import { oidcProviderTypes } from "@homarr/definitions";
 
 import { writeAuditEntry } from "../audit";
 import { createTRPCRouter, permissionRequiredProcedure } from "../trpc";
+import { documentedOutput } from "../documented-output";
+import { allOutput, verifyOutput } from "../output-schemas/oidc-provider";
 
 // Sentinel returned to the client instead of the real secret, and accepted back
 // on save to mean "leave the stored secret unchanged" (so it is never round-tripped).
@@ -146,18 +149,42 @@ const upsertInputSchema = upsertSchema.refine((value) => !(value.isDefault && !v
 
 export const oidcProviderRouter = createTRPCRouter({
   // Admin list. Client secret is NEVER returned; a boolean flag + sentinel are.
-  all: permissionRequiredProcedure.requiresPermission("other-manage-authentication").query(async () => {
-    const rows = await db.query.oidcProviders.findMany();
-    return rows.map(({ clientSecret, ...rest }) => ({
-      ...rest,
-      hasClientSecret: Boolean(clientSecret),
-      clientSecret: SECRET_SENTINEL,
-    }));
-  }),
+  all: permissionRequiredProcedure
+    .requiresPermission("other-manage-authentication")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/sign-in-providers",
+        operationId: "list_sign_in_providers",
+        summary: "List sign-in providers without their client secrets.",
+        tags: ["signInProviders"],
+        protect: true,
+      },
+    })
+    .output(documentedOutput(allOutput))
+    .query(async () => {
+      const rows = await db.query.oidcProviders.findMany();
+      return rows.map(({ clientSecret, ...rest }) => ({
+        ...rest,
+        hasClientSecret: Boolean(clientSecret),
+        clientSecret: SECRET_SENTINEL,
+      }));
+    }),
 
   upsert: permissionRequiredProcedure
     .requiresPermission("other-manage-authentication")
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/sign-in-providers",
+        operationId: "save_sign_in_provider",
+        summary: "Create a sign-in provider, or change the one with the id given.",
+        tags: ["signInProviders"],
+        protect: true,
+      },
+    })
     .input(upsertInputSchema)
+    .output(documentedOutput(z.object({ id: z.string() })))
     .mutation(async ({ ctx, input }) => {
       const { id, clientSecret, ...fields } = input;
 
@@ -170,7 +197,7 @@ export const oidcProviderRouter = createTRPCRouter({
 
       if (id) {
         const existing = await db.query.oidcProviders.findFirst({ where: eq(oidcProviders.id, id) });
-        if (!existing) throw new Error("Provider not found");
+        if (!existing) throw new TRPCError({ code: "NOT_FOUND", message: "Provider not found" });
         const nextSecret =
           clientSecret && clientSecret !== SECRET_SENTINEL ? encryptSecret(clientSecret) : existing.clientSecret;
         await db
@@ -193,7 +220,7 @@ export const oidcProviderRouter = createTRPCRouter({
 
       // Create: a real secret is required.
       if (!clientSecret || clientSecret === SECRET_SENTINEL) {
-        throw new Error("A client secret is required when creating a provider");
+        throw new TRPCError({ code: "BAD_REQUEST", message: "A client secret is required when creating a provider" });
       }
       const newId = createId();
       await db.insert(oidcProviders).values({
@@ -219,7 +246,19 @@ export const oidcProviderRouter = createTRPCRouter({
 
   delete: permissionRequiredProcedure
     .requiresPermission("other-manage-authentication")
+    .meta({
+      openapi: {
+        method: "DELETE",
+        path: "/api/sign-in-providers/{id}",
+        operationId: "delete_sign_in_provider",
+        summary: "Delete a sign-in provider.",
+        tags: ["signInProviders"],
+        protect: true,
+      },
+      confirm: "Delete this sign-in provider? People who use it can no longer sign in.",
+    })
     .input(z.object({ id: z.string() }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await db.delete(oidcProviders).where(eq(oidcProviders.id, input.id));
       invalidateOidcProvidersCache();
@@ -239,7 +278,18 @@ export const oidcProviderRouter = createTRPCRouter({
   // failure - it returns ok:false with a human-readable message instead.
   verify: permissionRequiredProcedure
     .requiresPermission("other-manage-authentication")
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/sign-in-providers/{id}/verify",
+        operationId: "verify_sign_in_provider",
+        summary: "Check a sign-in provider without signing anyone in.",
+        tags: ["signInProviders"],
+        protect: true,
+      },
+    })
     .input(z.object({ id: z.string() }))
+    .output(documentedOutput(verifyOutput))
     .mutation(async ({ input }): Promise<VerifyResult> => {
       const checks: { name: string; ok: boolean }[] = [];
 

@@ -275,11 +275,6 @@ const handler = async (req: NextRequest) => {
     );
   }
 
-  if (!apiKeyValue.includes(".")) {
-    recordAuthFailure(ipAddress);
-    return jsonErrorResponse(401, { error: "invalid_token", hint: "The token must be in the format '<id>.<token>'." });
-  }
-
   const session = await getSessionFromApiKeyAsync(db, apiKeyValue, ipAddress, ua);
 
   if (!session) {

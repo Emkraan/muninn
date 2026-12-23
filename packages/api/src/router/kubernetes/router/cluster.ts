@@ -8,11 +8,25 @@ import { createTRPCRouter, permissionRequiredProcedure } from "../../../trpc";
 import { KubernetesClient } from "../kubernetes-client";
 import { CpuResourceParser } from "../resource-parser/cpu-resource-parser";
 import { MemoryResourceParser } from "../resource-parser/memory-resource-parser";
+import { z } from "zod/v4";
+import { documentedOutput } from "../../../documented-output";
+import { getClusterOutput } from "../../../output-schemas/kubernetes/cluster";
 
 export const clusterRouter = createTRPCRouter({
   getCluster: permissionRequiredProcedure
     .requiresPermission("other-manage-kubernetes")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/kubernetes/cluster",
+        operationId: "get_kubernetes_cluster",
+        summary: "Show the version and capacity of the cluster.",
+        tags: ["kubernetes"],
+        protect: true,
+      },
+    })
     .concat(kubernetesMiddleware())
+    .output(documentedOutput(getClusterOutput))
     .query(async (): Promise<KubernetesCluster> => {
       const { coreApi, metricsApi, versionApi, kubeConfig } = KubernetesClient.getInstance();
 
@@ -137,6 +151,17 @@ export const clusterRouter = createTRPCRouter({
     }),
   getClusterResourceCounts: permissionRequiredProcedure
     .requiresPermission("other-manage-kubernetes")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/kubernetes/resource-counts",
+        operationId: "get_kubernetes_resource_counts",
+        summary: "Count the resources of each kind in the cluster.",
+        tags: ["kubernetes"],
+        protect: true,
+      },
+    })
+    .output(documentedOutput(z.array(z.object({ label: z.string(), count: z.number() }))))
     .query(async (): Promise<ClusterResourceCount[]> => {
       const { coreApi, networkingApi } = KubernetesClient.getInstance();
 

@@ -66,6 +66,17 @@ jobs:
       - name: Documentation link tests
         run: pnpm exec vitest run packages/definitions/src/test/docs.spec.ts
 
+      # Fails when a route or procedure is neither in the OpenAPI document nor in
+      # api-exemptions.json, when openapi.json is out of date, or when keys accept
+      # more than they should. Regenerate with `pnpm -F @homarr/api codegen:openapi`.
+      - name: API surface tests
+        run: >-
+          pnpm exec vitest run
+          packages/api/src/test/open-api.spec.ts
+          packages/api/src/router/test/api-keys.spec.ts
+          packages/auth/api-key/test
+          apps/nextjs/src/app/api
+
   ci:
     name: ci
     needs: [base, check]

@@ -14,6 +14,12 @@ import {
 import { settleIntegrationQueries } from "../../settle-integrations";
 import { createManyIntegrationMiddleware } from "../../middlewares/integration";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import {
+  beszelGetSystemsOutput,
+  beszelGetAlertsOutput,
+  beszelGetSystemStatsOutput,
+} from "../../output-schemas/widgets/beszel";
 
 const logger = createLogger({ module: "beszelRouter" });
 
@@ -22,6 +28,15 @@ const errorMessage = (error: unknown) => (error instanceof Error ? error.message
 export const beszelRouter = createTRPCRouter({
   getSystems: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/beszel/systems",
+        operationId: "list_beszel_systems",
+        summary: "List the systems Beszel watches with their current load.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -29,6 +44,7 @@ export const beszelRouter = createTRPCRouter({
       },
     })
     .concat(createManyIntegrationMiddleware("query", "beszel", "mock"))
+    .output(documentedOutput(beszelGetSystemsOutput))
     .query(async ({ ctx }) => {
       const integrationIds = ctx.integrations.map((i) => i.id);
       logger.debug("getSystems called", { userId: ctx.session?.user?.id, integrationIds });
@@ -67,6 +83,15 @@ export const beszelRouter = createTRPCRouter({
 
   getAlerts: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/beszel/alerts",
+        operationId: "list_beszel_alerts",
+        summary: "List Beszel alerts and, if asked, past ones.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -80,6 +105,7 @@ export const beszelRouter = createTRPCRouter({
         maxHistoryItems: z.number().min(1).max(100).default(10),
       }),
     )
+    .output(documentedOutput(beszelGetAlertsOutput))
     .query(async ({ ctx, input }) => {
       const integrationIds = ctx.integrations.map((i) => i.id);
       logger.debug("getAlerts called", {
@@ -140,6 +166,15 @@ export const beszelRouter = createTRPCRouter({
 
   getSystemStats: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/beszel/system-stats",
+        operationId: "get_beszel_system_stats",
+        summary: "Show the load history of one system in Beszel.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -154,6 +189,7 @@ export const beszelRouter = createTRPCRouter({
         includeDocker: z.boolean().default(true),
       }),
     )
+    .output(documentedOutput(beszelGetSystemStatsOutput))
     .query(async ({ ctx, input }) => {
       const integration = ctx.integrations[0];
       if (!integration) {

@@ -34,7 +34,7 @@ export const groupSavePermissionsSchema = z.object({
 });
 
 export const groupSavePositionsSchema = z.object({
-  positions: z.array(z.string()),
+  positions: z.array(z.string()).describe("The ids of all groups in the wanted order."),
 });
 
 export const groupUserSchema = z.object({ groupId: z.string(), userId: z.string() });

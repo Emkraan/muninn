@@ -2,7 +2,7 @@
  * GET /api/audit/export
  *
  * Streams the admin audit log as a CSV attachment (admin-hub-standard §2.4).
- * Requires the `admin` permission.
+ * Requires the `other-audit-export` permission, from a signed-in person or an API key.
  *
  * CSV columns: ts, actor_email, action, target_id, detail
  * The `detail` cell contains a compact JSON string of the row's detail field;
@@ -19,9 +19,10 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { auth } from "@homarr/auth/next";
 import { and, asc, db, gte, like, lte } from "@homarr/db";
 import { adminAudit } from "@homarr/db/schema";
+
+import { getSessionFromRequestAsync } from "../../_session";
 
 // RFC-4180 field quoting: wrap in double-quotes, escape internal double-quotes.
 const csvField = (value: string | null | undefined): string => {
@@ -33,7 +34,7 @@ const csvField = (value: string | null | undefined): string => {
 };
 
 export async function GET(request: NextRequest) {
-  const session = await auth();
+  const session = await getSessionFromRequestAsync(request);
   if (!session?.user.permissions.includes("other-audit-export")) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

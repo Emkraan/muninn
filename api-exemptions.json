@@ -1,0 +1,332 @@
+[
+  {
+    "method": "GET",
+    "path": "/.well-known/oauth-authorization-server",
+    "kind": "public",
+    "reason": "Tells AI assistants where to ask for consent."
+  },
+  {
+    "method": "GET",
+    "path": "/.well-known/oauth-protected-resource",
+    "kind": "public",
+    "reason": "Tells AI assistants where to ask for consent."
+  },
+  {
+    "method": "GET",
+    "path": "/api/about/contributors/github",
+    "kind": "browser",
+    "reason": "Names and pictures for the about page."
+  },
+  {
+    "method": "GET",
+    "path": "/api/about/dependencies",
+    "kind": "browser",
+    "reason": "The list of libraries for the about page."
+  },
+  {
+    "method": "GET",
+    "path": "/api/auth/[...nextauth]",
+    "kind": "browser",
+    "reason": "Sign-in pages, redirects and callbacks."
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/[...nextauth]",
+    "kind": "browser",
+    "reason": "Sign-in and sign-out forms."
+  },
+  {
+    "method": "GET",
+    "path": "/api/backup/migrations",
+    "kind": "browser",
+    "reason": "The restore page compares a chosen file with this version before it is uploaded; restore_backup does the check itself."
+  },
+  {
+    "method": "GET",
+    "path": "/api/backup/sql-wasm",
+    "kind": "browser",
+    "reason": "A program file that the restore page runs to look into a chosen backup."
+  },
+  {
+    "method": "GET",
+    "path": "/api/health",
+    "kind": "public",
+    "reason": "Health check."
+  },
+  {
+    "method": "GET",
+    "path": "/api/health/live",
+    "kind": "public",
+    "reason": "Health check."
+  },
+  {
+    "method": "GET",
+    "path": "/api/health/ready",
+    "kind": "public",
+    "reason": "Health check."
+  },
+  {
+    "method": "GET",
+    "path": "/api/image-proxy/[id]",
+    "kind": "browser",
+    "reason": "A picture shown on a board."
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/mcp/[transport]",
+    "kind": "browser",
+    "reason": "Ends a session of the Model Context Protocol."
+  },
+  {
+    "method": "GET",
+    "path": "/api/mcp/[transport]",
+    "kind": "browser",
+    "reason": "The stream of the Model Context Protocol, which has its own description of the same procedures."
+  },
+  {
+    "method": "POST",
+    "path": "/api/mcp/[transport]",
+    "kind": "browser",
+    "reason": "Messages of the Model Context Protocol, which has its own description of the same procedures."
+  },
+  {
+    "method": "GET",
+    "path": "/api/mcp/oauth/authorize",
+    "kind": "consent",
+    "reason": "A person agrees here to let an AI assistant act for them."
+  },
+  {
+    "method": "POST",
+    "path": "/api/mcp/oauth/authorize",
+    "kind": "consent",
+    "reason": "A person agrees here to let an AI assistant act for them."
+  },
+  {
+    "method": "POST",
+    "path": "/api/mcp/oauth/register",
+    "kind": "consent",
+    "reason": "An AI assistant announces itself before a person is asked; create_api_key gives a caller a key directly."
+  },
+  {
+    "method": "POST",
+    "path": "/api/mcp/oauth/token",
+    "kind": "consent",
+    "reason": "Exchanges the code a person agreed to; create_api_key gives a caller a key directly."
+  },
+  {
+    "method": "GET",
+    "path": "/api/openapi",
+    "kind": "public",
+    "reason": "The document itself."
+  },
+  {
+    "method": "GET",
+    "path": "/api/openapi.json",
+    "kind": "public",
+    "reason": "The document itself."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/analytics.heartbeat",
+    "kind": "browser",
+    "reason": "The page reports that it is open."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/analytics.trackFeature",
+    "kind": "browser",
+    "reason": "The page reports which of its features was opened."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/app.byIds",
+    "kind": "browser",
+    "reason": "The page loads the apps of its tiles in one call; get_app returns each of them."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/app.canModify",
+    "kind": "browser",
+    "reason": "The page decides whether to show a button; get_app_permissions has the answer."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/app.createMany",
+    "kind": "browser",
+    "reason": "Saves several apps of one form at once; create_app is called once for each."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/app.hasVisible",
+    "kind": "browser",
+    "reason": "The page decides whether to show a menu entry; list_apps has the answer."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/board.exists",
+    "kind": "browser",
+    "reason": "The form checks a name while it is typed; list_boards has the names."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/board.importOldmarrConfig",
+    "kind": "browser",
+    "reason": "Takes a form with a file; import_board takes the same configuration as JSON."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/certificates.addCertificate",
+    "kind": "browser",
+    "reason": "Takes a form with a file; create_certificate takes the same certificate as JSON."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/cronJobs.subscribeToStatusUpdates",
+    "kind": "browser",
+    "reason": "A live stream for the tasks page; list_cron_job_statuses returns the same states."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/docker.subscribeLogs",
+    "kind": "browser",
+    "reason": "A live stream for the log page; get_container_logs returns the same lines."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/group.createInitialExternalGroup",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards create_group does this."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/import.analyseInitialOldmarrImport",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards import_board does this."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/import.importInitialOldmarrImport",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards import_board does this."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/import.validateToken",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards import_board does this."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/integration.byIds",
+    "kind": "browser",
+    "reason": "The page loads the integrations of its widgets in one call; get_integration returns each of them."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/integration.hasManageable",
+    "kind": "browser",
+    "reason": "The page decides whether to show a menu entry; list_manageable_integrations has the answer."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/log.subscribe",
+    "kind": "browser",
+    "reason": "A live stream for the log page; tail_logs returns the same lines."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/media.uploadMedia",
+    "kind": "browser",
+    "reason": "Takes a form with a file; create_media takes the same file as JSON."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/onboard.createAppsFromDiscovery",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards create_app does this."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/onboard.createIntegration",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards create_integration does this."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/onboard.currentStep",
+    "kind": "browser",
+    "reason": "The page asks which step of first-run setup to show."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/onboard.discoverDockerServices",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards list_containers shows the containers."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/onboard.nextStep",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/onboard.previousStep",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/onboard.setupIntegrations",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards create_integration does this."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/queryCache.removeItem",
+    "kind": "browser",
+    "reason": "The page clears its own last answers; it holds nothing of its own."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/queryCache.setItem",
+    "kind": "browser",
+    "reason": "The page keeps its own last answers here to open faster; it holds nothing of its own."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/serverSettings.initSettings",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards update_server_settings does this."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/user.initUser",
+    "kind": "browser",
+    "reason": "First-run setup in the browser. It is refused once setup is finished; afterwards create_user does this."
+  },
+  {
+    "method": "POST",
+    "path": "/api/trpc/user.register",
+    "kind": "public",
+    "reason": "A person with an invite link makes their own account; create_user does this for a caller."
+  },
+  {
+    "method": "GET",
+    "path": "/api/trpc/widget.beszel.subscribeSystemStats",
+    "kind": "browser",
+    "reason": "A live stream for the widget; get_beszel_system_stats returns the same figures."
+  },
+  {
+    "method": "GET",
+    "path": "/api/user-medias/[id]",
+    "kind": "browser",
+    "reason": "A picture shown on a board; list_media lists them."
+  },
+  {
+    "method": "GET",
+    "path": "/health",
+    "kind": "public",
+    "reason": "Health check."
+  }
+]

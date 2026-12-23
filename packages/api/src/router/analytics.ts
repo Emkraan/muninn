@@ -7,6 +7,7 @@ import { db } from "@homarr/db";
 import { getServerSettingByKeyAsync } from "@homarr/db/queries";
 
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure } from "../trpc";
+import { documentedOutput } from "../documented-output";
 
 const getInstanceId = async (): Promise<string | null> => {
   if (env.NO_EXTERNAL_CONNECTION) return null;
@@ -16,12 +17,26 @@ const getInstanceId = async (): Promise<string | null> => {
 };
 
 export const analyticsRouter = createTRPCRouter({
-  sendAnalytics: permissionRequiredProcedure.requiresPermission("admin").mutation(async () => {
-    if (env.NO_EXTERNAL_CONNECTION) {
-      throw new TRPCError({ code: "PRECONDITION_FAILED", message: "External connections are disabled" });
-    }
-    return { status: await sendServerAnalyticsAsync() };
-  }),
+  sendAnalytics: permissionRequiredProcedure
+    .requiresPermission("admin")
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/analytics/send",
+        operationId: "send_analytics",
+        summary: "Send the anonymous usage report now.",
+        tags: ["settings"],
+        protect: true,
+      },
+      confirm: "Send the usage report to the analytics service now?",
+    })
+    .output(documentedOutput(z.object({ status: z.enum(["sent", "failed", "disabled"]) })))
+    .mutation(async () => {
+      if (env.NO_EXTERNAL_CONNECTION) {
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "External connections are disabled" });
+      }
+      return { status: await sendServerAnalyticsAsync() };
+    }),
 
   trackFeature: protectedProcedure
     .input(

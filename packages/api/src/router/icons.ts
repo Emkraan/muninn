@@ -3,10 +3,20 @@ import { icons } from "@homarr/db/schema";
 import { iconsFindSchema } from "@homarr/validation/icons";
 
 import { createTRPCRouter, publicProcedure } from "../trpc";
+import { documentedOutput } from "../documented-output";
+import { findIconsOutput } from "../output-schemas/icons";
 
 export const iconsRouter = createTRPCRouter({
   findIcons: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/icons",
+        operationId: "search_icons",
+        summary: "Find icons by name.",
+        tags: ["tools"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description:
@@ -14,6 +24,7 @@ export const iconsRouter = createTRPCRouter({
       },
     })
     .input(iconsFindSchema)
+    .output(documentedOutput(findIconsOutput))
     .query(async ({ ctx, input }) => {
       const term = input.searchText?.toLowerCase().trim() ?? "";
       const keywords = (input.searchText ?? "").split(" ").filter((keyword) => keyword.length > 0);

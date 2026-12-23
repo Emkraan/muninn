@@ -201,9 +201,9 @@ const createColumns = (
         });
         try {
           if (row.original.isEnabled) {
-            disableMutation.mutate(row.original.name);
+            disableMutation.mutate({ name: row.original.name });
           } else {
-            enableMutation.mutate(row.original.name);
+            enableMutation.mutate({ name: row.original.name });
           }
         } finally {
           const updatedStates = loadingStates.get(row.original.name) ?? {
@@ -231,7 +231,7 @@ const createColumns = (
           trigger: true,
         });
         try {
-          triggerMutation.mutate(row.original.name);
+          triggerMutation.mutate({ name: row.original.name });
         } finally {
           const updatedStates = loadingStates.get(row.original.name) ?? {
             toggle: false,

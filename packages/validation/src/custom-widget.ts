@@ -26,7 +26,7 @@ export type CustomWidgetSecretKind = (typeof customWidgetSecretKinds)[number];
 const singleValueDisplayConfigSchema = z.object({
   type: z
     .literal("singleValue")
-    .describe("Display type discriminator — must be 'singleValue' when displayType is singleValue"),
+    .describe("Display type discriminator - must be 'singleValue' when displayType is singleValue"),
   jsonPath: z
     .string()
     .min(1)
@@ -65,11 +65,11 @@ const keyValueMappingSchema = z.object({
 });
 
 const keyValueDisplayConfigSchema = z.object({
-  type: z.literal("keyValue").describe("Display type discriminator — must be 'keyValue' when displayType is keyValue"),
+  type: z.literal("keyValue").describe("Display type discriminator - must be 'keyValue' when displayType is keyValue"),
   mappings: z
     .array(keyValueMappingSchema)
     .min(1)
-    .describe("Array of label/jsonPath/unit mappings — each entry becomes one labeled value in the widget"),
+    .describe("Array of label/jsonPath/unit mappings - each entry becomes one labeled value in the widget"),
   layout: z
     .enum(["list", "grid"])
     .optional()
@@ -80,7 +80,7 @@ const keyValueDisplayConfigSchema = z.object({
     .min(1)
     .max(3)
     .optional()
-    .describe("Number of columns when layout is 'grid' (1–3, default: 2)"),
+    .describe("Number of columns when layout is 'grid' (1-3, default: 2)"),
 });
 
 const tableColumnSchema = z.object({
@@ -89,12 +89,12 @@ const tableColumnSchema = z.object({
     .string()
     .min(1)
     .describe(
-      "JSONPath expression relative to each row object to extract the cell value (e.g. $.name, $.status, $.size). Do not include the array path here — that goes in tablePath.",
+      "JSONPath expression relative to each row object to extract the cell value (e.g. $.name, $.status, $.size). Do not include the array path here - that goes in tablePath.",
     ),
 });
 
 const tableDisplayConfigSchema = z.object({
-  type: z.literal("table").describe("Display type discriminator — must be 'table' when displayType is table"),
+  type: z.literal("table").describe("Display type discriminator - must be 'table' when displayType is table"),
   tablePath: z
     .string()
     .min(1)
@@ -104,7 +104,7 @@ const tableDisplayConfigSchema = z.object({
   columns: z
     .array(tableColumnSchema)
     .min(1)
-    .describe("Column definitions — each column has a header and a jsonPath relative to each row"),
+    .describe("Column definitions - each column has a header and a jsonPath relative to each row"),
   striped: z
     .boolean()
     .optional()
@@ -128,12 +128,12 @@ const statGridItemSchema = z.object({
 });
 
 const statGridDisplayConfigSchema = z.object({
-  type: z.literal("statGrid").describe("Display type discriminator — must be 'statGrid' when displayType is statGrid"),
+  type: z.literal("statGrid").describe("Display type discriminator - must be 'statGrid' when displayType is statGrid"),
   items: z
     .array(statGridItemSchema)
     .min(1)
-    .describe("Array of stat cards — each item shows a labeled value in a colored card"),
-  columns: z.number().int().min(1).max(4).optional().describe("Number of columns in the stat grid (1–4, default: 2)"),
+    .describe("Array of stat cards - each item shows a labeled value in a colored card"),
+  columns: z.number().int().min(1).max(4).optional().describe("Number of columns in the stat grid (1-4, default: 2)"),
   cardStyle: z
     .enum(["filled", "outline", "subtle"])
     .optional()
@@ -168,11 +168,11 @@ const progressBarItemSchema = z.object({
 const progressBarsDisplayConfigSchema = z.object({
   type: z
     .literal("progressBars")
-    .describe("Display type discriminator — must be 'progressBars' when displayType is progressBars"),
+    .describe("Display type discriminator - must be 'progressBars' when displayType is progressBars"),
   bars: z
     .array(progressBarItemSchema)
     .min(1)
-    .describe("Array of progress bar definitions — each bar shows value/max as a visual progress indicator"),
+    .describe("Array of progress bar definitions - each bar shows value/max as a visual progress indicator"),
   showPercentage: z.boolean().optional().describe("Whether to display the percentage next to each bar (default: true)"),
   barSize: z
     .enum(["sm", "md", "lg"])
@@ -192,18 +192,18 @@ const statusIndicatorItemSchema = z.object({
     .array(z.string())
     .min(1)
     .describe(
-      "Array of string values considered 'healthy/good' — case-insensitive match (e.g. ['online', 'up', 'true', 'healthy', 'ok'])",
+      "Array of string values considered 'healthy/good' - case-insensitive match (e.g. ['online', 'up', 'true', 'healthy', 'ok'])",
     ),
 });
 
 const statusIndicatorDisplayConfigSchema = z.object({
   type: z
     .literal("statusIndicator")
-    .describe("Display type discriminator — must be 'statusIndicator' when displayType is statusIndicator"),
+    .describe("Display type discriminator - must be 'statusIndicator' when displayType is statusIndicator"),
   items: z
     .array(statusIndicatorItemSchema)
     .min(1)
-    .describe("Array of status indicators — each shows a green dot if the value matches goodValues, red otherwise"),
+    .describe("Array of status indicators - each shows a green dot if the value matches goodValues, red otherwise"),
   layout: z
     .enum(["list", "grid"])
     .optional()
@@ -228,12 +228,12 @@ const countGridItemSchema = z.object({
 const countGridDisplayConfigSchema = z.object({
   type: z
     .literal("countGrid")
-    .describe("Display type discriminator — must be 'countGrid' when displayType is countGrid"),
+    .describe("Display type discriminator - must be 'countGrid' when displayType is countGrid"),
   items: z
     .array(countGridItemSchema)
     .min(1)
-    .describe("Array of count items — each shows a number with a label in a simple grid (no colors)"),
-  columns: z.number().int().min(2).max(4).optional().describe("Number of columns in the count grid (2–4, default: 2)"),
+    .describe("Array of count items - each shows a number with a label in a simple grid (no colors)"),
+  columns: z.number().int().min(2).max(4).optional().describe("Number of columns in the count grid (2-4, default: 2)"),
   valueSize: z
     .enum(["sm", "md", "lg"])
     .optional()
@@ -241,7 +241,7 @@ const countGridDisplayConfigSchema = z.object({
 });
 
 const rawDisplayConfigSchema = z.object({
-  type: z.literal("raw").describe("Display type discriminator — must be 'raw' when displayType is raw"),
+  type: z.literal("raw").describe("Display type discriminator - must be 'raw' when displayType is raw"),
   jsonPath: z
     .string()
     .min(1)
@@ -254,7 +254,7 @@ const rawDisplayConfigSchema = z.object({
     .min(50)
     .max(1000)
     .optional()
-    .describe("Maximum height of the raw JSON display area in pixels (50–1000, default: 300)"),
+    .describe("Maximum height of the raw JSON display area in pixels (50-1000, default: 300)"),
 });
 
 const FORBIDDEN_TEMPLATE_PATTERN =
@@ -263,7 +263,7 @@ const FORBIDDEN_TEMPLATE_PATTERN =
 const customJsxDisplayConfigSchema = z.object({
   type: z
     .literal("customJsx")
-    .describe("Display type discriminator — must be 'customJsx' when displayType is customJsx"),
+    .describe("Display type discriminator - must be 'customJsx' when displayType is customJsx"),
   template: z
     .string()
     .min(1)
@@ -280,7 +280,7 @@ const customJsxDisplayConfigSchema = z.object({
 const actionButtonDisplayConfigSchema = z.object({
   type: z
     .literal("actionButton")
-    .describe("Display type discriminator — must be 'actionButton' when displayType is actionButton"),
+    .describe("Display type discriminator - must be 'actionButton' when displayType is actionButton"),
   buttonLabel: z
     .string()
     .min(1)
@@ -398,7 +398,7 @@ const secretsInputSchema = z.array(
     value: z
       .string()
       .min(1)
-      .describe("The secret value. Never include in exported JSON — configure in the UI after import."),
+      .describe("The secret value. Never include in exported JSON - configure in the UI after import."),
   }),
 );
 

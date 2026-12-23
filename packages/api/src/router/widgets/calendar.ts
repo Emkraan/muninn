@@ -8,12 +8,23 @@ import { calendarMonthRequestHandler } from "@homarr/request-handler/calendar";
 
 import { createManyIntegrationMiddleware } from "../../middlewares/integration";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { calendarFindAllEventsOutput } from "../../output-schemas/widgets/calendar";
 
 const logger = createLogger({ module: "calendarRouter" });
 
 export const calendarRouter = createTRPCRouter({
   findAllEvents: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/calendar/events",
+        operationId: "list_calendar_events",
+        summary: "List the calendar events of one month.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -29,6 +40,7 @@ export const calendarRouter = createTRPCRouter({
       }),
     )
     .concat(createManyIntegrationMiddleware("query", ...getIntegrationKindsByCategory("calendar")))
+    .output(documentedOutput(calendarFindAllEventsOutput))
     .query(async ({ ctx, input }) => {
       const settled = await Promise.allSettled(
         ctx.integrations.map(async (integration) => {

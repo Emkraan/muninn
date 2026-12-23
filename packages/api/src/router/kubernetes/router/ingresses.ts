@@ -6,11 +6,24 @@ import type { KubernetesIngress, KubernetesIngressPath, KubernetesIngressRuleAnd
 import { kubernetesMiddleware } from "../../../middlewares/kubernetes";
 import { createTRPCRouter, permissionRequiredProcedure } from "../../../trpc";
 import { KubernetesClient } from "../kubernetes-client";
+import { documentedOutput } from "../../../documented-output";
+import { getIngressesOutput } from "../../../output-schemas/kubernetes/ingresses";
 
 export const ingressesRouter = createTRPCRouter({
   getIngresses: permissionRequiredProcedure
     .requiresPermission("other-manage-kubernetes")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/kubernetes/ingresses",
+        operationId: "list_kubernetes_ingresses",
+        summary: "List cluster ingresses and where they lead.",
+        tags: ["kubernetes"],
+        protect: true,
+      },
+    })
     .concat(kubernetesMiddleware())
+    .output(documentedOutput(getIngressesOutput))
     .query(async (): Promise<KubernetesIngress[]> => {
       const { networkingApi } = KubernetesClient.getInstance();
       try {

@@ -34,6 +34,7 @@ import {
   getPermissionsWithChildren,
   integrationPermissions,
   supportedAuthProviders,
+  groupPermissionKeys,
 } from "@homarr/definitions";
 import { byIdSchema } from "@homarr/validation/common";
 import type { userBaseCreateSchema } from "@homarr/validation/user";
@@ -65,6 +66,8 @@ import { throwIfActionForbiddenAsync as throwIfIntegrationActionForbiddenAsync }
 import { throwIfCredentialsDisabled } from "./invite/checks";
 import { nextOnboardingStepAsync } from "./onboard/onboard-queries";
 import { changeSearchPreferencesAsync, changeSearchPreferencesInputSchema } from "./user/change-search-preferences";
+import { documentedOutput } from "../documented-output";
+import { getTourStatusOutput } from "../output-schemas/user";
 
 const logger = createLogger({ module: "userRouter" });
 
@@ -103,7 +106,10 @@ function buildAccessItems(
   rank: Record<string, number>,
 ): AccessItem[] {
   const byId = new Map<string, AccessItem>();
-  const consider = (entries: { resource: { id: string; name: string } | null; permission: string }[], source: AccessItem["source"]) => {
+  const consider = (
+    entries: { resource: { id: string; name: string } | null; permission: string }[],
+    source: AccessItem["source"],
+  ) => {
     for (const entry of entries) {
       const resource = entry.resource;
       if (!resource) continue;
@@ -229,6 +235,8 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "POST",
         path: "/api/users",
+        operationId: "create_user",
+        summary: "Create a person with a password.",
         tags: ["users"],
         protect: true,
       },
@@ -279,9 +287,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PUT",
         path: "/api/users/profileImage",
+        operationId: "set_user_picture",
+        summary: "Set or clear the picture of a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
     })
     .input(
       z.object({
@@ -343,6 +354,8 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/users",
+        operationId: "list_users",
+        summary: "List every person.",
         tags: ["users"],
         protect: true,
       },
@@ -376,6 +389,8 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/users/selectable",
+        operationId: "list_selectable_users",
+        summary: "List the id and name of the people you can pick from.",
         tags: ["users"],
         protect: true,
       },
@@ -424,6 +439,8 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "POST",
         path: "/api/users/search",
+        operationId: "search_users",
+        summary: "Find people by name.",
         tags: ["users"],
         protect: true,
       },
@@ -446,6 +463,31 @@ export const userRouter = createTRPCRouter({
         email: user.email,
       }));
     }),
+  getCurrent: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/users/me",
+        operationId: "get_current_user",
+        summary: "Show who you are signed in as and which permissions you hold.",
+        tags: ["users"],
+        protect: true,
+      },
+    })
+    .output(
+      z.object({
+        id: z.string(),
+        name: z.string().nullable(),
+        email: z.string().nullable(),
+        permissions: z.array(z.enum(groupPermissionKeys)),
+      }),
+    )
+    .query(({ ctx }) => ({
+      id: ctx.session.user.id,
+      name: ctx.session.user.name ?? null,
+      email: ctx.session.user.email ?? null,
+      permissions: ctx.session.user.permissions,
+    })),
   getById: protectedProcedure
     .input(z.object({ userId: z.string() }))
     .output(
@@ -472,9 +514,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/users/{userId}",
+        operationId: "get_user",
+        summary: "Show one person with their profile and preferences.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
       mcp: { enabled: true, description: "Get user details by user ID. REQUIRED: userId (string)" },
     })
     .query(async ({ input, ctx }) => {
@@ -523,9 +568,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PUT",
         path: "/api/users/profile",
+        operationId: "update_user_profile",
+        summary: "Change the name and email address of a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
     })
     .mutation(async ({ input, ctx }) => {
       // Only admins can view other users details
@@ -574,9 +622,13 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "DELETE",
         path: "/api/users/{userId}",
+        operationId: "delete_user",
+        summary: "Delete a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
+      confirm: "Delete this person with their keys and access?",
       mcp: { enabled: true, description: "Delete a user by ID. REQUIRED: userId (string)" },
     })
     .mutation(async ({ input, ctx }) => {
@@ -597,9 +649,13 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PATCH",
         path: "/api/users/{userId}/changePassword",
+        operationId: "set_user_password",
+        summary: "Change the password of a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
+      confirm: "Change this password? The old one stops working.",
     })
     .mutation(async ({ ctx, input }) => {
       const user = ctx.session.user;
@@ -669,9 +725,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PATCH",
         path: "/api/users/changeHome",
+        operationId: "set_user_home_boards",
+        summary: "Set the home boards of a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
     })
     .mutation(async ({ input, ctx }) => {
       const user = ctx.session.user;
@@ -720,9 +779,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PATCH",
         path: "/api/users/search-preferences",
+        operationId: "update_user_search_preferences",
+        summary: "Change the search preferences of a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
     })
     .mutation(async ({ input, ctx }) => {
       await changeSearchPreferencesAsync(ctx.db, ctx.session, input);
@@ -734,6 +796,8 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PATCH",
         path: "/api/users/changeScheme",
+        operationId: "set_color_scheme",
+        summary: "Switch your own account between light and dark.",
         tags: ["users"],
         protect: true,
       },
@@ -751,9 +815,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PATCH",
         path: "/api/users/right-click-widgets",
+        operationId: "set_right_click_on_widgets",
+        summary: "Turn the right-click menu on widgets on or off for a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
     })
     .input(convertIntersectionToZodObject(userEnableRightClickOnWidgetsSchema.and(byIdSchema)))
     .output(z.void())
@@ -777,9 +844,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PATCH",
         path: "/api/users/ping-icons",
+        operationId: "set_ping_icons",
+        summary: "Turn status icons on or off for a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
     })
     .input(convertIntersectionToZodObject(userPingIconsEnabledSchema.and(byIdSchema)))
     .output(z.void())
@@ -806,9 +876,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "PATCH",
         path: "/api/users/firstDayOfWeek",
+        operationId: "set_first_day_of_week",
+        summary: "Set the day the week starts on for a person.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
     })
     .mutation(async ({ input, ctx }) => {
       // Only admins can change other users first day of week
@@ -841,7 +914,18 @@ export const userRouter = createTRPCRouter({
         .where(eq(users.id, input.id));
     }),
   completeTour: protectedProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/users/me/tours/complete",
+        operationId: "complete_tour",
+        summary: "Mark a guided tour as finished for your own account.",
+        tags: ["users"],
+        protect: true,
+      },
+    })
     .input(z.object({ tour: z.enum(["manage", "board"]) }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       const columnByTour = {
         manage: { completedManageTour: true },
@@ -850,36 +934,60 @@ export const userRouter = createTRPCRouter({
 
       await ctx.db.update(users).set(columnByTour[input.tour]).where(eq(users.id, ctx.session.user.id));
     }),
-  resetTours: protectedProcedure.mutation(async ({ ctx }) => {
-    await ctx.db
-      .update(users)
-      .set({
-        completedManageTour: false,
-        completedBoardTour: false,
-      })
-      .where(eq(users.id, ctx.session.user.id));
-  }),
-  getTourStatus: protectedProcedure.query(async ({ ctx }) => {
-    if (isDemoMode) {
-      return {
-        completedManageTour: true,
-        completedBoardTour: true,
-      };
-    }
-
-    const user = await ctx.db.query.users.findFirst({
-      columns: {
-        completedManageTour: true,
-        completedBoardTour: true,
+  resetTours: protectedProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/users/me/tours/reset",
+        operationId: "reset_tours",
+        summary: "Show the guided tours again for your own account.",
+        tags: ["users"],
+        protect: true,
       },
-      where: eq(users.id, ctx.session.user.id),
-    });
+    })
+    .output(documentedOutput(z.void()))
+    .mutation(async ({ ctx }) => {
+      await ctx.db
+        .update(users)
+        .set({
+          completedManageTour: false,
+          completedBoardTour: false,
+        })
+        .where(eq(users.id, ctx.session.user.id));
+    }),
+  getTourStatus: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/users/me/tours",
+        operationId: "get_tour_status",
+        summary: "Show which guided tours your own account has finished.",
+        tags: ["users"],
+        protect: true,
+      },
+    })
+    .output(documentedOutput(getTourStatusOutput))
+    .query(async ({ ctx }) => {
+      if (isDemoMode) {
+        return {
+          completedManageTour: true,
+          completedBoardTour: true,
+        };
+      }
 
-    return {
-      completedManageTour: user?.completedManageTour ?? false,
-      completedBoardTour: user?.completedBoardTour ?? false,
-    };
-  }),
+      const user = await ctx.db.query.users.findFirst({
+        columns: {
+          completedManageTour: true,
+          completedBoardTour: true,
+        },
+        where: eq(users.id, ctx.session.user.id),
+      });
+
+      return {
+        completedManageTour: user?.completedManageTour ?? false,
+        completedBoardTour: user?.completedBoardTour ?? false,
+      };
+    }),
   // Inverse of the per-resource access panels: every app, board and
   // integration a single user can reach, split into direct (per-user) and
   // group-inherited grants.
@@ -890,9 +998,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/users/{userId}/access",
+        operationId: "get_user_access",
+        summary: "Show the apps, boards and integrations a person can reach.",
         tags: ["users"],
         protect: true,
       },
+      access: "Your own account, or other-manage-users for another account.",
       mcp: {
         enabled: true,
         description:
@@ -979,9 +1090,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "POST",
         path: "/api/users/{userId}/access/apps",
+        operationId: "grant_app_to_user",
+        summary: "Give a person access to an app.",
         tags: ["users"],
         protect: true,
       },
+      access: "other-manage-users, and full access to the app.",
     })
     .mutation(async ({ input, ctx }) => {
       await throwIfAppActionForbiddenAsync(ctx, eq(apps.id, input.appId), "full");
@@ -1002,9 +1116,13 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "DELETE",
         path: "/api/users/{userId}/access/apps/{appId}",
+        operationId: "revoke_app_from_user",
+        summary: "Take away a person's own access to an app.",
         tags: ["users"],
         protect: true,
       },
+      access: "other-manage-users, and full access to the app.",
+      confirm: "Take away this person's access to the app?",
     })
     .mutation(async ({ input, ctx }) => {
       await throwIfAppActionForbiddenAsync(ctx, eq(apps.id, input.appId), "full");
@@ -1020,9 +1138,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "POST",
         path: "/api/users/{userId}/access/boards",
+        operationId: "grant_board_to_user",
+        summary: "Give a person access to a board.",
         tags: ["users"],
         protect: true,
       },
+      access: "other-manage-users, and full access to the board.",
     })
     .mutation(async ({ input, ctx }) => {
       await throwIfBoardActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "full");
@@ -1043,9 +1164,13 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "DELETE",
         path: "/api/users/{userId}/access/boards/{boardId}",
+        operationId: "revoke_board_from_user",
+        summary: "Take away a person's own access to a board.",
         tags: ["users"],
         protect: true,
       },
+      access: "other-manage-users, and full access to the board.",
+      confirm: "Take away this person's access to the board?",
     })
     .mutation(async ({ input, ctx }) => {
       await throwIfBoardActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "full");
@@ -1061,9 +1186,12 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "POST",
         path: "/api/users/{userId}/access/integrations",
+        operationId: "grant_integration_to_user",
+        summary: "Give a person access to an integration.",
         tags: ["users"],
         protect: true,
       },
+      access: "other-manage-users, and full access to the integration.",
     })
     .mutation(async ({ input, ctx }) => {
       await throwIfIntegrationActionForbiddenAsync(ctx, eq(integrations.id, input.integrationId), "full");
@@ -1089,9 +1217,13 @@ export const userRouter = createTRPCRouter({
       openapi: {
         method: "DELETE",
         path: "/api/users/{userId}/access/integrations/{integrationId}",
+        operationId: "revoke_integration_from_user",
+        summary: "Take away a person's own access to an integration.",
         tags: ["users"],
         protect: true,
       },
+      access: "other-manage-users, and full access to the integration.",
+      confirm: "Take away this person's access to the integration?",
     })
     .mutation(async ({ input, ctx }) => {
       await throwIfIntegrationActionForbiddenAsync(ctx, eq(integrations.id, input.integrationId), "full");

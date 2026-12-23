@@ -2,7 +2,9 @@ export interface BackupMetadata {
   homarrVersion: string;
   exportedAt: string;
   dbDialect: string;
+  /** Left out of a backup that an API key downloaded. */
   encryptionKey?: string;
+  encryptionKeyFingerprint?: string;
 }
 
 export interface MigrationFile {

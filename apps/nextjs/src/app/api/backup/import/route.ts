@@ -2,19 +2,18 @@ import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import AdmZip from "adm-zip";
 import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
-import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 
-import { auth } from "@homarr/auth/next";
 import { env } from "@homarr/common/env";
-import { DB_CASING } from "@homarr/core/infrastructure/db/constants";
 import { dbEnv } from "@homarr/core/infrastructure/db/env";
 import { db } from "@homarr/db";
+import { robustMigrateSqlite } from "@homarr/db/robust-migrate";
 
-import { findMigrationsFolder } from "../shared";
+import { getSessionFromRequestAsync } from "../../_session";
+import { createEncryptionKeyFingerprint, findMigrationsFolder } from "../shared";
 
 const REQUIRED_ZIP_ENTRIES = ["db.sqlite", "metadata.json"] as const;
 const ALGORITHM = "aes-256-cbc";
@@ -78,8 +77,8 @@ const isOnboardingActiveAsync = async (): Promise<boolean> => {
   return onboardingRow.step === "start";
 };
 
-export async function POST(req: Request) {
-  const session = await auth();
+export async function POST(req: NextRequest) {
+  const session = await getSessionFromRequestAsync(req);
   const canManageBackup = session?.user.permissions.includes("other-manage-backup") ?? false;
   const isOnboarding = !canManageBackup && (await isOnboardingActiveAsync());
 
@@ -138,8 +137,8 @@ export async function POST(req: Request) {
     fs.writeFileSync(tempPath, dbEntry.getData());
 
     tempDb = new Database(tempPath);
-    const drizzleDb = drizzle(tempDb, { casing: DB_CASING });
-    migrate(drizzleDb, { migrationsFolder });
+    // The migrator of drizzle stops at migrations that hold several statements (muninn#170).
+    robustMigrateSqlite(tempDb, { migrationsFolder });
 
     const metadataEntry = zip.getEntry("metadata.json");
     if (!metadataEntry) {
@@ -148,7 +147,10 @@ export async function POST(req: Request) {
     const metadata = JSON.parse(metadataEntry.getData().toString());
 
     const rawKey = metadata.encryptionKey ?? zip.getEntry("encryption-key.txt")?.getData().toString().trim();
-    const importedKey = typeof rawKey === "string" && rawKey.length > 0 ? rawKey : undefined;
+    const isFromThisDeployment =
+      metadata.encryptionKeyFingerprint === createEncryptionKeyFingerprint(env.SECRET_ENCRYPTION_KEY);
+    const ownKey = isFromThisDeployment ? env.SECRET_ENCRYPTION_KEY : undefined;
+    const importedKey = typeof rawKey === "string" && rawKey.length > 0 ? rawKey : ownKey;
 
     const secretCount = (tempDb.prepare('SELECT COUNT(*) as count FROM "integrationSecret"').get() as { count: number })
       .count;

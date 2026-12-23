@@ -8,13 +8,26 @@ import type { KubernetesPod } from "@homarr/definitions";
 import { kubernetesMiddleware } from "../../../middlewares/kubernetes";
 import { createTRPCRouter, permissionRequiredProcedure } from "../../../trpc";
 import { KubernetesClient } from "../kubernetes-client";
+import { documentedOutput } from "../../../documented-output";
+import { getPodsOutput } from "../../../output-schemas/kubernetes/pods";
 
 const logger = createLogger({ module: "podsRouter" });
 
 export const podsRouter = createTRPCRouter({
   getPods: permissionRequiredProcedure
     .requiresPermission("other-manage-kubernetes")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/kubernetes/pods",
+        operationId: "list_kubernetes_pods",
+        summary: "List cluster pods and their state.",
+        tags: ["kubernetes"],
+        protect: true,
+      },
+    })
     .concat(kubernetesMiddleware())
+    .output(documentedOutput(getPodsOutput))
     .query(async (): Promise<KubernetesPod[]> => {
       const { coreApi, kubeConfig } = KubernetesClient.getInstance();
       try {

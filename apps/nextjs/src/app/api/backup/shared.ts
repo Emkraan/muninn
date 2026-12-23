@@ -1,5 +1,10 @@
+import { createHash } from "crypto";
 import fs from "fs";
 import path from "path";
+
+/** Tells whether two deployments share an encryption key, without giving the key away. */
+export const createEncryptionKeyFingerprint = (encryptionKey: string) =>
+  createHash("sha256").update(encryptionKey).digest("hex");
 
 export const findMigrationsFolder = () => {
   const cwd = process.cwd();

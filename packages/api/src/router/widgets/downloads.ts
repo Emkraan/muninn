@@ -8,6 +8,8 @@ import type { IntegrationAction } from "../../middlewares/integration";
 import { createManyIntegrationMiddleware } from "../../middlewares/integration";
 import { settleIntegrationQueries } from "../../settle-integrations";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { downloadsGetJobsAndStatusesOutput } from "../../output-schemas/widgets/downloads";
 
 const createDownloadClientIntegrationMiddleware = (action: IntegrationAction) =>
   createManyIntegrationMiddleware(action, ...getIntegrationKindsByCategory("downloadClient"));
@@ -15,6 +17,15 @@ const createDownloadClientIntegrationMiddleware = (action: IntegrationAction) =>
 export const downloadsRouter = createTRPCRouter({
   getJobsAndStatuses: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/downloads",
+        operationId: "list_downloads",
+        summary: "List downloads and the speed of each download client.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -22,7 +33,12 @@ export const downloadsRouter = createTRPCRouter({
       },
     })
     .concat(createDownloadClientIntegrationMiddleware("query"))
-    .input(z.object({ limitPerIntegration: z.number().default(50) }))
+    .input(
+      z.object({
+        limitPerIntegration: z.number().default(50).describe("The most items to return for each download client."),
+      }),
+    )
+    .output(documentedOutput(downloadsGetJobsAndStatusesOutput))
     .query(async ({ ctx, input }) => {
       return await settleIntegrationQueries(ctx.integrations, async (integration) => {
         const innerHandler = downloadClientRequestHandler.handler(integration, { limit: input.limitPerIntegration });
@@ -35,6 +51,15 @@ export const downloadsRouter = createTRPCRouter({
     }),
   pause: protectedProcedure
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/downloads/pause",
+        operationId: "pause_downloads",
+        summary: "Pause every download of the clients named.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to each integration named.",
       mcp: {
         enabled: true,
         description:
@@ -42,6 +67,7 @@ export const downloadsRouter = createTRPCRouter({
       },
     })
     .concat(createDownloadClientIntegrationMiddleware("interact"))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx }) => {
       await Promise.all(
         ctx.integrations.map(async (integration) => {
@@ -52,8 +78,20 @@ export const downloadsRouter = createTRPCRouter({
       downloadClientRequestHandler.invalidateCache();
     }),
   pauseItem: protectedProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/downloads/pause-item",
+        operationId: "pause_download",
+        summary: "Pause one download.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to each integration named.",
+    })
     .concat(createDownloadClientIntegrationMiddleware("interact"))
     .input(z.object({ item: downloadClientItemSchema }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await Promise.all(
         ctx.integrations.map(async (integration) => {
@@ -65,6 +103,15 @@ export const downloadsRouter = createTRPCRouter({
     }),
   resume: protectedProcedure
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/downloads/resume",
+        operationId: "resume_downloads",
+        summary: "Resume every download of the clients named.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to each integration named.",
       mcp: {
         enabled: true,
         description:
@@ -72,6 +119,7 @@ export const downloadsRouter = createTRPCRouter({
       },
     })
     .concat(createDownloadClientIntegrationMiddleware("interact"))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx }) => {
       await Promise.all(
         ctx.integrations.map(async (integration) => {
@@ -82,8 +130,20 @@ export const downloadsRouter = createTRPCRouter({
       downloadClientRequestHandler.invalidateCache();
     }),
   resumeItem: protectedProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/downloads/resume-item",
+        operationId: "resume_download",
+        summary: "Resume one download.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to each integration named.",
+    })
     .concat(createDownloadClientIntegrationMiddleware("interact"))
     .input(z.object({ item: downloadClientItemSchema }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await Promise.all(
         ctx.integrations.map(async (integration) => {
@@ -94,8 +154,21 @@ export const downloadsRouter = createTRPCRouter({
       downloadClientRequestHandler.invalidateCache();
     }),
   deleteItem: protectedProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/downloads/delete-item",
+        operationId: "delete_download",
+        summary: "Remove one download and, if asked, its files.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to each integration named.",
+      confirm: "Remove this download? Its files are deleted too when fromDisk is true.",
+    })
     .concat(createDownloadClientIntegrationMiddleware("interact"))
     .input(z.object({ item: downloadClientItemSchema, fromDisk: z.boolean() }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await Promise.all(
         ctx.integrations.map(async (integration) => {

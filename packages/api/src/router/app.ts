@@ -17,6 +17,8 @@ import { convertIntersectionToZodObject } from "../schema-merger";
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publicProcedure } from "../trpc";
 import { throwIfActionForbiddenAsync } from "./app/app-access";
 import { AppAccessControl } from "./app/app-access-control";
+import { documentedOutput } from "../documented-output";
+import { getAppPermissionsOutput } from "../output-schemas/app";
 
 // App dedup identity = (normalized name, normalized href). Two apps are "the
 // same" only when BOTH match; same name + different URL are distinct apps.
@@ -92,6 +94,8 @@ export const appRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/apps/paginated",
+        operationId: "list_apps_paginated",
+        summary: "List apps, one page at a time.",
         tags: ["apps"],
         protect: true,
       },
@@ -144,6 +148,8 @@ export const appRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/apps",
+        operationId: "list_apps",
+        summary: "List every app you can see.",
         tags: ["apps"],
         protect: true,
       },
@@ -188,6 +194,8 @@ export const appRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/apps/search",
+        operationId: "search_apps",
+        summary: "Find apps by name.",
         tags: ["apps"],
         protect: true,
       },
@@ -223,6 +231,8 @@ export const appRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/apps/selectable",
+        operationId: "list_selectable_apps",
+        summary: "List the apps you can put on a board.",
         tags: ["apps"],
         protect: true,
       },
@@ -250,9 +260,12 @@ export const appRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/apps/{id}",
+        operationId: "get_app",
+        summary: "Show one app.",
         tags: ["apps"],
         protect: true,
       },
+      access: "Use access to the app, or a board you can see that shows it.",
       mcp: { enabled: true, description: "Get a single app by its ID. REQUIRED: id (app ID string)" },
     })
     .query(async ({ ctx, input }) => {
@@ -279,6 +292,16 @@ export const appRouter = createTRPCRouter({
   // name is unique are omitted (no tag needed - they show their plain name).
   getDuplicateTagMap: permissionRequiredProcedure
     .requiresPermission("app-modify-all")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/apps/duplicate-tags",
+        operationId: "get_duplicate_app_tags",
+        summary: "Show which apps share a name and the short tag that tells them apart.",
+        tags: ["apps"],
+        protect: true,
+      },
+    })
     .output(z.record(z.string(), z.string()))
     .query(async ({ ctx }) => {
       const allApps = await ctx.db.query.apps.findMany({ columns: { id: true, name: true } });
@@ -322,6 +345,8 @@ export const appRouter = createTRPCRouter({
       openapi: {
         method: "POST",
         path: "/api/apps",
+        operationId: "create_app",
+        summary: "Create an app.",
         tags: ["apps"],
         protect: true,
       },
@@ -413,9 +438,12 @@ export const appRouter = createTRPCRouter({
       openapi: {
         method: "PATCH",
         path: "/api/apps/{id}",
+        operationId: "update_app",
+        summary: "Change an app.",
         tags: ["apps"],
         protect: true,
       },
+      access: "Modify access to the app.",
       mcp: {
         enabled: true,
         description:
@@ -453,9 +481,13 @@ export const appRouter = createTRPCRouter({
       openapi: {
         method: "DELETE",
         path: "/api/apps/{id}",
+        operationId: "delete_app",
+        summary: "Delete an app.",
         tags: ["apps"],
         protect: true,
       },
+      access: "Full access to the app.",
+      confirm: "Delete this app from every board?",
       mcp: { enabled: true, description: "Delete an app by ID. REQUIRED: id (app ID string)" },
     })
     .input(byIdSchema)
@@ -464,160 +496,202 @@ export const appRouter = createTRPCRouter({
 
       await ctx.db.delete(apps).where(eq(apps.id, input.id));
     }),
-  getAppPermissions: protectedProcedure.input(byIdSchema).query(async ({ input, ctx }) => {
-    await throwIfActionForbiddenAsync(ctx, eq(apps.id, input.id), "full");
-
-    const dbGroupPermissions = await ctx.db.query.groupPermissions.findMany({
-      where: inArray(
-        groupPermissions.permission,
-        getPermissionsWithParents(["app-use-all", "app-modify-all", "app-full-all"]),
-      ),
-      columns: {
-        groupId: false,
+  getAppPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/apps/{id}/permissions",
+        operationId: "get_app_permissions",
+        summary: "Show who may use, change or manage an app.",
+        tags: ["apps"],
+        protect: true,
       },
-      with: {
-        group: {
-          columns: {
-            id: true,
-            name: true,
-          },
+      access: "Full access to the app.",
+    })
+    .input(byIdSchema)
+    .output(documentedOutput(getAppPermissionsOutput))
+    .query(async ({ input, ctx }) => {
+      await throwIfActionForbiddenAsync(ctx, eq(apps.id, input.id), "full");
+
+      const dbGroupPermissions = await ctx.db.query.groupPermissions.findMany({
+        where: inArray(
+          groupPermissions.permission,
+          getPermissionsWithParents(["app-use-all", "app-modify-all", "app-full-all"]),
+        ),
+        columns: {
+          groupId: false,
         },
-      },
-    });
-
-    const userPermissions = await ctx.db.query.appUserPermissions.findMany({
-      where: eq(appUserPermissions.appId, input.id),
-      with: {
-        user: {
-          columns: {
-            id: true,
-            name: true,
-            image: true,
-            email: true,
-          },
-        },
-      },
-    });
-
-    const dbGroupAppPermission = await ctx.db.query.appGroupPermissions.findMany({
-      where: eq(appGroupPermissions.appId, input.id),
-      with: {
-        group: {
-          columns: {
-            id: true,
-            name: true,
-          },
-        },
-      },
-    });
-
-    return {
-      inherited: dbGroupPermissions.toSorted((permissionA, permissionB) => {
-        return permissionA.group.name.localeCompare(permissionB.group.name);
-      }),
-      users: userPermissions
-        .map(({ user, permission }) => ({
-          user,
-          permission,
-        }))
-        .toSorted((permissionA, permissionB) => {
-          return (permissionA.user.name ?? "").localeCompare(permissionB.user.name ?? "");
-        }),
-      groups: dbGroupAppPermission
-        .map(({ group, permission }) => ({
+        with: {
           group: {
-            id: group.id,
-            name: group.name,
+            columns: {
+              id: true,
+              name: true,
+            },
           },
-          permission,
-        }))
-        .toSorted((permissionA, permissionB) => {
+        },
+      });
+
+      const userPermissions = await ctx.db.query.appUserPermissions.findMany({
+        where: eq(appUserPermissions.appId, input.id),
+        with: {
+          user: {
+            columns: {
+              id: true,
+              name: true,
+              image: true,
+              email: true,
+            },
+          },
+        },
+      });
+
+      const dbGroupAppPermission = await ctx.db.query.appGroupPermissions.findMany({
+        where: eq(appGroupPermissions.appId, input.id),
+        with: {
+          group: {
+            columns: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      });
+
+      return {
+        inherited: dbGroupPermissions.toSorted((permissionA, permissionB) => {
           return permissionA.group.name.localeCompare(permissionB.group.name);
         }),
-    };
-  }),
-  saveUserAppPermissions: protectedProcedure.input(appSavePermissionsSchema).mutation(async ({ input, ctx }) => {
-    await throwIfActionForbiddenAsync(ctx, eq(apps.id, input.entityId), "full");
-
-    await handleTransactionsAsync(ctx.db, {
-      async handleAsync(db, schema) {
-        await db.transaction(async (transaction) => {
-          await transaction
-            .delete(schema.appUserPermissions)
-            .where(eq(schema.appUserPermissions.appId, input.entityId));
-          if (input.permissions.length === 0) {
-            return;
-          }
-          await transaction.insert(schema.appUserPermissions).values(
-            input.permissions.map((permission) => ({
-              userId: permission.principalId,
-              permission: permission.permission,
-              appId: input.entityId,
-            })),
-          );
-        });
+        users: userPermissions
+          .map(({ user, permission }) => ({
+            user,
+            permission,
+          }))
+          .toSorted((permissionA, permissionB) => {
+            return (permissionA.user.name ?? "").localeCompare(permissionB.user.name ?? "");
+          }),
+        groups: dbGroupAppPermission
+          .map(({ group, permission }) => ({
+            group: {
+              id: group.id,
+              name: group.name,
+            },
+            permission,
+          }))
+          .toSorted((permissionA, permissionB) => {
+            return permissionA.group.name.localeCompare(permissionB.group.name);
+          }),
+      };
+    }),
+  saveUserAppPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/apps/{entityId}/permissions/users",
+        operationId: "set_app_user_permissions",
+        summary: "Replace the people who have access to an app.",
+        tags: ["apps"],
+        protect: true,
       },
-      handleSync(db) {
-        db.transaction((transaction) => {
-          transaction.delete(appUserPermissions).where(eq(appUserPermissions.appId, input.entityId)).run();
-          if (input.permissions.length === 0) {
-            return;
-          }
-          transaction
-            .insert(appUserPermissions)
-            .values(
+      access: "Full access to the app.",
+    })
+    .input(appSavePermissionsSchema)
+    .output(documentedOutput(z.void()))
+    .mutation(async ({ input, ctx }) => {
+      await throwIfActionForbiddenAsync(ctx, eq(apps.id, input.entityId), "full");
+
+      await handleTransactionsAsync(ctx.db, {
+        async handleAsync(db, schema) {
+          await db.transaction(async (transaction) => {
+            await transaction
+              .delete(schema.appUserPermissions)
+              .where(eq(schema.appUserPermissions.appId, input.entityId));
+            if (input.permissions.length === 0) {
+              return;
+            }
+            await transaction.insert(schema.appUserPermissions).values(
               input.permissions.map((permission) => ({
                 userId: permission.principalId,
                 permission: permission.permission,
                 appId: input.entityId,
               })),
-            )
-            .run();
-        });
+            );
+          });
+        },
+        handleSync(db) {
+          db.transaction((transaction) => {
+            transaction.delete(appUserPermissions).where(eq(appUserPermissions.appId, input.entityId)).run();
+            if (input.permissions.length === 0) {
+              return;
+            }
+            transaction
+              .insert(appUserPermissions)
+              .values(
+                input.permissions.map((permission) => ({
+                  userId: permission.principalId,
+                  permission: permission.permission,
+                  appId: input.entityId,
+                })),
+              )
+              .run();
+          });
+        },
+      });
+    }),
+  saveGroupAppPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/apps/{entityId}/permissions/groups",
+        operationId: "set_app_group_permissions",
+        summary: "Replace the groups that have access to an app.",
+        tags: ["apps"],
+        protect: true,
       },
-    });
-  }),
-  saveGroupAppPermissions: protectedProcedure.input(appSavePermissionsSchema).mutation(async ({ input, ctx }) => {
-    await throwIfActionForbiddenAsync(ctx, eq(apps.id, input.entityId), "full");
+      access: "Full access to the app.",
+    })
+    .input(appSavePermissionsSchema)
+    .output(documentedOutput(z.void()))
+    .mutation(async ({ input, ctx }) => {
+      await throwIfActionForbiddenAsync(ctx, eq(apps.id, input.entityId), "full");
 
-    await handleTransactionsAsync(ctx.db, {
-      async handleAsync(db, schema) {
-        await db.transaction(async (transaction) => {
-          await transaction
-            .delete(schema.appGroupPermissions)
-            .where(eq(schema.appGroupPermissions.appId, input.entityId));
-          if (input.permissions.length === 0) {
-            return;
-          }
-          await transaction.insert(schema.appGroupPermissions).values(
-            input.permissions.map((permission) => ({
-              groupId: permission.principalId,
-              permission: permission.permission,
-              appId: input.entityId,
-            })),
-          );
-        });
-      },
-      handleSync(db) {
-        db.transaction((transaction) => {
-          transaction.delete(appGroupPermissions).where(eq(appGroupPermissions.appId, input.entityId)).run();
-          if (input.permissions.length === 0) {
-            return;
-          }
-          transaction
-            .insert(appGroupPermissions)
-            .values(
+      await handleTransactionsAsync(ctx.db, {
+        async handleAsync(db, schema) {
+          await db.transaction(async (transaction) => {
+            await transaction
+              .delete(schema.appGroupPermissions)
+              .where(eq(schema.appGroupPermissions.appId, input.entityId));
+            if (input.permissions.length === 0) {
+              return;
+            }
+            await transaction.insert(schema.appGroupPermissions).values(
               input.permissions.map((permission) => ({
                 groupId: permission.principalId,
                 permission: permission.permission,
                 appId: input.entityId,
               })),
-            )
-            .run();
-        });
-      },
-    });
-  }),
+            );
+          });
+        },
+        handleSync(db) {
+          db.transaction((transaction) => {
+            transaction.delete(appGroupPermissions).where(eq(appGroupPermissions.appId, input.entityId)).run();
+            if (input.permissions.length === 0) {
+              return;
+            }
+            transaction
+              .insert(appGroupPermissions)
+              .values(
+                input.permissions.map((permission) => ({
+                  groupId: permission.principalId,
+                  permission: permission.permission,
+                  appId: input.entityId,
+                })),
+              )
+              .run();
+          });
+        },
+      });
+    }),
 });
 
 type App = InferSelectModel<typeof apps>;

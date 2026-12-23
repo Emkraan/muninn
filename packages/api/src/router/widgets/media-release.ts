@@ -4,10 +4,24 @@ import { mediaReleaseRequestHandler } from "@homarr/request-handler/media-releas
 import { createManyIntegrationMiddleware } from "../../middlewares/integration";
 import { settleIntegrationQueries } from "../../settle-integrations";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { mediaReleaseGetMediaReleasesOutput } from "../../output-schemas/widgets/media-release";
 
 export const mediaReleaseRouter = createTRPCRouter({
   getMediaReleases: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/media-releases",
+        operationId: "list_media_releases",
+        summary: "List what was newly added to the media servers.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
+    })
     .concat(createManyIntegrationMiddleware("query", ...getIntegrationKindsByCategory("mediaRelease")))
+    .output(documentedOutput(mediaReleaseGetMediaReleasesOutput))
     .query(async ({ ctx }) => {
       const results = await settleIntegrationQueries(ctx.integrations, async (integration) => {
         const innerHandler = mediaReleaseRequestHandler.handler(integration, {});

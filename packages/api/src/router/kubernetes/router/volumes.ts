@@ -5,11 +5,24 @@ import type { KubernetesVolume } from "@homarr/definitions";
 import { kubernetesMiddleware } from "../../../middlewares/kubernetes";
 import { createTRPCRouter, permissionRequiredProcedure } from "../../../trpc";
 import { KubernetesClient } from "../kubernetes-client";
+import { documentedOutput } from "../../../documented-output";
+import { getVolumesOutput } from "../../../output-schemas/kubernetes/volumes";
 
 export const volumesRouter = createTRPCRouter({
   getVolumes: permissionRequiredProcedure
     .requiresPermission("other-manage-kubernetes")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/kubernetes/volumes",
+        operationId: "list_kubernetes_volumes",
+        summary: "List cluster volume claims.",
+        tags: ["kubernetes"],
+        protect: true,
+      },
+    })
     .concat(kubernetesMiddleware())
+    .output(documentedOutput(getVolumesOutput))
     .query(async (): Promise<KubernetesVolume[]> => {
       const { coreApi } = KubernetesClient.getInstance();
 

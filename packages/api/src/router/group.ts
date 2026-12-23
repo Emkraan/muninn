@@ -25,6 +25,8 @@ import {
 
 import { createTRPCRouter, onboardingProcedure, permissionRequiredProcedure, protectedProcedure } from "../trpc";
 import { nextOnboardingStepAsync } from "./onboard/onboard-queries";
+import { documentedOutput } from "../documented-output";
+import { getPaginatedOutput } from "../output-schemas/group";
 
 export const groupRouter = createTRPCRouter({
   getAll: permissionRequiredProcedure
@@ -33,6 +35,8 @@ export const groupRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/groups",
+        operationId: "list_groups",
+        summary: "List every group with its members.",
         tags: ["groups"],
         protect: true,
       },
@@ -70,7 +74,18 @@ export const groupRouter = createTRPCRouter({
 
   getPaginated: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/groups/paginated",
+        operationId: "list_groups_paginated",
+        summary: "List groups with their members, one page at a time.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(paginatedSchema)
+    .output(documentedOutput(getPaginatedOutput))
     .query(async ({ input, ctx }) => {
       const whereQuery = input.search ? likeInsensitive(groups.name, input.search) : undefined;
       const groupCount = await ctx.db.$count(groups, whereQuery);
@@ -109,6 +124,8 @@ export const groupRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/groups/{id}",
+        operationId: "get_group",
+        summary: "Show one group with its members and permissions.",
         tags: ["groups"],
         protect: true,
       },
@@ -181,7 +198,18 @@ export const groupRouter = createTRPCRouter({
     }),
   // Is protected because also used in board access / integration access forms
   selectable: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/groups/selectable",
+        operationId: "list_selectable_groups",
+        summary: "List the id and name of the groups you can pick from.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(z.object({ withPermissions: z.boolean().default(false) }).optional())
+    .output(documentedOutput(z.array(z.object({ id: z.string(), name: z.string() }))))
     .query(async ({ ctx, input }) => {
       const withPermissions = input?.withPermissions && ctx.session.user.permissions.includes("other-manage-groups");
 
@@ -209,12 +237,23 @@ export const groupRouter = createTRPCRouter({
     }),
   search: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/groups/search",
+        operationId: "search_groups",
+        summary: "Find groups by name.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(
       z.object({
         query: z.string(),
         limit: z.number().min(1).max(100).default(10),
       }),
     )
+    .output(documentedOutput(z.array(z.object({ id: z.string(), name: z.string() }))))
     .query(async ({ input, ctx }) => {
       return await ctx.db.query.groups.findMany({
         where: likeInsensitive(groups.name, input.query),
@@ -249,7 +288,18 @@ export const groupRouter = createTRPCRouter({
     }),
   createGroup: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/groups",
+        operationId: "create_group",
+        summary: "Create a group and return its id.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(groupCreateSchema)
+    .output(documentedOutput(z.string()))
     .mutation(async ({ input, ctx }) => {
       await checkSimilarNameAndThrowAsync(ctx.db, input.name);
 
@@ -267,7 +317,18 @@ export const groupRouter = createTRPCRouter({
     }),
   updateGroup: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "PATCH",
+        path: "/api/groups/{id}",
+        operationId: "rename_group",
+        summary: "Rename a group.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(groupUpdateSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       await throwIfGroupNotFoundAsync(ctx.db, input.id);
       await throwIfGroupNameIsReservedAsync(ctx.db, input.id);
@@ -283,7 +344,18 @@ export const groupRouter = createTRPCRouter({
     }),
   savePartialSettings: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "PATCH",
+        path: "/api/groups/{id}/settings",
+        operationId: "update_group_settings",
+        summary: "Change the home boards of a group.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(groupSavePartialSettingsSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       await throwIfGroupNotFoundAsync(ctx.db, input.id);
 
@@ -297,7 +369,18 @@ export const groupRouter = createTRPCRouter({
     }),
   savePositions: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/groups/positions",
+        operationId: "set_group_positions",
+        summary: "Set the order of the groups, which decides whose settings win.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(groupSavePositionsSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       const positions = input.positions.map((id, index) => ({ id, position: index + 1 }));
 
@@ -320,7 +403,18 @@ export const groupRouter = createTRPCRouter({
     }),
   savePermissions: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/groups/{groupId}/permissions",
+        operationId: "set_group_permissions",
+        summary: "Replace the permissions a group grants.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(groupSavePermissionsSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       await throwIfGroupNotFoundAsync(ctx.db, input.groupId);
 
@@ -351,7 +445,18 @@ export const groupRouter = createTRPCRouter({
     }),
   transferOwnership: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/groups/{groupId}/owner",
+        operationId: "transfer_group_ownership",
+        summary: "Make another person the owner of a group.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(groupUserSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       await throwIfGroupNotFoundAsync(ctx.db, input.groupId);
       await throwIfGroupNameIsReservedAsync(ctx.db, input.groupId);
@@ -365,7 +470,19 @@ export const groupRouter = createTRPCRouter({
     }),
   deleteGroup: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "DELETE",
+        path: "/api/groups/{id}",
+        operationId: "delete_group",
+        summary: "Delete a group.",
+        tags: ["groups"],
+        protect: true,
+      },
+      confirm: "Delete this group and every permission it grants?",
+    })
     .input(byIdSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       await throwIfGroupNotFoundAsync(ctx.db, input.id);
       await throwIfGroupNameIsReservedAsync(ctx.db, input.id);
@@ -374,7 +491,18 @@ export const groupRouter = createTRPCRouter({
     }),
   addMember: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/groups/{groupId}/members/{userId}",
+        operationId: "add_group_member",
+        summary: "Add a person to a group.",
+        tags: ["groups"],
+        protect: true,
+      },
+    })
     .input(groupUserSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       await throwIfGroupNotFoundAsync(ctx.db, input.groupId);
       await throwIfGroupNameIsReservedAsync(ctx.db, input.groupId);
@@ -406,7 +534,19 @@ export const groupRouter = createTRPCRouter({
     }),
   removeMember: permissionRequiredProcedure
     .requiresPermission("other-manage-groups")
+    .meta({
+      openapi: {
+        method: "DELETE",
+        path: "/api/groups/{groupId}/members/{userId}",
+        operationId: "remove_group_member",
+        summary: "Remove a person from a group.",
+        tags: ["groups"],
+        protect: true,
+      },
+      confirm: "Remove this person from the group?",
+    })
     .input(groupUserSchema)
+    .output(documentedOutput(z.void()))
     .mutation(async ({ input, ctx }) => {
       await throwIfGroupNotFoundAsync(ctx.db, input.groupId);
       await throwIfGroupNameIsReservedAsync(ctx.db, input.groupId);
