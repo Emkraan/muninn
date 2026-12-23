@@ -96,9 +96,48 @@ jobs:
         if: steps.docs.outputs.affected == 'true'
         run: pnpm -F @homarr/docs build
 
+  # Every tool we build has a complete API that Claudius can drive. The rules and the script live in
+  # Emkraan/apollo and the list of tools in Emkraan/emkraan-apps, so one copy decides for every
+  # repository. Both are private: a pull request from a fork or from Dependabot gets no token and
+  # skips this job, and the merge queue runs it for every change before it lands.
+  api-surface:
+    name: API surface
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Mint a read token for the rules and the list of tools
+        id: rules-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3
+        with:
+          app-id: ${{ vars.DEPLOY_APP_ID }}
+          private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
+          owner: Emkraan
+          repositories: apollo,emkraan-apps
+          permission-contents: read
+
+      - name: Every operation is documented and Claudius can call it
+        env:
+          GH_TOKEN: ${{ steps.rules-token.outputs.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          read_file() {
+            curl -fsSL --retry 3 -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+              -o "$RUNNER_TEMP/$(basename "$2")" "https://api.github.com/repos/Emkraan/$1/contents/$2?ref=main"
+          }
+          read_file apollo scripts/check-api-surface.py
+          read_file emkraan-apps apps/claudius/server/data/first-party-apps.json
+          [ -z "$BASE_SHA" ] || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          python3 -I "$RUNNER_TEMP/check-api-surface.py" --repo "$GITHUB_REPOSITORY" \
+            --registry "$RUNNER_TEMP/first-party-apps.json" ${BASE_SHA:+--base "$BASE_SHA"}
+
   ci:
     name: ci
-    needs: [base, check]
+    needs: [base, check, api-surface]
     runs-on: ubuntu-latest
     if: always()
     steps:
