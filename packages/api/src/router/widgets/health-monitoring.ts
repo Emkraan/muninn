@@ -5,6 +5,12 @@ import { clusterInfoRequestHandler, systemInfoRequestHandler } from "@homarr/req
 import { createManyIntegrationMiddleware, createOneIntegrationMiddleware } from "../../middlewares/integration";
 import { settleIntegrationQueries } from "../../settle-integrations";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { z } from "zod/v4";
+import { documentedOutput } from "../../documented-output";
+import {
+  healthMonitoringGetSystemHealthStatusOutput,
+  healthMonitoringGetClusterHealthStatusOutput,
+} from "../../output-schemas/widgets/health-monitoring";
 
 const healthMonitoringIntegrationKinds = [
   "openmediavault",
@@ -19,6 +25,15 @@ const healthMonitoringIntegrationKinds = [
 export const healthMonitoringRouter = createTRPCRouter({
   getSystemHealthStatus: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/health-monitoring/systems",
+        operationId: "list_system_health",
+        summary: "Show the load, disks and temperature of servers.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -26,6 +41,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       },
     })
     .concat(createManyIntegrationMiddleware("query", ...healthMonitoringIntegrationKinds))
+    .output(documentedOutput(healthMonitoringGetSystemHealthStatusOutput))
     .query(async ({ ctx }) => {
       return await settleIntegrationQueries(ctx.integrations, async (integration) => {
         const { data, timestamp } = await systemInfoRequestHandler.handler(integration, {}).getDataAsync();
@@ -39,6 +55,15 @@ export const healthMonitoringRouter = createTRPCRouter({
     }),
   listStorageVolumes: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/health-monitoring/volumes",
+        operationId: "list_storage_volumes",
+        summary: "List the storage volumes of a Synology server.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to the integration, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -46,6 +71,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       },
     })
     .concat(createOneIntegrationMiddleware("query", "synology"))
+    .output(documentedOutput(z.array(z.object({ value: z.string(), label: z.string() }))))
     .query(async ({ ctx }) => {
       const integrationInstance = await createIntegrationAsync(ctx.integration);
       if (!(integrationInstance instanceof SynologyIntegration)) {
@@ -56,6 +82,15 @@ export const healthMonitoringRouter = createTRPCRouter({
     }),
   getClusterHealthStatus: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/health-monitoring/cluster",
+        operationId: "get_cluster_health",
+        summary: "Show the nodes, machines and storage of a Proxmox cluster.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to the integration, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -63,6 +98,7 @@ export const healthMonitoringRouter = createTRPCRouter({
       },
     })
     .concat(createOneIntegrationMiddleware("query", "proxmox", "mock"))
+    .output(documentedOutput(healthMonitoringGetClusterHealthStatusOutput))
     .query(async ({ ctx }) => {
       const innerHandler = clusterInfoRequestHandler.handler(ctx.integration, {});
       const { data } = await innerHandler.getDataAsync();

@@ -9,13 +9,16 @@ import {
   updateServerSettingByKeyAsync,
 } from "@homarr/db/queries";
 import { boards, serverSettings } from "@homarr/db/schema";
+import { colorSchemes } from "@homarr/definitions";
 import type { ServerSettings } from "@homarr/server-settings";
 import { defaultServerSettingsKeys } from "@homarr/server-settings";
+import { supportedLanguages } from "@homarr/translation";
 import { settingsInitSchema } from "@homarr/validation/settings";
 
 import { writeAuditEntry } from "../audit";
 import { createTRPCRouter, onboardingProcedure, permissionRequiredProcedure, publicProcedure } from "../trpc";
 import { nextOnboardingStepAsync } from "./onboard/onboard-queries";
+import { documentedOutput } from "../documented-output";
 
 const boardServerSettingsSchema = z.object({
   homeBoardId: z.string().nullable(),
@@ -24,19 +27,66 @@ const boardServerSettingsSchema = z.object({
   forceDisableStatus: z.boolean(),
 }) satisfies z.ZodType<ServerSettings["board"]>;
 
+const serverSettingsSchemas = {
+  analytics: z.object({ enableGeneral: z.boolean(), instanceId: z.string().nullable() }),
+  crawlingAndIndexing: z.object({
+    noIndex: z.boolean(),
+    noFollow: z.boolean(),
+    noTranslate: z.boolean(),
+    noSiteLinksSearchBox: z.boolean(),
+  }),
+  board: boardServerSettingsSchema,
+  user: z.object({ enableGravatar: z.boolean() }),
+  appearance: z.object({ defaultColorScheme: z.enum(colorSchemes) }),
+  culture: z.object({ defaultLocale: z.enum(supportedLanguages) }),
+  search: z.object({ defaultSearchEngineId: z.string().nullable() }),
+} satisfies { [TKey in keyof ServerSettings]: z.ZodType<ServerSettings[TKey]> };
+
 const boardServerSettingsUpdateSchema = boardServerSettingsSchema.partial();
 
 export const serverSettingsRouter = createTRPCRouter({
-  getCulture: publicProcedure.query(async ({ ctx }) => {
-    return await getServerSettingByKeyAsync(ctx.db, "culture");
-  }),
-  getAll: permissionRequiredProcedure.requiresPermission("other-manage-settings").query(async ({ ctx }) => {
-    return await getServerSettingsAsync(ctx.db);
-  }),
+  getCulture: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/settings/culture",
+        operationId: "get_culture_settings",
+        summary: "Show the default language.",
+        tags: ["settings"],
+        protect: true,
+      },
+    })
+    .output(documentedOutput(serverSettingsSchemas.culture))
+    .query(async ({ ctx }) => {
+      return await getServerSettingByKeyAsync(ctx.db, "culture");
+    }),
+  getAll: permissionRequiredProcedure
+    .requiresPermission("other-manage-settings")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/settings",
+        operationId: "get_server_settings",
+        summary: "Show every server setting.",
+        tags: ["settings"],
+        protect: true,
+      },
+    })
+    .output(documentedOutput(z.object(serverSettingsSchemas)))
+    .query(async ({ ctx }) => {
+      return await getServerSettingsAsync(ctx.db);
+    }),
   getBoardSettings: permissionRequiredProcedure
     .requiresPermission("other-manage-settings")
     .meta({
-      openapi: { method: "GET", path: "/api/settings/board", tags: ["settings"], protect: true },
+      openapi: {
+        method: "GET",
+        path: "/api/settings/board",
+        operationId: "get_board_default_settings",
+        summary: "Show the server settings that apply to every board.",
+        tags: ["settings"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description:
@@ -51,7 +101,14 @@ export const serverSettingsRouter = createTRPCRouter({
   updateBoardSettings: permissionRequiredProcedure
     .requiresPermission("other-manage-settings")
     .meta({
-      openapi: { method: "PATCH", path: "/api/settings/board", tags: ["settings"], protect: true },
+      openapi: {
+        method: "PATCH",
+        path: "/api/settings/board",
+        operationId: "update_board_default_settings",
+        summary: "Change the server settings that apply to every board.",
+        tags: ["settings"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description:
@@ -96,17 +153,39 @@ export const serverSettingsRouter = createTRPCRouter({
     }),
   saveSettings: permissionRequiredProcedure
     .requiresPermission("other-manage-settings")
+    .meta({
+      openapi: {
+        method: "PATCH",
+        path: "/api/settings/{settingsKey}",
+        operationId: "update_server_settings",
+        summary: "Change one group of server settings.",
+        tags: ["settings"],
+        protect: true,
+      },
+    })
     .input(
       z.object({
         settingsKey: z.enum(defaultServerSettingsKeys),
-        value: z.record(z.string(), z.unknown()),
+        value: z
+          .union(Object.values(serverSettingsSchemas).map((schema) => schema.partial().loose()))
+          .describe("The fields to change. Fields left out keep their value."),
       }),
     )
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
+      const value = serverSettingsSchemas[input.settingsKey].partial().loose().safeParse(input.value);
+      if (!value.success) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: `The value does not fit the ${input.settingsKey} settings`,
+          cause: value.error,
+        });
+      }
+
       const current = await getServerSettingByKeyAsync(ctx.db, input.settingsKey);
       await updateServerSettingByKeyAsync(ctx.db, input.settingsKey, {
         ...current,
-        ...input.value,
+        ...value.data,
       } as ServerSettings[keyof ServerSettings]);
       await writeAuditEntry(ctx.db, {
         userId: ctx.session.user.id,

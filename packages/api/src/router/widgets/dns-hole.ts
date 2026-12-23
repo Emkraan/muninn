@@ -7,10 +7,21 @@ import { dnsHoleRequestHandler } from "@homarr/request-handler/dns-hole";
 import { createManyIntegrationMiddleware, createOneIntegrationMiddleware } from "../../middlewares/integration";
 import { settleIntegrationQueries } from "../../settle-integrations";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { dnsHoleSummaryOutput } from "../../output-schemas/widgets/dns-hole";
 
 export const dnsHoleRouter = createTRPCRouter({
   summary: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/dns-hole/summary",
+        operationId: "get_dns_hole_summary",
+        summary: "Show how many DNS queries were blocked.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -18,6 +29,7 @@ export const dnsHoleRouter = createTRPCRouter({
       },
     })
     .concat(createManyIntegrationMiddleware("query", ...getIntegrationKindsByCategory("dnsHole")))
+    .output(documentedOutput(dnsHoleSummaryOutput))
     .query(async ({ ctx }) => {
       return await settleIntegrationQueries(ctx.integrations, async (integration) => {
         const { data, timestamp } = await dnsHoleRequestHandler.handler(integration, {}).getDataAsync();
@@ -30,6 +42,15 @@ export const dnsHoleRouter = createTRPCRouter({
 
   enable: protectedProcedure
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/dns-hole/enable",
+        operationId: "enable_dns_blocking",
+        summary: "Turn DNS blocking on.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to the integration.",
       mcp: {
         enabled: true,
         description:
@@ -37,6 +58,7 @@ export const dnsHoleRouter = createTRPCRouter({
       },
     })
     .concat(createOneIntegrationMiddleware("interact", ...getIntegrationKindsByCategory("dnsHole")))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx: { integration } }) => {
       const client = await createIntegrationAsync(integration);
       await client.enableAsync();
@@ -44,6 +66,15 @@ export const dnsHoleRouter = createTRPCRouter({
 
   disable: protectedProcedure
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/dns-hole/disable",
+        operationId: "disable_dns_blocking",
+        summary: "Turn DNS blocking off, for a while or until it is turned on again.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to the integration.",
       mcp: {
         enabled: true,
         description:
@@ -52,10 +83,11 @@ export const dnsHoleRouter = createTRPCRouter({
     })
     .input(
       z.object({
-        duration: z.number().optional(),
+        duration: z.number().optional().describe("Seconds until blocking starts again. Without it blocking stays off."),
       }),
     )
     .concat(createOneIntegrationMiddleware("interact", ...getIntegrationKindsByCategory("dnsHole")))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx: { integration }, input }) => {
       const client = await createIntegrationAsync(integration);
       await client.disableAsync(input.duration);

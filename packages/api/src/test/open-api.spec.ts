@@ -1,80 +1,198 @@
-import { expect, test, vi } from "vitest";
+// @vitest-environment node
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 
-import { openApiDocument, openApiVersion } from "../open-api";
+import { groupPermissionKeys } from "@homarr/definitions";
 
-vi.mock("@homarr/auth", () => ({}));
-// open-api.ts imports API_KEY_HEADER_NAME from this subpath, which otherwise
-// pulls a server-env access and fails the import under a jsdom test env
-// (leaving this guardrail running 0 tests). Mock it so the suite always loads.
-vi.mock("@homarr/auth/api-key", () => ({ API_KEY_HEADER_NAME: "x-api-key" }));
+import { loadProceduresAsync, openApiDocumentAsync, openApiVersion } from "../open-api";
+import { createCommittedDocumentAsync } from "../open-api-committed";
+import { appRouter } from "../root";
+import { createTRPCRouter, protectedProcedure } from "../trpc";
 
-test("OpenAPI documentation should be generated", () => {
-  // Arrange
-  const base = "https://muninn.dev";
-
-  // Act
-  const act = () => openApiDocument(base);
-
-  // Assert
-  expect(act).not.toThrow();
+vi.mock("@homarr/auth", async () => {
+  const security = await import("@homarr/auth/security");
+  return { ...security, auth: () => null };
 });
 
-test("OpenAPI documentation version tracks the derived app version", () => {
-  const document = openApiDocument("https://muninn.dev");
+const repositoryRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+const appDirectory = join(repositoryRoot, "apps/nextjs/src/app");
 
-  // The version must be derived from the real source (VERSION file / build env),
-  // never a hand-edited literal that can silently drift from the shipped build.
-  expect(document.info.version).toBe(openApiVersion);
-  expect(openApiVersion).not.toBe("1.1.0");
-  expect(openApiVersion).toMatch(/^\d+\.\d+\.\d+/);
-});
+interface Exemption {
+  method: string;
+  path: string;
+  kind: string;
+  reason: string;
+}
 
-test("OpenAPI documentation should carry Muninn branding", () => {
-  const base = "https://muninn.dev";
-  const document = openApiDocument(base);
+interface Operation {
+  operationId: string;
+  summary: string;
+  tags: string[];
+  security: Record<string, string[]>[];
+  responses: Record<string, { description: string; content?: Record<string, { schema: object }> }>;
+  requestBody?: { content: Record<string, { schema: object }> };
+  "x-permission": string | null;
+  "x-confirm"?: string;
+}
 
-  expect(document.info.title).toBe("Muninn API");
-  expect(document.info.description).toBeTruthy();
-  expect(document.info.contact).toEqual({
-    name: "Muninn",
-    url: "https://github.com/Emkraan/muninn",
+const exemptions = JSON.parse(readFileSync(join(repositoryRoot, "api-exemptions.json"), "utf8")) as Exemption[];
+
+const getOperationsAsync = async () => {
+  const document = await openApiDocumentAsync("");
+  return Object.entries(document.paths ?? {}).flatMap(([path, operations]) =>
+    Object.entries(operations as unknown as Record<string, Operation>).map(([method, operation]) => ({
+      name: `${method.toUpperCase()} ${path}`,
+      operation,
+    })),
+  );
+};
+
+type Procedures = Awaited<ReturnType<typeof loadProceduresAsync>>;
+
+/** What a tRPC procedure is called over HTTP: under its REST path, or by its name when it has none. */
+const getProcedureRoutes = (procedures: Procedures) =>
+  Object.entries(procedures).map(([name, { _def: definition }]) => {
+    const { openapi } = definition.meta ?? {};
+    if (openapi) return `${openapi.method} ${openapi.path}`;
+    return `${definition.type === "mutation" ? "POST" : "GET"} /api/trpc/${name}`;
   });
-  expect(document.info.license?.name).toBe("Apache-2.0");
-  expect((document.info as { "x-logo"?: { url: string } })["x-logo"]?.url).toBe(`${base}/logo/logo.png`);
+
+const findRouteFiles = (directory: string): string[] =>
+  readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return findRouteFiles(path);
+    return /^route\.tsx?$/.test(entry.name) ? [path] : [];
+  });
+
+// These two serve the procedures, which are compared one by one.
+const procedureRoutes = ["/api/[...trpc]", "/api/trpc/[trpc]"];
+
+const getFileRoutes = () =>
+  findRouteFiles(appDirectory).flatMap((file) => {
+    const path = `/${relative(appDirectory, join(file, "..")).replaceAll("\\", "/")}`;
+    if (procedureRoutes.includes(path)) return [];
+    const exportLines = readFileSync(file, "utf8").match(/^export (?:\{[^}]*\}|(?:async )?function \w+|const \w+)/gm);
+    const methods = exportLines?.join(" ").match(/\b(?:GET|POST|PUT|PATCH|DELETE)\b/g) ?? [];
+    return methods.map((method) => `${method} ${path}`);
+  });
+
+const compareSurface = (routes: string[], documented: string[], exempt: string[]) => ({
+  neither: routes.filter((route) => !documented.includes(route) && !exempt.includes(route)),
+  both: exempt.filter((route) => documented.includes(route)),
+  deadOperations: documented.filter((route) => !routes.includes(route)),
+  deadExemptions: exempt.filter((route) => !routes.includes(route)),
 });
 
-test("OpenAPI documentation should expose board automation endpoints", () => {
-  const document = openApiDocument("https://muninn.dev");
+// The first load of all routers takes longer than one test may.
+beforeAll(async () => {
+  await loadProceduresAsync(appRouter);
+}, 120_000);
 
-  expect(document.paths).toHaveProperty("/api/boards/{id}/settings");
-  expect(document.paths).toHaveProperty("/api/boards/{id}/duplicate");
-  expect(document.paths).toHaveProperty("/api/settings/board");
+describe("API surface", () => {
+  test("every route is in the document or in api-exemptions.json, and nothing in them is dead", async () => {
+    const routes = [...getProcedureRoutes(await loadProceduresAsync(appRouter)), ...getFileRoutes()];
+    const documented = (await getOperationsAsync()).map(({ name }) => name);
+    const exempt = exemptions.map(({ method, path }) => `${method} ${path}`);
+
+    expect(routes.length).toBeGreaterThan(250);
+    expect(new Set(routes).size).toBe(routes.length);
+    expect(new Set(exempt).size).toBe(exempt.length);
+    expect(compareSurface(routes, documented, exempt)).toEqual({
+      neither: [],
+      both: [],
+      deadOperations: [],
+      deadExemptions: [],
+    });
+  });
+
+  test("a new procedure without a REST route or an exemption is reported", async () => {
+    const router = createTRPCRouter({ added: createTRPCRouter({ secretly: protectedProcedure.query(() => null) }) });
+    const routes = getProcedureRoutes(await loadProceduresAsync(router));
+
+    expect(compareSurface(routes, [], []).neither).toEqual(["GET /api/trpc/added.secretly"]);
+  });
+
+  test("entries that no longer have a route are reported", () => {
+    const result = compareSurface([], ["GET /api/gone"], ["POST /api/trpc/gone.too"]);
+
+    expect(result.deadOperations).toEqual(["GET /api/gone"]);
+    expect(result.deadExemptions).toEqual(["POST /api/trpc/gone.too"]);
+  });
+
+  test("exemptions have a known kind and name operations that exist", async () => {
+    const operationIds = (await getOperationsAsync()).map(({ operation }) => operation.operationId);
+
+    for (const { path, kind, reason } of exemptions) {
+      expect(["browser", "consent", "device", "public"], path).toContain(kind);
+      expect(reason.length, path).toBeGreaterThan(10);
+      for (const operationId of reason.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []) {
+        expect(operationIds, path).toContain(operationId);
+      }
+    }
+  });
 });
 
-test("OpenAPI documentation should expose the scoped API keys endpoints", () => {
-  const document = openApiDocument("https://muninn.dev");
+describe("OpenAPI document", () => {
+  test("openapi.json is what the code generates (pnpm -F @homarr/api codegen:openapi)", async () => {
+    const path = join(repositoryRoot, "openapi.json");
+    expect(existsSync(path)).toBe(true);
+    // Compared as a boolean: a diff of the whole document would bury the message.
+    expect(readFileSync(path, "utf8") === (await createCommittedDocumentAsync())).toBe(true);
+  });
 
-  expect(document.paths).toHaveProperty("/api/api-keys");
-  expect(document.paths?.["/api/api-keys"]).toHaveProperty("get");
-  expect(document.paths?.["/api/api-keys"]).toHaveProperty("post");
-  expect(document.paths).toHaveProperty("/api/api-keys/{apiKeyId}");
+  test("carries the version of the build and Muninn's own identity", async () => {
+    const { info, servers } = await openApiDocumentAsync("/muninn");
 
-  // The create body must surface the scoped-key fields.
-  const createSchema = (
-    document.paths?.["/api/api-keys"]?.post?.requestBody as
-      | { content?: { "application/json"?: { schema?: { properties?: Record<string, unknown> } } } }
-      | undefined
-  )?.content?.["application/json"]?.schema?.properties;
-  expect(createSchema).toHaveProperty("name");
-  expect(createSchema).toHaveProperty("scopes");
-  expect(createSchema).toHaveProperty("expiresInDays");
-});
+    expect(info.version).toBe(openApiVersion);
+    expect(openApiVersion).toMatch(/^\d+\.\d+\.\d+/);
+    expect(info.title).toBe("Muninn API");
+    expect(info.contact?.url).toBe("https://github.com/Emkraan/muninn");
+    expect(info.license?.name).toBe("Apache-2.0");
+    expect((info as { "x-logo"?: { url: string } })["x-logo"]?.url).toBe("/muninn/logo/logo.png");
+    expect(servers).toEqual([{ url: "/muninn" }]);
+    expect((await openApiDocumentAsync("")).servers).toEqual([{ url: "/" }]);
+  });
 
-test("OpenAPI documentation should expose integration and group read endpoints", () => {
-  const document = openApiDocument("https://muninn.dev");
+  test("every operation says what it is, what it needs and what it answers", async () => {
+    const operations = await getOperationsAsync();
+    const operationIds = operations.map(({ operation }) => operation.operationId);
+    expect(new Set(operationIds).size).toBe(operationIds.length);
 
-  expect(document.paths).toHaveProperty("/api/integrations");
-  expect(document.paths).toHaveProperty("/api/integrations/{id}");
-  expect(document.paths).toHaveProperty("/api/groups");
-  expect(document.paths).toHaveProperty("/api/groups/{id}");
+    for (const { name, operation } of operations) {
+      expect(operation.operationId, name).toMatch(/^[a-z]+(_[a-z]+)+$/);
+      expect(operation.summary, name).toMatch(/^[A-Z][^\n]+\.$/);
+      expect(operation.tags.length, name).toBe(1);
+      expect(operation.security, name).toContainEqual({ apikey: [] });
+
+      const permission = operation["x-permission"];
+      if (permission !== null) expect(groupPermissionKeys, name).toContain(permission);
+
+      const { content } = operation.responses["200"] ?? {};
+      const schemas = Object.values(content ?? {}).concat(Object.values(operation.requestBody?.content ?? {}));
+      for (const { schema } of schemas) expect(Object.keys(schema).length, name).toBeGreaterThan(0);
+    }
+  });
+
+  test("operations that delete ask for confirmation", async () => {
+    for (const { name, operation } of await getOperationsAsync()) {
+      if (!name.startsWith("DELETE ") && !/^(delete|remove|revoke|restore)_/.test(operation.operationId)) continue;
+      expect(operation["x-confirm"], name).toMatch(/\?/);
+    }
+  });
+
+  test("x-permission is the permission the procedure itself checks", async () => {
+    const operations = new Map((await getOperationsAsync()).map(({ name, operation }) => [name, operation]));
+
+    for (const [name, { _def: definition }] of Object.entries(await loadProceduresAsync(appRouter))) {
+      const { openapi, permission } = definition.meta ?? {};
+      if (!openapi) continue;
+      const operation = operations.get(`${openapi.method} ${openapi.path}`);
+      expect(operation?.["x-permission"], name).toBe(permission ?? null);
+      // Only what the web page also shows without sign-in may be read without a key.
+      const isAnonymous = operation?.security.some((requirement) => Object.keys(requirement).length === 0) ?? false;
+      expect(isAnonymous, name).toBe(permission === undefined);
+    }
+  });
 });

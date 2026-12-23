@@ -50,7 +50,7 @@ export const CreateApiKeyModal = createModal(({ actions }) => {
     async onSuccess(data) {
       actions.closeModal();
       await revalidatePathActionAsync("/manage/tools/api");
-      openCopyModal({ apiKey: data.apiKey });
+      openCopyModal({ apiKey: data.token });
     },
     onError(error) {
       showErrorNotification({

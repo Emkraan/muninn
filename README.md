@@ -44,7 +44,7 @@ Muninn is a fork of [Homarr](https://github.com/homarr-labs/homarr) that inherit
 - **Live tile dashboard** - drag-and-drop grid boards over 50+ service integrations and 54 widgets (clock, calendar, media, downloads, system health, and more), with spotlight search, category and dynamic sections, and per-breakpoint layouts, all carried over from Homarr.
 - **Strict per-user access control** - boards, apps, and integrations are private by default. An admin grants a specific user or group access to a specific resource through its own Access panel, so each person sees exactly what was shared with them and nothing else. Upstream Homarr, by contrast, shows every app to every logged-in user.
 - **Multi-provider single sign-on** - add and manage any number of identity providers from the admin UI (Microsoft/Entra, Google, GitHub, Okta, Keycloak, Authentik, generic OIDC, or manual OAuth2). Providers are stored in the database and apply on the next sign-in with no restart, each with its own claim mapping, group-to-role mapping, and profile-picture pull.
-- **Documented REST API** - a served OpenAPI spec at `/api/openapi`, an in-app API console, and an MCP endpoint at `/api/mcp`. API keys are per-key scoped and optionally expiring, and a key can never exceed its owner's permissions.
+- **Documented REST API** - a public OpenAPI document at `/api/openapi.json` that covers everything the web page can do, an in-app API console, and an MCP endpoint at `/api/mcp`. API keys are per-key scoped and optionally expiring, and a key can never exceed its owner's permissions.
 - **Board-as-code** - the whole board is customizable over REST: read and write entire boards, or make granular item and section changes. Every write uses optimistic concurrency, so a concurrent edit returns `409 Conflict` instead of silently clobbering the other change.
 - **Cobalt UI** - a dark, logo-blue design system with a live animated background and a redesigned sign-in screen. An optional deployment-set footer credit keeps the published image brand-agnostic.
 - **SQLite or Postgres, bundled or external Redis** - runs zero-config on a bundled SQLite file and an in-container Redis, or points at an external Postgres or MySQL (`DB_DRIVER`) and a shared or external Redis (`REDIS_IS_EXTERNAL`) to centralize state in a larger or multi-service deployment. A one-shot SQLite-to-Postgres copy tool ships inside the image.
@@ -236,9 +236,10 @@ Nothing is shared by default. Boards, apps, and integrations are private to thei
 
 Muninn exposes a documented, versioned REST API.
 
-- **OpenAPI spec** - served at `/api/openapi`, and rendered as an interactive console in-app at Manage, Tools, API.
+- **OpenAPI document** - served without sign-in at `/api/openapi.json` (and `/api/openapi`), and rendered as an interactive console in-app at Manage, Tools, API. A copy is committed as [openapi.json](openapi.json); `pnpm -F @homarr/api codegen:openapi` regenerates it, and CI fails when it is out of date or when a route is neither in it nor in [api-exemptions.json](api-exemptions.json).
 - **MCP endpoint** - `/api/mcp`, generated from the same procedures for agent and tooling use.
 - **API keys** - created under Manage, API keys. Each key is scoped (it can never exceed its owner's permissions) and optionally expires. Present a key in the `ApiKey` request header.
+- **Service keys** - `SERVICE_KEY_<NAME>` in the environment (at least 32 random characters) signs the service `<name>` in with every permission, without a key made in the web page.
 - **Board-as-code** - the whole board is customizable over REST. Read a board (`GET /api/boards/{id}`), write it back (`PUT /api/boards/{id}`), or make granular changes to items and sections (`.../items/{itemId}`, `.../sections/{sectionId}`). Board writes use optimistic concurrency: read the board's `version`, send it back as `expectedVersion`, and a concurrent edit returns `409 Conflict` instead of overwriting the other change.
 
 ## Local Development

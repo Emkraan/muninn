@@ -7,6 +7,8 @@ import type { IntegrationAction } from "../../middlewares/integration";
 import { createManyIntegrationMiddleware } from "../../middlewares/integration";
 import { settleIntegrationQueries } from "../../settle-integrations";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { mediaServerGetCurrentStreamsOutput } from "../../output-schemas/widgets/media-server";
 
 const createMediaServerIntegrationMiddleware = (action: IntegrationAction) =>
   createManyIntegrationMiddleware(action, ...getIntegrationKindsByCategory("mediaService"));
@@ -14,6 +16,15 @@ const createMediaServerIntegrationMiddleware = (action: IntegrationAction) =>
 export const mediaServerRouter = createTRPCRouter({
   getCurrentStreams: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/media-server/streams",
+        operationId: "list_media_streams",
+        summary: "List what is playing on the media servers.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -22,6 +33,7 @@ export const mediaServerRouter = createTRPCRouter({
     })
     .concat(createMediaServerIntegrationMiddleware("query"))
     .input(z.object({ showOnlyPlaying: z.boolean() }))
+    .output(documentedOutput(mediaServerGetCurrentStreamsOutput))
     .query(async ({ ctx, input }) => {
       return await settleIntegrationQueries(ctx.integrations, async (integration) => {
         const { data } = await mediaServerRequestHandler

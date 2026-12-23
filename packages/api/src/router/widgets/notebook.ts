@@ -7,9 +7,21 @@ import { boards, items } from "@homarr/db/schema";
 
 import { createTRPCRouter, protectedProcedure } from "../../trpc";
 import { throwIfActionForbiddenAsync } from "../board/board-access";
+import { documentedOutput } from "../../documented-output";
 
 export const notebookRouter = createTRPCRouter({
   updateContent: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/widgets/notebook/{itemId}/content",
+        operationId: "set_notebook_content",
+        summary: "Replace the text of a notebook on a board.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
+    })
     .input(
       z.object({
         itemId: z.string(),
@@ -17,6 +29,7 @@ export const notebookRouter = createTRPCRouter({
         boardId: z.string(),
       }),
     )
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.boardId), "modify");
 

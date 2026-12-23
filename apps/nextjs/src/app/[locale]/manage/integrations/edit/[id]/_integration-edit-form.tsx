@@ -90,7 +90,7 @@ export const EditIntegrationForm = ({ integration }: EditIntegrationForm) => {
       {
         onSuccess: (data) => {
           // We do it this way as we are unable to send a typesafe error through onError
-          if (data?.error) {
+          if ("error" in data) {
             setError(data.error);
             showErrorNotification({
               title: t("integration.page.edit.notification.error.title"),

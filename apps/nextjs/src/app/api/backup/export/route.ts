@@ -1,16 +1,19 @@
 import fs from "fs";
 import path from "path";
 
+import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import AdmZip from "adm-zip";
 import Database from "better-sqlite3";
 
-import { auth } from "@homarr/auth/next";
 import { env } from "@homarr/common/env";
 import { dbEnv } from "@homarr/core/infrastructure/db/env";
 
-export async function GET() {
-  const session = await auth();
+import { getSessionFromRequestAsync } from "../../_session";
+import { createEncryptionKeyFingerprint } from "../shared";
+
+export async function GET(request: NextRequest) {
+  const session = await getSessionFromRequestAsync(request);
   if (!session?.user.permissions.includes("other-manage-backup")) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   }
@@ -40,7 +43,10 @@ export async function GET() {
       homarrVersion: process.env.HOMARR_VERSION ?? "unknown",
       exportedAt: new Date().toISOString(),
       dbDialect: "sqlite",
-      encryptionKey: env.SECRET_ENCRYPTION_KEY,
+      encryptionKeyFingerprint: createEncryptionKeyFingerprint(env.SECRET_ENCRYPTION_KEY),
+      // An answer to an API key passes through scripts and their logs, so the key that opens every
+      // stored secret stays out of it. The fingerprint is enough to restore on the same deployment.
+      ...(session.isApiKey ? {} : { encryptionKey: env.SECRET_ENCRYPTION_KEY }),
     };
 
     const zip = new AdmZip();

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Stack } from "@mantine/core";
 
 import { mcpRouter } from "@homarr/api/mcp";
-import { openApiDocument } from "@homarr/api/open-api";
+import { openApiDocumentAsync } from "@homarr/api/open-api";
 import { api } from "@homarr/api/server";
 import { auth } from "@homarr/auth/next";
 import { extractBaseUrlFromHeaders } from "@homarr/common";
@@ -74,7 +74,7 @@ export default async function ApiPage() {
   }
   const requestHeaders = await headers();
   const baseUrl = extractBaseUrlFromHeaders(requestHeaders);
-  const document = openApiDocument(baseUrl);
+  const document = await openApiDocumentAsync("");
   const apiKeys = await api.apiKeys.getAll();
   const t = await getScopedI18n("management.page.tool.api.tab");
   const toolGroups = getMcpToolGroups();

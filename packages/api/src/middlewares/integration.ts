@@ -28,54 +28,58 @@ export const createOneIntegrationMiddleware = <TKind extends IntegrationKind>(
   action: IntegrationAction,
   ...kinds: AtLeastOneOf<TKind> // Ensure at least one kind is provided
 ) => {
-  return publicProcedure.input(z.object({ integrationId: z.string() })).use(async ({ input, ctx, next }) => {
-    const integration = await ctx.db.query.integrations.findFirst({
-      where: and(eq(integrations.id, input.integrationId), inArray(integrations.kind, kinds)),
-      with: {
-        app: true,
-        secrets: true,
-        groupPermissions: true,
-        userPermissions: true,
-        items: {
-          with: {
-            item: true,
+  return publicProcedure
+    .input(
+      z.object({ integrationId: z.string().describe("The id of the integration to use, from list_integrations.") }),
+    )
+    .use(async ({ input, ctx, next }) => {
+      const integration = await ctx.db.query.integrations.findFirst({
+        where: and(eq(integrations.id, input.integrationId), inArray(integrations.kind, kinds)),
+        with: {
+          app: true,
+          secrets: true,
+          groupPermissions: true,
+          userPermissions: true,
+          items: {
+            with: {
+              item: true,
+            },
           },
         },
-      },
-    });
-
-    if (!integration) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: `Integration with id ${input.integrationId} not found or not of kinds ${kinds.join(",")}`,
       });
-    }
 
-    await throwIfActionIsNotAllowedAsync(action, ctx.db, [integration], ctx.session);
+      if (!integration) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: `Integration with id ${input.integrationId} not found or not of kinds ${kinds.join(",")}`,
+        });
+      }
 
-    const {
-      secrets,
-      kind,
-      items: _ignore1,
-      groupPermissions: _ignore2,
-      userPermissions: _ignore3,
-      ...rest
-    } = integration;
+      await throwIfActionIsNotAllowedAsync(action, ctx.db, [integration], ctx.session);
 
-    return next({
-      ctx: {
-        integration: {
-          ...rest,
-          externalUrl: rest.app?.href ?? null,
-          kind: kind as TKind,
-          decryptedSecrets: secrets.map((secret) => ({
-            ...secret,
-            value: decryptSecret(secret.value),
-          })),
+      const {
+        secrets,
+        kind,
+        items: _ignore1,
+        groupPermissions: _ignore2,
+        userPermissions: _ignore3,
+        ...rest
+      } = integration;
+
+      return next({
+        ctx: {
+          integration: {
+            ...rest,
+            externalUrl: rest.app?.href ?? null,
+            kind: kind as TKind,
+            decryptedSecrets: secrets.map((secret) => ({
+              ...secret,
+              value: decryptSecret(secret.value),
+            })),
+          },
         },
-      },
+      });
     });
-  });
 };
 
 /**
@@ -92,53 +96,59 @@ export const createManyIntegrationMiddleware = <TKind extends IntegrationKind>(
   action: IntegrationAction,
   ...kinds: AtLeastOneOf<TKind> // Ensure at least one kind is provided
 ) => {
-  return publicProcedure.input(z.object({ integrationIds: z.array(z.string()) })).use(async ({ ctx, input, next }) => {
-    const dbIntegrations =
-      input.integrationIds.length >= 1
-        ? await ctx.db.query.integrations.findMany({
-            where: and(inArray(integrations.id, input.integrationIds), inArray(integrations.kind, kinds)),
-            with: {
-              app: true,
-              secrets: true,
-              items: {
-                with: {
-                  item: true,
+  return publicProcedure
+    .input(
+      z.object({
+        integrationIds: z.array(z.string()).describe("The ids of the integrations to use, from list_integrations."),
+      }),
+    )
+    .use(async ({ ctx, input, next }) => {
+      const dbIntegrations =
+        input.integrationIds.length >= 1
+          ? await ctx.db.query.integrations.findMany({
+              where: and(inArray(integrations.id, input.integrationIds), inArray(integrations.kind, kinds)),
+              with: {
+                app: true,
+                secrets: true,
+                items: {
+                  with: {
+                    item: true,
+                  },
                 },
+                userPermissions: true,
+                groupPermissions: true,
               },
-              userPermissions: true,
-              groupPermissions: true,
-            },
-          })
-        : [];
+            })
+          : [];
 
-    const offset = input.integrationIds.length - dbIntegrations.length;
-    if (offset !== 0) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: `${offset} of the specified integrations not found or not of kinds ${kinds.join(",")}: ([${input.integrationIds.join(",")}] compared to [${dbIntegrations.map(({ id, kind }) => `${kind}:${id}`).join(",")}])`,
+      const offset = input.integrationIds.length - dbIntegrations.length;
+      if (offset !== 0) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: `${offset} of the specified integrations not found or not of kinds ${kinds.join(",")}: ([${input.integrationIds.join(",")}] compared to [${dbIntegrations.map(({ id, kind }) => `${kind}:${id}`).join(",")}])`,
+        });
+      }
+
+      if (dbIntegrations.length >= 1) {
+        await throwIfActionIsNotAllowedAsync(action, ctx.db, dbIntegrations, ctx.session);
+      }
+
+      return next({
+        ctx: {
+          integrations: dbIntegrations.map(
+            ({ secrets, kind, items: _ignore1, groupPermissions: _ignore2, userPermissions: _ignore3, ...rest }) => ({
+              ...rest,
+              externalUrl: rest.app?.href ?? null,
+              kind: kind as TKind,
+              decryptedSecrets: secrets.map((secret) => ({
+                ...secret,
+                value: decryptSecret(secret.value),
+              })),
+            }),
+          ),
+        },
       });
-    }
-
-    if (dbIntegrations.length >= 1) {
-      await throwIfActionIsNotAllowedAsync(action, ctx.db, dbIntegrations, ctx.session);
-    }
-
-    return next({
-      ctx: {
-        integrations: dbIntegrations.map(
-          ({ secrets, kind, items: _ignore1, groupPermissions: _ignore2, userPermissions: _ignore3, ...rest }) => ({
-            ...rest,
-            externalUrl: rest.app?.href ?? null,
-            kind: kind as TKind,
-            decryptedSecrets: secrets.map((secret) => ({
-              ...secret,
-              value: decryptSecret(secret.value),
-            })),
-          }),
-        ),
-      },
     });
-  });
 };
 
 /**

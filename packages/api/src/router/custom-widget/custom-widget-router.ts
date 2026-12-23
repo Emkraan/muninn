@@ -7,6 +7,7 @@ import { decryptSecret, encryptSecret } from "@homarr/common/server";
 import { customWidgetDefinitions, customWidgetSecrets } from "@homarr/db/schema";
 import { eq } from "@homarr/db";
 import { createLogger } from "@homarr/core/infrastructure/logs";
+import { anyValue } from "@homarr/validation/any-value";
 import {
   customWidgetAuthTypes,
   customWidgetCreateSchema,
@@ -22,6 +23,8 @@ import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publ
 import { applyAuth } from "./auth";
 import { extractDisplayDataWithFallback } from "./display-data";
 import { parseDisplayConfig } from "./parse-display-config";
+import { documentedOutput } from "../../documented-output";
+import { allOutput, byIdOutput, exportOutput, previewOutput, executeOutput } from "../../output-schemas/custom-widget";
 
 const adminProcedure = permissionRequiredProcedure.requiresPermission("admin");
 
@@ -52,135 +55,209 @@ function getImportJsonSchema() {
 }
 
 export const customWidgetRouter = createTRPCRouter({
-  schema: publicProcedure.query(() => getImportJsonSchema()),
+  schema: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/custom-widgets/schema",
+        operationId: "get_custom_widget_schema",
+        summary: "Show the JSON schema a custom widget must follow.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
+    .output(documentedOutput(z.record(z.string(), anyValue("This answer is itself a JSON schema."))))
+    .query(() => getImportJsonSchema()),
 
-  all: protectedProcedure.query(async ({ ctx }) => {
-    const definitions = await ctx.db.query.customWidgetDefinitions.findMany({
-      orderBy: (table, { asc }) => asc(table.name),
-    });
+  all: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/custom-widgets",
+        operationId: "list_custom_widgets",
+        summary: "List custom widgets.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
+    .output(documentedOutput(allOutput))
+    .query(async ({ ctx }) => {
+      const definitions = await ctx.db.query.customWidgetDefinitions.findMany({
+        orderBy: (table, { asc }) => asc(table.name),
+      });
 
-    return definitions.map((def) => ({
-      id: def.id,
-      name: def.name,
-      description: def.description,
-      iconUrl: def.iconUrl,
-      url: def.url,
-      method: def.method,
-      displayType: def.displayType,
-      authType: def.authType,
-      enabled: def.enabled,
-    }));
-  }),
+      return definitions.map((def) => ({
+        id: def.id,
+        name: def.name,
+        description: def.description,
+        iconUrl: def.iconUrl,
+        url: def.url,
+        method: def.method,
+        displayType: def.displayType,
+        authType: def.authType,
+        enabled: def.enabled,
+      }));
+    }),
 
-  byId: protectedProcedure.input(z.object({ id: z.string() })).query(async ({ ctx, input }) => {
-    const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
-      where: eq(customWidgetDefinitions.id, input.id),
-      with: { secrets: true },
-    });
+  byId: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/custom-widgets/{id}",
+        operationId: "get_custom_widget",
+        summary: "Show one custom widget without its secret values.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
+    .input(z.object({ id: z.string() }))
+    .output(documentedOutput(byIdOutput))
+    .query(async ({ ctx, input }) => {
+      const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
+        where: eq(customWidgetDefinitions.id, input.id),
+        with: { secrets: true },
+      });
 
-    if (!definition) {
-      throw new TRPCError({ code: "NOT_FOUND", message: "Custom widget definition not found" });
-    }
-
-    const displayConfig = parseDisplayConfig(
-      definition.displayConfig,
-      input.id,
-      logger,
-      "Corrupt displayConfig in custom widget",
-    );
-
-    return {
-      ...definition,
-      enabled: definition.enabled,
-      displayConfig,
-      secrets: definition.secrets.map((s) => ({
-        kind: s.kind,
-        hasValue: true,
-        updatedAt: s.updatedAt,
-      })),
-    };
-  }),
-
-  create: adminProcedure.input(customWidgetCreateSchema).mutation(async ({ ctx, input }) => {
-    const id = createId();
-
-    await ctx.db.insert(customWidgetDefinitions).values({
-      id,
-      name: input.name,
-      description: input.description,
-      iconUrl: input.iconUrl,
-      url: input.url,
-      authType: input.authType,
-      headerName: input.headerName,
-      method: input.method,
-      requestBody: input.requestBody,
-      displayType: input.displayType,
-      displayConfig: superjson.stringify(input.displayConfig),
-      creatorId: ctx.session.user.id,
-    });
-
-    if (input.secrets.length > 0) {
-      await ctx.db.insert(customWidgetSecrets).values(
-        input.secrets.map((secret) => ({
-          kind: secret.kind,
-          value: encryptSecret(secret.value),
-          definitionId: id,
-          updatedAt: new Date(),
-        })),
-      );
-    }
-
-    logger.info("Created custom widget definition", { id, name: input.name });
-    return { id };
-  }),
-
-  update: adminProcedure.input(customWidgetUpdateSchema).mutation(async ({ ctx, input }) => {
-    const existing = await ctx.db.query.customWidgetDefinitions.findFirst({
-      where: eq(customWidgetDefinitions.id, input.id),
-    });
-
-    if (!existing) {
-      throw new TRPCError({ code: "NOT_FOUND" });
-    }
-
-    const { id, secrets, ...updateFields } = input;
-    const updateValues: Record<string, unknown> = { updatedAt: new Date() };
-
-    for (const [key, value] of Object.entries(updateFields)) {
-      if (value === undefined) continue;
-      const serialize = updateFieldSerializers[key];
-      if (serialize) {
-        updateValues[key] = serialize(value);
-      } else {
-        updateValues[key] = value;
+      if (!definition) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Custom widget definition not found" });
       }
-    }
 
-    await ctx.db.update(customWidgetDefinitions).set(updateValues).where(eq(customWidgetDefinitions.id, id));
+      const displayConfig = parseDisplayConfig(
+        definition.displayConfig,
+        input.id,
+        logger,
+        "Corrupt displayConfig in custom widget",
+      );
 
-    if (secrets !== undefined) {
-      const effectiveAuthType = (updateFields.authType as string | undefined) ?? existing.authType;
+      return {
+        ...definition,
+        enabled: definition.enabled,
+        displayConfig,
+        secrets: definition.secrets.map((s) => ({
+          kind: s.kind,
+          hasValue: true,
+          updatedAt: s.updatedAt,
+        })),
+      };
+    }),
 
-      if (secrets.length > 0) {
-        await ctx.db.delete(customWidgetSecrets).where(eq(customWidgetSecrets.definitionId, id));
+  create: adminProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/custom-widgets",
+        operationId: "create_custom_widget",
+        summary: "Create a custom widget.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
+    .input(customWidgetCreateSchema)
+    .output(documentedOutput(z.object({ id: z.string() })))
+    .mutation(async ({ ctx, input }) => {
+      const id = createId();
+
+      await ctx.db.insert(customWidgetDefinitions).values({
+        id,
+        name: input.name,
+        description: input.description,
+        iconUrl: input.iconUrl,
+        url: input.url,
+        authType: input.authType,
+        headerName: input.headerName,
+        method: input.method,
+        requestBody: input.requestBody,
+        displayType: input.displayType,
+        displayConfig: superjson.stringify(input.displayConfig),
+        creatorId: ctx.session.user.id,
+      });
+
+      if (input.secrets.length > 0) {
         await ctx.db.insert(customWidgetSecrets).values(
-          secrets.map((secret) => ({
+          input.secrets.map((secret) => ({
             kind: secret.kind,
             value: encryptSecret(secret.value),
             definitionId: id,
             updatedAt: new Date(),
           })),
         );
-      } else if (effectiveAuthType === "none") {
-        await ctx.db.delete(customWidgetSecrets).where(eq(customWidgetSecrets.definitionId, id));
       }
-    }
 
-    logger.info("Updated custom widget definition", { id });
-  }),
+      logger.info("Created custom widget definition", { id, name: input.name });
+      return { id };
+    }),
+
+  update: adminProcedure
+    .meta({
+      openapi: {
+        method: "PATCH",
+        path: "/api/custom-widgets/{id}",
+        operationId: "update_custom_widget",
+        summary: "Change a custom widget.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
+    .input(customWidgetUpdateSchema)
+    .output(documentedOutput(z.void()))
+    .mutation(async ({ ctx, input }) => {
+      const existing = await ctx.db.query.customWidgetDefinitions.findFirst({
+        where: eq(customWidgetDefinitions.id, input.id),
+      });
+
+      if (!existing) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
+
+      const { id, secrets, ...updateFields } = input;
+      const updateValues: Record<string, unknown> = { updatedAt: new Date() };
+
+      for (const [key, value] of Object.entries(updateFields)) {
+        if (value === undefined) continue;
+        const serialize = updateFieldSerializers[key];
+        if (serialize) {
+          updateValues[key] = serialize(value);
+        } else {
+          updateValues[key] = value;
+        }
+      }
+
+      await ctx.db.update(customWidgetDefinitions).set(updateValues).where(eq(customWidgetDefinitions.id, id));
+
+      if (secrets !== undefined) {
+        const effectiveAuthType = (updateFields.authType as string | undefined) ?? existing.authType;
+
+        if (secrets.length > 0) {
+          await ctx.db.delete(customWidgetSecrets).where(eq(customWidgetSecrets.definitionId, id));
+          await ctx.db.insert(customWidgetSecrets).values(
+            secrets.map((secret) => ({
+              kind: secret.kind,
+              value: encryptSecret(secret.value),
+              definitionId: id,
+              updatedAt: new Date(),
+            })),
+          );
+        } else if (effectiveAuthType === "none") {
+          await ctx.db.delete(customWidgetSecrets).where(eq(customWidgetSecrets.definitionId, id));
+        }
+      }
+
+      logger.info("Updated custom widget definition", { id });
+    }),
 
   toggleEnabled: adminProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/custom-widgets/{id}/enabled",
+        operationId: "set_custom_widget_enabled",
+        summary: "Turn a custom widget on or off.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
     .input(z.object({ id: z.string(), enabled: z.boolean() }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       const existing = await ctx.db.query.customWidgetDefinitions.findFirst({
         where: eq(customWidgetDefinitions.id, input.id),
@@ -196,71 +273,121 @@ export const customWidgetRouter = createTRPCRouter({
         .where(eq(customWidgetDefinitions.id, input.id));
     }),
 
-  delete: adminProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
-    const existing = await ctx.db.query.customWidgetDefinitions.findFirst({
-      where: eq(customWidgetDefinitions.id, input.id),
-    });
+  delete: adminProcedure
+    .meta({
+      openapi: {
+        method: "DELETE",
+        path: "/api/custom-widgets/{id}",
+        operationId: "delete_custom_widget",
+        summary: "Delete a custom widget.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+      confirm: "Delete this custom widget and its stored secrets?",
+    })
+    .input(z.object({ id: z.string() }))
+    .output(documentedOutput(z.void()))
+    .mutation(async ({ ctx, input }) => {
+      const existing = await ctx.db.query.customWidgetDefinitions.findFirst({
+        where: eq(customWidgetDefinitions.id, input.id),
+      });
 
-    if (!existing) {
-      throw new TRPCError({ code: "NOT_FOUND" });
-    }
+      if (!existing) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
 
-    await ctx.db.delete(customWidgetDefinitions).where(eq(customWidgetDefinitions.id, input.id));
-    logger.info("Deleted custom widget definition", { id: input.id });
-  }),
+      await ctx.db.delete(customWidgetDefinitions).where(eq(customWidgetDefinitions.id, input.id));
+      logger.info("Deleted custom widget definition", { id: input.id });
+    }),
 
-  export: adminProcedure.input(z.object({ id: z.string() })).query(async ({ ctx, input }) => {
-    const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
-      where: eq(customWidgetDefinitions.id, input.id),
-    });
+  export: adminProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/custom-widgets/{id}/export",
+        operationId: "export_custom_widget",
+        summary: "Return a custom widget as a file another Muninn can import, without secrets.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
+    .input(z.object({ id: z.string() }))
+    .output(documentedOutput(exportOutput))
+    .query(async ({ ctx, input }) => {
+      const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
+        where: eq(customWidgetDefinitions.id, input.id),
+      });
 
-    if (!definition) {
-      throw new TRPCError({ code: "NOT_FOUND" });
-    }
+      if (!definition) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
 
-    return {
-      $schema: "homarr-custom-widget-v2" as const,
-      name: definition.name,
-      description: definition.description,
-      iconUrl: definition.iconUrl,
-      url: definition.url,
-      authType: definition.authType,
-      headerName: definition.headerName,
-      method: definition.method,
-      requestBody: definition.requestBody,
-      displayType: definition.displayType,
-      displayConfig: parseDisplayConfig(
-        definition.displayConfig,
-        input.id,
-        logger,
-        "Corrupt displayConfig during export",
-      ),
-    };
-  }),
+      return {
+        $schema: "homarr-custom-widget-v2" as const,
+        name: definition.name,
+        description: definition.description,
+        iconUrl: definition.iconUrl,
+        url: definition.url,
+        authType: definition.authType,
+        headerName: definition.headerName,
+        method: definition.method,
+        requestBody: definition.requestBody,
+        displayType: definition.displayType,
+        displayConfig: parseDisplayConfig(
+          definition.displayConfig,
+          input.id,
+          logger,
+          "Corrupt displayConfig during export",
+        ),
+      };
+    }),
 
-  import: adminProcedure.input(customWidgetImportSchema).mutation(async ({ ctx, input }) => {
-    const id = createId();
+  import: adminProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/custom-widgets/import",
+        operationId: "import_custom_widget",
+        summary: "Create a custom widget from an exported one.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
+    .input(customWidgetImportSchema)
+    .output(documentedOutput(z.object({ id: z.string() })))
+    .mutation(async ({ ctx, input }) => {
+      const id = createId();
 
-    await ctx.db.insert(customWidgetDefinitions).values({
-      id,
-      name: input.name,
-      description: input.description,
-      iconUrl: input.iconUrl,
-      url: input.url,
-      authType: input.authType,
-      headerName: input.headerName,
-      method: input.method,
-      requestBody: input.requestBody,
-      displayType: input.displayType,
-      displayConfig: superjson.stringify(input.displayConfig),
-      creatorId: ctx.session.user.id,
-    });
+      await ctx.db.insert(customWidgetDefinitions).values({
+        id,
+        name: input.name,
+        description: input.description,
+        iconUrl: input.iconUrl,
+        url: input.url,
+        authType: input.authType,
+        headerName: input.headerName,
+        method: input.method,
+        requestBody: input.requestBody,
+        displayType: input.displayType,
+        displayConfig: superjson.stringify(input.displayConfig),
+        creatorId: ctx.session.user.id,
+      });
 
-    logger.info("Imported custom widget definition", { id, name: input.name });
-    return { id };
-  }),
+      logger.info("Imported custom widget definition", { id, name: input.name });
+      return { id };
+    }),
 
   preview: adminProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/custom-widgets/preview",
+        operationId: "preview_custom_widget",
+        summary: "Call the service of an unsaved custom widget and show the result.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
     .input(
       z.object({
         url: z.string().url(),
@@ -274,6 +401,7 @@ export const customWidgetRouter = createTRPCRouter({
         definitionId: z.string().optional(),
       }),
     )
+    .output(documentedOutput(previewOutput))
     .mutation(async ({ ctx, input }) => {
       const secrets = [...input.secrets];
 
@@ -347,110 +475,137 @@ export const customWidgetRouter = createTRPCRouter({
       }
     }),
 
-  duplicate: adminProcedure.input(z.object({ id: z.string() })).mutation(async ({ ctx, input }) => {
-    const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
-      where: eq(customWidgetDefinitions.id, input.id),
-      with: { secrets: true },
-    });
-
-    if (!definition) {
-      throw new TRPCError({ code: "NOT_FOUND" });
-    }
-
-    const newId = createId();
-    await ctx.db.insert(customWidgetDefinitions).values({
-      id: newId,
-      name: `${definition.name} (copy)`,
-      description: definition.description,
-      iconUrl: definition.iconUrl,
-      url: definition.url,
-      authType: definition.authType,
-      headerName: definition.headerName,
-      method: definition.method,
-      requestBody: definition.requestBody,
-      displayType: definition.displayType,
-      displayConfig: definition.displayConfig,
-      enabled: definition.enabled,
-      creatorId: ctx.session.user.id,
-    });
-
-    if (definition.secrets.length > 0) {
-      await ctx.db.insert(customWidgetSecrets).values(
-        definition.secrets.map((s) => ({
-          kind: s.kind,
-          value: s.value,
-          definitionId: newId,
-          updatedAt: new Date(),
-        })),
-      );
-    }
-
-    logger.info("Duplicated custom widget definition", { sourceId: input.id, newId });
-    return { id: newId, name: `${definition.name} (copy)` };
-  }),
-
-  execute: protectedProcedure.input(z.object({ definitionId: z.string() })).mutation(async ({ ctx, input }) => {
-    const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
-      where: eq(customWidgetDefinitions.id, input.definitionId),
-      with: { secrets: true },
-    });
-
-    if (!definition) {
-      throw new TRPCError({ code: "NOT_FOUND", message: "Custom widget definition not found" });
-    }
-
-    if (!definition.enabled) {
-      throw new TRPCError({ code: "FORBIDDEN", message: "Widget is disabled" });
-    }
-
-    if (definition.displayType !== "actionButton") {
-      throw new TRPCError({ code: "BAD_REQUEST", message: "Only actionButton widgets can be executed" });
-    }
-
-    const decryptedSecrets = definition.secrets.map((s) => ({
-      kind: s.kind,
-      value: decryptSecret(s.value),
-    }));
-
-    const url = validateUrl(definition.url);
-    const headers = new Headers({ Accept: "application/json" });
-
-    if (definition.method !== "GET" && definition.requestBody) {
-      headers.set("Content-Type", "application/json");
-    }
-
-    applyAuth(headers, url, definition.authType, decryptedSecrets, definition.headerName);
-
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
-    try {
-      const response = await fetch(url.toString(), {
-        method: definition.method,
-        headers,
-        body: definition.method !== "GET" ? definition.requestBody : undefined,
-        redirect: "follow",
-        signal: controller.signal,
+  duplicate: adminProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/custom-widgets/{id}/duplicate",
+        operationId: "duplicate_custom_widget",
+        summary: "Copy a custom widget.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+    })
+    .input(z.object({ id: z.string() }))
+    .output(documentedOutput(z.object({ id: z.string(), name: z.string() })))
+    .mutation(async ({ ctx, input }) => {
+      const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
+        where: eq(customWidgetDefinitions.id, input.id),
+        with: { secrets: true },
       });
 
-      const responseInfo = { status: response.status, statusText: response.statusText };
-
-      if (!response.ok) {
-        return { success: false as const, error: `HTTP ${response.status}: ${response.statusText}`, responseInfo };
+      if (!definition) {
+        throw new TRPCError({ code: "NOT_FOUND" });
       }
 
-      logger.info("Executed custom widget action", { definitionId: input.definitionId, status: response.status });
-      return { success: true as const, responseInfo };
-    } catch (error) {
-      if (error instanceof TRPCError) throw error;
-      logger.error("Custom widget execute failed", { definitionId: input.definitionId, error });
-      return {
-        success: false as const,
-        error: error instanceof Error ? error.message : "Request failed",
-        responseInfo: null,
-      };
-    } finally {
-      clearTimeout(timeout);
-    }
-  }),
+      const newId = createId();
+      await ctx.db.insert(customWidgetDefinitions).values({
+        id: newId,
+        name: `${definition.name} (copy)`,
+        description: definition.description,
+        iconUrl: definition.iconUrl,
+        url: definition.url,
+        authType: definition.authType,
+        headerName: definition.headerName,
+        method: definition.method,
+        requestBody: definition.requestBody,
+        displayType: definition.displayType,
+        displayConfig: definition.displayConfig,
+        enabled: definition.enabled,
+        creatorId: ctx.session.user.id,
+      });
+
+      if (definition.secrets.length > 0) {
+        await ctx.db.insert(customWidgetSecrets).values(
+          definition.secrets.map((s) => ({
+            kind: s.kind,
+            value: s.value,
+            definitionId: newId,
+            updatedAt: new Date(),
+          })),
+        );
+      }
+
+      logger.info("Duplicated custom widget definition", { sourceId: input.id, newId });
+      return { id: newId, name: `${definition.name} (copy)` };
+    }),
+
+  execute: protectedProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/custom-widgets/{definitionId}/execute",
+        operationId: "execute_custom_widget",
+        summary: "Run the action button of a custom widget.",
+        tags: ["customWidgets"],
+        protect: true,
+      },
+      confirm: "Run this action against the outside service?",
+    })
+    .input(z.object({ definitionId: z.string() }))
+    .output(documentedOutput(executeOutput))
+    .mutation(async ({ ctx, input }) => {
+      const definition = await ctx.db.query.customWidgetDefinitions.findFirst({
+        where: eq(customWidgetDefinitions.id, input.definitionId),
+        with: { secrets: true },
+      });
+
+      if (!definition) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Custom widget definition not found" });
+      }
+
+      if (!definition.enabled) {
+        throw new TRPCError({ code: "FORBIDDEN", message: "Widget is disabled" });
+      }
+
+      if (definition.displayType !== "actionButton") {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Only actionButton widgets can be executed" });
+      }
+
+      const decryptedSecrets = definition.secrets.map((s) => ({
+        kind: s.kind,
+        value: decryptSecret(s.value),
+      }));
+
+      const url = validateUrl(definition.url);
+      const headers = new Headers({ Accept: "application/json" });
+
+      if (definition.method !== "GET" && definition.requestBody) {
+        headers.set("Content-Type", "application/json");
+      }
+
+      applyAuth(headers, url, definition.authType, decryptedSecrets, definition.headerName);
+
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+
+      try {
+        const response = await fetch(url.toString(), {
+          method: definition.method,
+          headers,
+          body: definition.method !== "GET" ? definition.requestBody : undefined,
+          redirect: "follow",
+          signal: controller.signal,
+        });
+
+        const responseInfo = { status: response.status, statusText: response.statusText };
+
+        if (!response.ok) {
+          return { success: false as const, error: `HTTP ${response.status}: ${response.statusText}`, responseInfo };
+        }
+
+        logger.info("Executed custom widget action", { definitionId: input.definitionId, status: response.status });
+        return { success: true as const, responseInfo };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        logger.error("Custom widget execute failed", { definitionId: input.definitionId, error });
+        return {
+          success: false as const,
+          error: error instanceof Error ? error.message : "Request failed",
+          responseInfo: null,
+        };
+      } finally {
+        clearTimeout(timeout);
+      }
+    }),
 });

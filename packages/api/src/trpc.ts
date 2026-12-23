@@ -54,6 +54,23 @@ export const createTRPCContext = (opts: { headers: Headers; session: Session | n
 };
 
 /**
+ * What a caller needs to know before using an operation. The OpenAPI document
+ * publishes these as x-permission, x-access and x-confirm.
+ */
+export interface AccessMeta {
+  /**
+   * The permission the procedure checks. Set by the procedure builders below so
+   * it cannot differ from the check itself: null means signed in is enough, and
+   * no value means the procedure also answers without a sign-in.
+   */
+  permission?: GroupPermissionKey | null;
+  /** The access checked inside the procedure, when it depends on the object asked for. */
+  access?: string;
+  /** What to ask before an operation that deletes, leaves the server or cannot be undone. */
+  confirm?: string;
+}
+
+/**
  * 2. INITIALIZATION
  *
  * This is where the trpc api is initialized, connecting the context and
@@ -61,7 +78,7 @@ export const createTRPCContext = (opts: { headers: Headers; session: Session | n
  */
 const t = initTRPC
   .context<typeof createTRPCContext>()
-  .meta<OpenApiMeta & McpMeta>()
+  .meta<OpenApiMeta & McpMeta & AccessMeta>()
   .create({
     transformer: superjson,
     errorFormatter: ({ shape, error }) => ({
@@ -142,7 +159,7 @@ const enforceUserIsAuthed = t.middleware(({ ctx, next }) => {
  *
  * @see https://trpc.io/docs/procedures
  */
-export const protectedProcedure = baseProcedure.use(enforceUserIsAuthed);
+export const protectedProcedure = baseProcedure.meta({ permission: null }).use(enforceUserIsAuthed);
 
 /**
  * Procedure that requires a specific permission
@@ -154,7 +171,7 @@ export const protectedProcedure = baseProcedure.use(enforceUserIsAuthed);
  */
 export const permissionRequiredProcedure = {
   requiresPermission: (permission: GroupPermissionKey) => {
-    return protectedProcedure.use(({ ctx, input, next }) => {
+    return protectedProcedure.meta({ permission }).use(({ ctx, input, next }) => {
       if (!ctx.session.user.permissions.includes(permission)) {
         throw new TRPCError({
           code: "FORBIDDEN",

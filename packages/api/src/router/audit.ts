@@ -10,8 +10,7 @@ import { createTRPCRouter, permissionRequiredProcedure } from "../trpc";
 // Shared helpers
 // ---------------------------------------------------------------------------
 
-const toIso = (v: Date | number | string): string =>
-  v instanceof Date ? v.toISOString() : new Date(v).toISOString();
+const toIso = (v: Date | number | string): string => (v instanceof Date ? v.toISOString() : new Date(v).toISOString());
 
 // ---------------------------------------------------------------------------
 // Router
@@ -27,13 +26,23 @@ export const auditRouter = createTRPCRouter({
    */
   list: permissionRequiredProcedure
     .requiresPermission("other-audit-export")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/audit",
+        operationId: "list_audit_entries",
+        summary: "List audit log entries, newest first.",
+        tags: ["audit"],
+        protect: true,
+      },
+    })
     .input(
       z.object({
         limit: z.number().min(1).max(500).default(50),
-        cursor: z.string().optional(), // CUID2 id of the last entry on the previous page
+        cursor: z.string().optional().describe("The id of the last entry of the previous page."),
         // Optional filters (admin-hub-standard §2.4)
-        actor: z.string().optional(), // email prefix/substring filter
-        action: z.string().optional(), // action prefix/substring filter
+        actor: z.string().optional().describe("Only entries whose email address contains this text."),
+        action: z.string().optional().describe("Only entries whose action contains this text."),
         startDate: z.string().datetime().optional(),
         endDate: z.string().datetime().optional(),
       }),
@@ -104,9 +113,19 @@ export const auditRouter = createTRPCRouter({
    */
   stats: permissionRequiredProcedure
     .requiresPermission("other-audit-export")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/audit/stats",
+        operationId: "get_audit_stats",
+        summary: "Count audit log entries by day, action and person.",
+        tags: ["audit"],
+        protect: true,
+      },
+    })
     .input(
       z.object({
-        days: z.number().int().min(1).max(365).default(14),
+        days: z.number().int().min(1).max(365).default(14).describe("How many days back to count."),
       }),
     )
     .output(
@@ -203,6 +222,16 @@ export const auditRouter = createTRPCRouter({
    */
   verify: permissionRequiredProcedure
     .requiresPermission("other-audit-verify")
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/audit/verify",
+        operationId: "verify_audit_log",
+        summary: "Check that no audit log entry was changed or removed.",
+        tags: ["audit"],
+        protect: true,
+      },
+    })
     .input(z.undefined())
     .output(
       z.object({

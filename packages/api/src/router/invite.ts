@@ -31,6 +31,8 @@ export const inviteRouter = createTRPCRouter({
       openapi: {
         method: "GET",
         path: "/api/invites",
+        operationId: "list_invites",
+        summary: "List open invites.",
         tags: ["invites"],
         protect: true,
       },
@@ -65,6 +67,8 @@ export const inviteRouter = createTRPCRouter({
       openapi: {
         method: "POST",
         path: "/api/invites",
+        operationId: "create_invite",
+        summary: "Create an invite link for a new person.",
         tags: ["invites"],
         protect: true,
       },
@@ -108,14 +112,17 @@ export const inviteRouter = createTRPCRouter({
         id: z.string(),
       }),
     )
-    .output(z.undefined())
+    .output(z.void())
     .meta({
       openapi: {
         method: "DELETE",
         path: "/api/invites/{id}",
+        operationId: "delete_invite",
+        summary: "Delete an invite.",
         tags: ["invites"],
         protect: true,
       },
+      confirm: "Delete this invite? Its link stops working.",
       mcp: { enabled: true, description: "Delete an invite by ID. REQUIRED: id (invite ID string)" },
     })
     .mutation(async ({ ctx, input }) => {

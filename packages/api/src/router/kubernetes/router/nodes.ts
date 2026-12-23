@@ -7,11 +7,24 @@ import { createTRPCRouter, permissionRequiredProcedure } from "../../../trpc";
 import { KubernetesClient } from "../kubernetes-client";
 import { CpuResourceParser } from "../resource-parser/cpu-resource-parser";
 import { MemoryResourceParser } from "../resource-parser/memory-resource-parser";
+import { documentedOutput } from "../../../documented-output";
+import { getNodesOutput } from "../../../output-schemas/kubernetes/nodes";
 
 export const nodesRouter = createTRPCRouter({
   getNodes: permissionRequiredProcedure
     .requiresPermission("other-manage-kubernetes")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/kubernetes/nodes",
+        operationId: "list_kubernetes_nodes",
+        summary: "List cluster nodes with their load.",
+        tags: ["kubernetes"],
+        protect: true,
+      },
+    })
     .concat(kubernetesMiddleware())
+    .output(documentedOutput(getNodesOutput))
     .query(async (): Promise<KubernetesNode[]> => {
       const { coreApi, metricsApi } = KubernetesClient.getInstance();
 

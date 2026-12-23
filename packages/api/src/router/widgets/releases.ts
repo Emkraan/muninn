@@ -12,6 +12,8 @@ import { releasesRequestHandler } from "@homarr/request-handler/releases";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
 import { assertPublicHttpUrlAsync } from "../../services/public-url";
 import { throwIfActionForbiddenAsync } from "../board/board-access";
+import { documentedOutput } from "../../documented-output";
+import { releasesGetLatestOutput } from "../../output-schemas/widgets/releases";
 
 const logger = createLogger({ module: "releasesRouter" });
 
@@ -33,6 +35,16 @@ const releaseVersionFilterSchema = z.object({
 
 export const releasesRouter = createTRPCRouter({
   getLatest: publicProcedure
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/releases/latest",
+        operationId: "list_latest_releases",
+        summary: "Show the latest release of each repository named.",
+        tags: ["widgets"],
+        protect: true,
+      },
+    })
     .input(
       z.object({
         itemId: z.string().optional(),
@@ -47,6 +59,7 @@ export const releasesRouter = createTRPCRouter({
         ),
       }),
     )
+    .output(documentedOutput(releasesGetLatestOutput))
     .query(async ({ ctx, input }) => {
       const tokensByProvider = new Map<string, string>();
       const savedRepos = new Map<string, { providerUrl?: string }>();

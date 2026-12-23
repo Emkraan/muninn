@@ -5,10 +5,21 @@ import { mediaOrganizerRequestHandler } from "@homarr/request-handler/media-orga
 
 import { createManyIntegrationMiddleware } from "../../middlewares/integration";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { mediaOrganizerGetDataOutput } from "../../output-schemas/widgets/media-organizer";
 
 export const mediaOrganizerRouter = createTRPCRouter({
   getData: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/media-organizer",
+        operationId: "get_media_organizer_queue",
+        summary: "List missing and queued films and episodes.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -17,6 +28,7 @@ export const mediaOrganizerRouter = createTRPCRouter({
     })
     .concat(createManyIntegrationMiddleware("query", ...getIntegrationKindsByCategory("mediaOrganizer")))
     .input(z.object({ pageSize: z.number().min(1).max(50).default(10) }))
+    .output(documentedOutput(mediaOrganizerGetDataOutput))
     .query(async ({ ctx, input }) => {
       const results = await Promise.all(
         ctx.integrations.map(async (integration) => {

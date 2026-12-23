@@ -73,6 +73,11 @@ export const ApiKeysManagement = ({ apiKeys, currentUserId }: ApiKeysManagementP
           return (
             <Stack gap={2}>
               <Text size="sm">{row.original.name || row.original.id}</Text>
+              {row.original.managed === "deployment" && (
+                <Badge variant="light" size="xs">
+                  {t("table.deploymentBadge")}
+                </Badge>
+              )}
               {isLegacy ? (
                 <Badge color="yellow" variant="light" size="xs">
                   {t("table.legacyBadge")}
@@ -101,7 +106,8 @@ export const ApiKeysManagement = ({ apiKeys, currentUserId }: ApiKeysManagementP
       {
         accessorKey: "createdAt",
         header: t("table.header.created"),
-        Cell: ({ row }) => <Text size="sm">{dayjs(row.original.createdAt).format("YYYY-MM-DD HH:mm")}</Text>,
+        Cell: ({ row }) =>
+          row.original.createdAt && <Text size="sm">{dayjs(row.original.createdAt).format("YYYY-MM-DD HH:mm")}</Text>,
       },
       {
         accessorKey: "expiresAt",
@@ -127,7 +133,8 @@ export const ApiKeysManagement = ({ apiKeys, currentUserId }: ApiKeysManagementP
         accessorKey: "lastUsedAt",
         header: t("table.header.lastUsed"),
         Cell: ({ row }) =>
-          row.original.lastUsedAt ? (
+          // Use of a deployment key is not recorded, so "never used" would be wrong.
+          row.original.managed === "deployment" ? null : row.original.lastUsedAt ? (
             <Text size="sm">{dayjs(row.original.lastUsedAt).fromNow()}</Text>
           ) : (
             <Text size="sm" c="dimmed">
@@ -154,9 +161,11 @@ export const ApiKeysManagement = ({ apiKeys, currentUserId }: ApiKeysManagementP
                 <IconPencil size="1rem" />
               </ActionIcon>
             )}
-            <ActionIcon onClick={() => handleDelete(row.original.id)} loading={isPendingDelete} c="red">
-              <IconTrash size="1rem" />
-            </ActionIcon>
+            {row.original.managed === "user" && (
+              <ActionIcon onClick={() => handleDelete(row.original.id)} loading={isPendingDelete} c="red">
+                <IconTrash size="1rem" />
+              </ActionIcon>
+            )}
           </Group>
         ),
       },

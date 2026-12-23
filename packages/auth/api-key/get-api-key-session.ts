@@ -9,6 +9,7 @@ import { getPermissionsWithChildren } from "@homarr/definitions";
 
 import { comparePasswordsAsync } from "../security";
 import { createSessionAsync } from "../server";
+import { ensureServiceUserAsync, findServicePrincipalId } from "./service-keys";
 
 const logger = createLogger({ module: "apiKeyAuth" });
 
@@ -40,7 +41,7 @@ const parseScopes = (raw: string | null): GroupPermissionKey[] | null => {
  * Validate an API key from the request header and return a session if valid.
  *
  * @param db - The database instance
- * @param apiKeyHeaderValue - The value of the ApiKey header (format: "id.token")
+ * @param apiKeyHeaderValue - The value of the ApiKey header (format: "id.token", or the raw value of a SERVICE_KEY_<NAME> variable)
  * @param ipAddress - The IP address of the request (for logging)
  * @param userAgent - The user agent of the request (for logging)
  * @returns A session if the API key is valid, null otherwise
@@ -53,6 +54,14 @@ export const getSessionFromApiKeyAsync = async (
 ): Promise<Session | null> => {
   if (apiKeyHeaderValue === null) {
     return null;
+  }
+
+  const servicePrincipalId = findServicePrincipalId(apiKeyHeaderValue);
+  if (servicePrincipalId) {
+    const session = await createSessionAsync(db, await ensureServiceUserAsync(db, servicePrincipalId));
+    logger.info("Successfully authenticated with a service key", { id: servicePrincipalId });
+    // The audit log names its actor by email address, which a service does not have.
+    return { ...session, isApiKey: true, user: { ...session.user, email: servicePrincipalId } };
   }
 
   const [apiKeyId, apiKey] = apiKeyHeaderValue.split(".");
@@ -142,5 +151,5 @@ export const getSessionFromApiKeyAsync = async (
     id: apiKeyFromDb.user.id,
   });
 
-  return session;
+  return { ...session, isApiKey: true };
 };

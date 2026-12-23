@@ -10,6 +10,8 @@ import { rssFeedsRequestHandler } from "@homarr/request-handler/rss-feeds";
 
 import type { WidgetComponentProps } from "../../../../widgets/src";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { rssFeedGetFeedsOutput } from "../../output-schemas/widgets/rss-feed";
 
 const logger = createLogger({ module: "rssFeed" });
 
@@ -19,34 +21,47 @@ const feedsInput = z.object({
 });
 
 export const rssFeedRouter = createTRPCRouter({
-  getFeeds: publicProcedure.input(feedsInput).query(async ({ ctx, input }) => {
-    const urls = (await canAccessAllFeedsAsync(ctx.db, ctx.session))
-      ? input.urls
-      : await restrictUrlsAsync(ctx.db, input.urls);
+  getFeeds: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/rss-feeds",
+        operationId: "list_rss_entries",
+        summary: "List the newest entries of RSS feeds.",
+        tags: ["widgets"],
+        protect: true,
+      },
+    })
+    .input(feedsInput)
+    .output(documentedOutput(rssFeedGetFeedsOutput))
+    .query(async ({ ctx, input }) => {
+      const urls = (await canAccessAllFeedsAsync(ctx.db, ctx.session))
+        ? input.urls
+        : await restrictUrlsAsync(ctx.db, input.urls);
 
-    const settled = await Promise.allSettled(
-      urls.map(async (url) => {
-        const innerHandler = rssFeedsRequestHandler.handler({
-          url,
-          count: input.maximumAmountPosts,
-        });
-        return await innerHandler.getDataAsync();
-      }),
-    );
+      const settled = await Promise.allSettled(
+        urls.map(async (url) => {
+          const innerHandler = rssFeedsRequestHandler.handler({
+            url,
+            count: input.maximumAmountPosts,
+          });
+          return await innerHandler.getDataAsync();
+        }),
+      );
 
-    return settled
-      .flatMap((result, index) => {
-        if (result.status === "fulfilled") return result.value.data.entries;
-        logger.warn("RSS feed fetch failed", { url: urls[index], error: result.reason });
-        return [];
-      })
-      .toSorted((entryA, entryB) => {
-        return entryA.published && entryB.published
-          ? new Date(entryB.published).getTime() - new Date(entryA.published).getTime()
-          : 0;
-      })
-      .slice(0, input.maximumAmountPosts);
-  }),
+      return settled
+        .flatMap((result, index) => {
+          if (result.status === "fulfilled") return result.value.data.entries;
+          logger.warn("RSS feed fetch failed", { url: urls[index], error: result.reason });
+          return [];
+        })
+        .toSorted((entryA, entryB) => {
+          return entryA.published && entryB.published
+            ? new Date(entryB.published).getTime() - new Date(entryA.published).getTime()
+            : 0;
+        })
+        .slice(0, input.maximumAmountPosts);
+    }),
 });
 
 export async function canAccessAllFeedsAsync(db: Database, session: Session | null) {

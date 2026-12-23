@@ -1,5 +1,7 @@
 import { z } from "zod/v4";
 
+import { widgetOptionsRecordSchema } from "./any-value";
+
 import {
   backgroundImageAttachments,
   backgroundImageRepeats,
@@ -89,7 +91,12 @@ export const boardSaveSchema = z.object({
   // Optimistic concurrency (Muninn): the board `version` the client last read.
   // When supplied, the save is rejected with 409 CONFLICT if the board changed
   // since, instead of silently clobbering the other write. Omit to opt out.
-  expectedVersion: z.number().int().nonnegative().optional(),
+  expectedVersion: z
+    .number()
+    .int()
+    .nonnegative()
+    .optional()
+    .describe("The version you read. The save is refused when someone else saved in between."),
 });
 
 export const boardCreateSchema = z.object({
@@ -126,6 +133,6 @@ export const boardSummarySchema = z.object({
 export const addItemToBoardSchema = z.object({
   boardId: z.string(),
   kind: zodEnumFromArray(widgetKinds),
-  options: z.record(z.string(), z.unknown()).default({}),
+  options: widgetOptionsRecordSchema.default({}),
   integrationIds: z.array(z.string()).default([]),
 });

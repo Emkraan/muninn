@@ -6,10 +6,10 @@ import path from "path";
 import AdmZip from "adm-zip";
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { DB_CASING } from "@homarr/core/infrastructure/db/constants";
+import { robustMigrateSqlite } from "@homarr/db/robust-migrate";
 
 const ALGORITHM = "aes-256-cbc";
 const MIGRATIONS_FOLDER = "./packages/db/migrations/sqlite";
@@ -39,7 +39,7 @@ const decryptWithKey = (value: `${string}.${string}`, keyHex: string): string =>
 const createTestDb = (dbPath: string) => {
   const sqlite = new Database(dbPath);
   const db = drizzle(sqlite, { casing: DB_CASING });
-  migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
+  robustMigrateSqlite(sqlite, { migrationsFolder: MIGRATIONS_FOLDER });
   return { db, sqlite };
 };
 
@@ -298,8 +298,7 @@ describe("SQLite backup", () => {
       fs.copyFileSync(sourcePath, importPath);
 
       const importDb = new Database(importPath);
-      const drizzleDb = drizzle(importDb, { casing: DB_CASING });
-      migrate(drizzleDb, { migrationsFolder: MIGRATIONS_FOLDER });
+      robustMigrateSqlite(importDb, { migrationsFolder: MIGRATIONS_FOLDER });
 
       const board = importDb.prepare('SELECT "name" FROM "board" WHERE "id" = ?').get("board-1") as
         | { name: string }

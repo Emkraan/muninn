@@ -32,7 +32,9 @@ export function OPTIONS() {
 }
 
 const handler = auth(async (req) => {
-  // Try API key auth first, fall back to session cookie
+  // This path belongs to the web page; API keys use /api/... instead. Keys stay accepted here
+  // for one release because Claudius still calls it (integration and sign-in provider tools).
+  // Remove the key branch once those use the document at /api/openapi.json.
   const apiKeyHeader = req.headers.get(API_KEY_HEADER_NAME);
   const ipAddress = ipAddressFromHeaders(req.headers);
 

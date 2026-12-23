@@ -4,6 +4,19 @@ import { createCustomErrorParams } from "./form/i18n";
 
 export const certificateValidFileNameSchema = z.string().regex(/^[\w\-. ]+$/);
 
+/** The same rules as {@link checkCertificateFile} for callers that send JSON instead of a form. */
+export const certificateCreateSchema = z.object({
+  fileName: z
+    .string()
+    .regex(/^[\w\-. ]+\.(crt|pem)$/)
+    .describe("Name to store the certificate under, ending in .crt or .pem."),
+  content: z
+    .string()
+    .min(1)
+    .max(1024 * 1024)
+    .describe("The certificate in PEM form."),
+});
+
 export const checkCertificateFile: z.core.CheckFn<File> = (context) => {
   const result = certificateValidFileNameSchema.safeParse(context.value.name);
   if (!result.success) {

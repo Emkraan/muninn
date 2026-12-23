@@ -2,10 +2,21 @@ import { patchmonStatsRequestHandler } from "@homarr/request-handler/patchmon";
 
 import { createOneIntegrationMiddleware } from "../../middlewares/integration";
 import { createTRPCRouter, protectedProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { patchmonGetStatsOutput } from "../../output-schemas/widgets/patchmon";
 
 export const patchmonRouter = createTRPCRouter({
   getStats: protectedProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/patchmon/stats",
+        operationId: "get_patchmon_stats",
+        summary: "Count the hosts that need updates in PatchMon.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to the integration, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -13,6 +24,7 @@ export const patchmonRouter = createTRPCRouter({
       },
     })
     .concat(createOneIntegrationMiddleware("query", "patchmon"))
+    .output(documentedOutput(patchmonGetStatsOutput))
     .query(async ({ ctx }) => {
       const innerHandler = patchmonStatsRequestHandler.handler(ctx.integration, {});
       const { data } = await innerHandler.getDataAsync();

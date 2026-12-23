@@ -8,6 +8,7 @@ import { releaseProviderKinds } from "@homarr/definitions";
 
 import { createTRPCRouter, protectedProcedure } from "../../trpc";
 import { throwIfActionForbiddenAsync } from "../board/board-access";
+import { documentedOutput } from "../../documented-output";
 
 const secretKindSchema = z.enum(releaseProviderKinds);
 
@@ -21,6 +22,15 @@ const resolveItemWithBoardAccess = async (ctx: { db: any; session: any }, itemId
 export const widgetSecretsRouter = createTRPCRouter({
   setSecret: protectedProcedure
     .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/widgets/items/{itemId}/secrets/{kind}",
+        operationId: "set_widget_secret",
+        summary: "Store a secret for one widget; it is never shown again.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Modify access to the board the item is on.",
       mcp: {
         enabled: true,
         description:
@@ -28,6 +38,7 @@ export const widgetSecretsRouter = createTRPCRouter({
       },
     })
     .input(z.object({ itemId: z.string(), kind: secretKindSchema, value: z.string().min(1).max(4096) }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await resolveItemWithBoardAccess(ctx, input.itemId);
 
@@ -56,6 +67,16 @@ export const widgetSecretsRouter = createTRPCRouter({
 
   deleteSecret: protectedProcedure
     .meta({
+      openapi: {
+        method: "DELETE",
+        path: "/api/widgets/items/{itemId}/secrets/{kind}",
+        operationId: "delete_widget_secret",
+        summary: "Delete a stored secret of one widget.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Modify access to the board the item is on.",
+      confirm: "Delete this stored secret? The widget stops working until a new one is set.",
       mcp: {
         enabled: true,
         description:
@@ -63,6 +84,7 @@ export const widgetSecretsRouter = createTRPCRouter({
       },
     })
     .input(z.object({ itemId: z.string(), kind: secretKindSchema }))
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx, input }) => {
       await resolveItemWithBoardAccess(ctx, input.itemId);
 
@@ -73,6 +95,15 @@ export const widgetSecretsRouter = createTRPCRouter({
 
   getConfiguredKinds: protectedProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/items/{itemId}/secrets",
+        operationId: "list_widget_secret_kinds",
+        summary: "List which secrets one widget has, without their values.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Modify access to the board the item is on.",
       mcp: {
         enabled: true,
         description:
@@ -80,6 +111,7 @@ export const widgetSecretsRouter = createTRPCRouter({
       },
     })
     .input(z.object({ itemId: z.string() }))
+    .output(documentedOutput(z.array(z.string())))
     .query(async ({ ctx, input }) => {
       await resolveItemWithBoardAccess(ctx, input.itemId);
 

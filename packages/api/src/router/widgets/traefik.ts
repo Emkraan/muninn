@@ -3,10 +3,21 @@ import { traefikRequestHandler } from "@homarr/request-handler/traefik";
 import { createManyIntegrationMiddleware } from "../../middlewares/integration";
 import { settleIntegrationQueries } from "../../settle-integrations";
 import { createTRPCRouter, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import { traefikGetDashboardOutput } from "../../output-schemas/widgets/traefik";
 
 export const traefikRouter = createTRPCRouter({
   getDashboard: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/traefik",
+        operationId: "get_traefik_overview",
+        summary: "Count the routers, services and errors in Traefik.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -14,6 +25,7 @@ export const traefikRouter = createTRPCRouter({
       },
     })
     .concat(createManyIntegrationMiddleware("query", "traefik"))
+    .output(documentedOutput(traefikGetDashboardOutput))
     .query(async ({ ctx }) => {
       return await settleIntegrationQueries(ctx.integrations, async (integration) => {
         const innerHandler = traefikRequestHandler.handler(integration, {});

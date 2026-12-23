@@ -5,11 +5,24 @@ import type { KubernetesService } from "@homarr/definitions";
 import { kubernetesMiddleware } from "../../../middlewares/kubernetes";
 import { createTRPCRouter, permissionRequiredProcedure } from "../../../trpc";
 import { KubernetesClient } from "../kubernetes-client";
+import { documentedOutput } from "../../../documented-output";
+import { getServicesOutput } from "../../../output-schemas/kubernetes/services";
 
 export const servicesRouter = createTRPCRouter({
   getServices: permissionRequiredProcedure
     .requiresPermission("other-manage-kubernetes")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/kubernetes/services",
+        operationId: "list_kubernetes_services",
+        summary: "List cluster services.",
+        tags: ["kubernetes"],
+        protect: true,
+      },
+    })
     .concat(kubernetesMiddleware())
+    .output(documentedOutput(getServicesOutput))
     .query(async (): Promise<KubernetesService[]> => {
       const { coreApi } = KubernetesClient.getInstance();
 

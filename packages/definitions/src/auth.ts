@@ -7,7 +7,9 @@ export type SupportedAuthProvider = (typeof supportedAuthProviders)[number];
 // so distinct IdPs never collide in the adapter's getUserByEmail. This is a
 // separate type from SupportedAuthProvider, which stays the closed class union
 // used for AUTH_PROVIDERS parsing and enablement checks.
-export type AuthProviderKey = SupportedAuthProvider | `oidc-${string}`;
+// "service" marks the principal of a SERVICE_KEY_<NAME> variable, which has no way
+// to sign in interactively.
+export type AuthProviderKey = SupportedAuthProvider | `oidc-${string}` | "service";
 
 // Multi-provider OIDC: the provider "type" of a DB-configured OIDC/OAuth2
 // provider. A type selects preset endpoints/scopes; "oidc" is a generic OIDC

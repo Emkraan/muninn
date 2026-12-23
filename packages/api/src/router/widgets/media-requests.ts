@@ -12,10 +12,24 @@ import { mediaRequestStatsRequestHandler } from "@homarr/request-handler/media-r
 import { createManyIntegrationMiddleware, createOneIntegrationMiddleware } from "../../middlewares/integration";
 import { settleIntegrationQueries } from "../../settle-integrations";
 import { createTRPCRouter, protectedProcedure, publicProcedure } from "../../trpc";
+import { documentedOutput } from "../../documented-output";
+import {
+  mediaRequestsGetLatestRequestsOutput,
+  mediaRequestsGetStatsOutput,
+} from "../../output-schemas/widgets/media-requests";
 
 export const mediaRequestsRouter = createTRPCRouter({
   getLatestRequests: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/media-requests/requests",
+        operationId: "list_media_requests",
+        summary: "List recent media requests.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -24,6 +38,7 @@ export const mediaRequestsRouter = createTRPCRouter({
     })
     .concat(createManyIntegrationMiddleware("query", ...getIntegrationKindsByCategory("mediaRequest")))
     .input(mediaRequestListInputSchema)
+    .output(documentedOutput(mediaRequestsGetLatestRequestsOutput))
     .query(async ({ ctx, input }) => {
       const results = await settleIntegrationQueries(ctx.integrations, async (integration) => {
         const { data } = await mediaRequestListRequestHandler.handler(integration, input).getDataAsync();
@@ -49,6 +64,15 @@ export const mediaRequestsRouter = createTRPCRouter({
     }),
   getStats: publicProcedure
     .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/widgets/media-requests/stats",
+        operationId: "get_media_request_stats",
+        summary: "Count media requests by status and person.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Use access to each integration named, or a board you can see that shows it.",
       mcp: {
         enabled: true,
         description:
@@ -56,6 +80,7 @@ export const mediaRequestsRouter = createTRPCRouter({
       },
     })
     .concat(createManyIntegrationMiddleware("query", ...getIntegrationKindsByCategory("mediaRequest")))
+    .output(documentedOutput(mediaRequestsGetStatsOutput))
     .query(async ({ ctx }) => {
       const results = await settleIntegrationQueries(ctx.integrations, async (integration) => {
         const { data } = await mediaRequestStatsRequestHandler.handler(integration, {}).getDataAsync();
@@ -77,6 +102,15 @@ export const mediaRequestsRouter = createTRPCRouter({
     }),
   answerRequest: protectedProcedure
     .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/widgets/media-requests/requests/{requestId}/answer",
+        operationId: "answer_media_request",
+        summary: "Approve or decline a media request.",
+        tags: ["widgets"],
+        protect: true,
+      },
+      access: "Interact access to the integration.",
       mcp: {
         enabled: true,
         description:
@@ -90,6 +124,7 @@ export const mediaRequestsRouter = createTRPCRouter({
         answer: z.enum(["approve", "decline"]),
       }),
     )
+    .output(documentedOutput(z.void()))
     .mutation(async ({ ctx: { integration }, input }) => {
       const integrationInstance = await createIntegrationAsync(integration);
 

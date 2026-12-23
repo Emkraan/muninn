@@ -52,8 +52,9 @@ import {
   widgetKinds,
 } from "@homarr/definitions";
 import { importOldmarrAsync } from "@homarr/old-import";
-import { importJsonFileSchema } from "@homarr/old-import/shared";
+import { importJsonFileSchema, oldmarrImportConfigurationSchema } from "@homarr/old-import/shared";
 import { oldmarrConfigSchema } from "@homarr/old-schema";
+import { anyValue, widgetOptionsRecordSchema } from "@homarr/validation/any-value";
 import {
   addItemToBoardSchema,
   boardByNameSchema,
@@ -76,12 +77,21 @@ import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure, publ
 import { throwIfActionForbiddenAsync } from "./board/board-access";
 import { generateResponsiveGridFor } from "./board/grid-algorithm";
 import { IntegrationAccessControl } from "./integration/integration-access-control";
+import { documentedOutput } from "../documented-output";
+import {
+  getPublicBoardsOutput,
+  getBoardsForGroupOutput,
+  searchOutput,
+  getHomeBoardOutput,
+  getBoardByNameOutput,
+  getBoardPermissionsOutput,
+} from "../output-schemas/board";
 
 // ---- Board-as-code output shapes + REST metadata (shared by GET / PUT / layouts) ----
 // Defined above the router so the REST procedures can reference them; parseItem
 // (below) reuses outputItemSchema.
 const forKind = <T extends WidgetKind>(kind: T) =>
-  z.object({ kind: z.literal(kind), options: z.record(z.string(), z.unknown()) });
+  z.object({ kind: z.literal(kind), options: widgetOptionsRecordSchema });
 
 // A board item as returned to clients: a per-widget-kind union + the shared item
 // fields (id, per-layout grid position, integrations, advanced options).
@@ -122,7 +132,8 @@ const fullBoardOutputSchema = z
     userPermissions: z.array(z.object({ permission: z.string() }).loose()),
     groupPermissions: z.array(z.object({ permission: z.string() }).loose()),
   })
-  .loose();
+  .loose()
+  .meta({ id: "Board" });
 
 // Granular item/section ops (convenience over the whole-board PUT). Each does a
 // server-side read-modify-write: fetch the board, change one element, then reuse
@@ -132,7 +143,7 @@ const boardItemRefSchema = z.object({ id: z.string(), itemId: z.string() });
 const boardItemUpdateSchema = z.object({
   id: z.string(),
   itemId: z.string(),
-  options: z.record(z.string(), z.unknown()).optional(),
+  options: widgetOptionsRecordSchema.optional(),
   advancedOptions: sharedItemSchema.shape.advancedOptions.optional(),
   integrationIds: sharedItemSchema.shape.integrationIds.optional(),
   layouts: sharedItemSchema.shape.layouts.optional(),
@@ -142,7 +153,15 @@ const boardSectionUpdateSchema = z.object({ id: z.string(), sectionId: z.string(
 const boardSectionRefSchema = z.object({ id: z.string(), sectionId: z.string() });
 
 const getBoardByIdMeta = {
-  openapi: { method: "GET" as const, path: "/api/boards/{id}" as const, tags: ["boards"], protect: true },
+  openapi: {
+    method: "GET" as const,
+    path: "/api/boards/{id}" as const,
+    operationId: "get_board",
+    summary: "Show a board with its sections and items.",
+    tags: ["boards"],
+    protect: true,
+  },
+  access: "View access to the board, or a public board.",
   mcp: {
     enabled: true,
     description:
@@ -150,7 +169,16 @@ const getBoardByIdMeta = {
   },
 };
 const saveBoardMeta = {
-  openapi: { method: "PUT" as const, path: "/api/boards/{id}" as const, tags: ["boards"], protect: true },
+  openapi: {
+    method: "PUT" as const,
+    path: "/api/boards/{id}" as const,
+    operationId: "save_board",
+    summary: "Replace the sections and items of a board.",
+    tags: ["boards"],
+    protect: true,
+  },
+  access: "Modify access to the board.",
+  confirm: "Replace everything on this board? Sections and items left out are deleted.",
   mcp: {
     enabled: true,
     description:
@@ -158,7 +186,16 @@ const saveBoardMeta = {
   },
 };
 const saveLayoutsMeta = {
-  openapi: { method: "PATCH" as const, path: "/api/boards/{id}/layouts" as const, tags: ["boards"], protect: true },
+  openapi: {
+    method: "PATCH" as const,
+    path: "/api/boards/{id}/layouts" as const,
+    operationId: "set_board_layouts",
+    summary: "Replace the screen layouts of a board.",
+    tags: ["boards"],
+    protect: true,
+  },
+  access: "Modify access to the board.",
+  confirm: "Replace the layouts of this board? Positions in a layout left out are deleted.",
   mcp: {
     enabled: true,
     description:
@@ -181,19 +218,42 @@ export const boardRouter = createTRPCRouter({
         throw error;
       }
     }),
-  getPublicBoards: publicProcedure.query(async ({ ctx }) => {
-    return await ctx.db.query.boards.findMany({
-      columns: {
-        id: true,
-        name: true,
-        logoImageUrl: true,
+  getPublicBoards: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/boards/public",
+        operationId: "list_public_boards",
+        summary: "List the boards anyone can open.",
+        tags: ["boards"],
+        protect: true,
       },
-      where: eq(boards.isPublic, true),
-    });
-  }),
+    })
+    .output(documentedOutput(getPublicBoardsOutput))
+    .query(async ({ ctx }) => {
+      return await ctx.db.query.boards.findMany({
+        columns: {
+          id: true,
+          name: true,
+          logoImageUrl: true,
+        },
+        where: eq(boards.isPublic, true),
+      });
+    }),
   getBoardsForGroup: permissionRequiredProcedure
     .requiresPermission("admin")
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/boards/for-group",
+        operationId: "list_boards_for_group",
+        summary: "List the boards a group can use as its home board.",
+        tags: ["boards"],
+        protect: true,
+      },
+    })
     .input(z.object({ groupId: z.string() }))
+    .output(documentedOutput(getBoardsForGroupOutput))
     .query(async ({ ctx, input }) => {
       const dbEveryoneAndCurrentGroup = await ctx.db.query.groups.findMany({
         where: or(eq(groups.name, everyoneGroup), eq(groups.id, input.groupId)),
@@ -226,7 +286,14 @@ export const boardRouter = createTRPCRouter({
     .input(z.void())
     .output(z.array(boardSummarySchema))
     .meta({
-      openapi: { method: "GET", path: "/api/boards", tags: ["boards"], protect: true },
+      openapi: {
+        method: "GET",
+        path: "/api/boards",
+        operationId: "list_boards",
+        summary: "List the boards you can see.",
+        tags: ["boards"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description:
@@ -306,7 +373,18 @@ export const boardRouter = createTRPCRouter({
       }));
     }),
   search: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/boards/search",
+        operationId: "search_boards",
+        summary: "Find boards by name.",
+        tags: ["boards"],
+        protect: true,
+      },
+    })
     .input(z.object({ query: z.string(), limit: z.number().min(1).max(100).default(10) }))
+    .output(documentedOutput(searchOutput))
     .query(async ({ ctx, input }) => {
       const userId = ctx.session?.user.id;
       const permissionsOfCurrentUserWhenPresent = await ctx.db.query.boardUserPermissions.findMany({
@@ -382,7 +460,14 @@ export const boardRouter = createTRPCRouter({
   createBoard: permissionRequiredProcedure
     .requiresPermission("board-create")
     .meta({
-      openapi: { method: "POST", path: "/api/boards", tags: ["boards"], protect: true },
+      openapi: {
+        method: "POST",
+        path: "/api/boards",
+        operationId: "create_board",
+        summary: "Create a board.",
+        tags: ["boards"],
+        protect: true,
+      },
       mcp: {
         enabled: true,
         description:
@@ -435,7 +520,15 @@ export const boardRouter = createTRPCRouter({
   duplicateBoard: permissionRequiredProcedure
     .requiresPermission("board-create")
     .meta({
-      openapi: { method: "POST", path: "/api/boards/{id}/duplicate", tags: ["boards"], protect: true },
+      openapi: {
+        method: "POST",
+        path: "/api/boards/{id}/duplicate",
+        operationId: "duplicate_board",
+        summary: "Copy a board under a new name.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "board-create, and view access to the board.",
       mcp: {
         enabled: true,
         description:
@@ -497,29 +590,25 @@ export const boardRouter = createTRPCRouter({
       );
 
       const sectionLayoutsToInsert: InferInsertModel<typeof sectionLayouts>[] = boardSections.flatMap((section) =>
-        section.layouts.map(
-          (layoutSection): InferInsertModel<typeof sectionLayouts> => ({
-            ...layoutSection,
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            layoutId: layoutsMap.get(layoutSection.layoutId)!,
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            sectionId: sectionMap.get(layoutSection.sectionId)!,
-            parentSectionId: layoutSection.parentSectionId
-              ? // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                sectionMap.get(layoutSection.parentSectionId)!
-              : layoutSection.parentSectionId,
-          }),
-        ),
+        section.layouts.map((layoutSection): InferInsertModel<typeof sectionLayouts> => ({
+          ...layoutSection,
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          layoutId: layoutsMap.get(layoutSection.layoutId)!,
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          sectionId: sectionMap.get(layoutSection.sectionId)!,
+          parentSectionId: layoutSection.parentSectionId
+            ? // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+              sectionMap.get(layoutSection.parentSectionId)!
+            : layoutSection.parentSectionId,
+        })),
       );
       const sectionCollapseStatesToInsert: InferInsertModel<typeof sectionCollapseStates>[] = boardSections.flatMap(
         (section) =>
-          section.collapseStates.map(
-            (collapseState): InferInsertModel<typeof sectionCollapseStates> => ({
-              ...collapseState,
-              // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-              sectionId: sectionMap.get(collapseState.sectionId)!,
-            }),
-          ),
+          section.collapseStates.map((collapseState): InferInsertModel<typeof sectionCollapseStates> => ({
+            ...collapseState,
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            sectionId: sectionMap.get(collapseState.sectionId)!,
+          })),
       );
 
       const itemMap = new Map<string, string>(boardItems.map((item) => [item.id, createId()]));
@@ -533,17 +622,15 @@ export const boardRouter = createTRPCRouter({
       );
 
       const itemLayoutsToInsert: InferInsertModel<typeof itemLayouts>[] = boardItems.flatMap((item) =>
-        item.layouts.map(
-          (layoutSection): InferInsertModel<typeof itemLayouts> => ({
-            ...layoutSection,
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            sectionId: sectionMap.get(layoutSection.sectionId)!,
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            itemId: itemMap.get(layoutSection.itemId)!,
-            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-            layoutId: layoutsMap.get(layoutSection.layoutId)!,
-          }),
-        ),
+        item.layouts.map((layoutSection): InferInsertModel<typeof itemLayouts> => ({
+          ...layoutSection,
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          sectionId: sectionMap.get(layoutSection.sectionId)!,
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          itemId: itemMap.get(layoutSection.itemId)!,
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          layoutId: layoutsMap.get(layoutSection.layoutId)!,
+        })),
       );
 
       // Creates a list with all integration ids the user has access to
@@ -662,7 +749,15 @@ export const boardRouter = createTRPCRouter({
     }),
   renameBoard: protectedProcedure
     .meta({
-      openapi: { method: "PATCH", path: "/api/boards/{id}/name", tags: ["boards"], protect: true },
+      openapi: {
+        method: "PATCH",
+        path: "/api/boards/{id}/name",
+        operationId: "rename_board",
+        summary: "Rename a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Full access to the board.",
       mcp: {
         enabled: true,
         description:
@@ -680,7 +775,15 @@ export const boardRouter = createTRPCRouter({
     }),
   changeBoardVisibility: protectedProcedure
     .meta({
-      openapi: { method: "PATCH", path: "/api/boards/{id}/visibility", tags: ["boards"], protect: true },
+      openapi: {
+        method: "PATCH",
+        path: "/api/boards/{id}/visibility",
+        operationId: "set_board_visibility",
+        summary: "Make a board public or private.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Full access to the board.",
       mcp: {
         enabled: true,
         description:
@@ -710,7 +813,16 @@ export const boardRouter = createTRPCRouter({
     }),
   deleteBoard: protectedProcedure
     .meta({
-      openapi: { method: "DELETE", path: "/api/boards/{id}", tags: ["boards"], protect: true },
+      openapi: {
+        method: "DELETE",
+        path: "/api/boards/{id}",
+        operationId: "delete_board",
+        summary: "Delete a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Full access to the board.",
+      confirm: "Delete this board with its sections and items?",
       mcp: {
         enabled: true,
         description:
@@ -726,7 +838,15 @@ export const boardRouter = createTRPCRouter({
     }),
   setHomeBoard: protectedProcedure
     .meta({
-      openapi: { method: "PATCH", path: "/api/boards/{id}/home", tags: ["boards"], protect: true },
+      openapi: {
+        method: "PATCH",
+        path: "/api/boards/{id}/home",
+        operationId: "set_home_board",
+        summary: "Make a board your own home board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "View access to the board, or a public board.",
       mcp: {
         enabled: true,
         description:
@@ -742,7 +862,15 @@ export const boardRouter = createTRPCRouter({
     }),
   setMobileHomeBoard: protectedProcedure
     .meta({
-      openapi: { method: "PATCH", path: "/api/boards/{id}/mobile-home", tags: ["boards"], protect: true },
+      openapi: {
+        method: "PATCH",
+        path: "/api/boards/{id}/mobile-home",
+        operationId: "set_mobile_home_board",
+        summary: "Make a board your own home board on phones.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "View access to the board, or a public board.",
       mcp: {
         enabled: true,
         description:
@@ -756,35 +884,62 @@ export const boardRouter = createTRPCRouter({
 
       await ctx.db.update(users).set({ mobileHomeBoardId: input.id }).where(eq(users.id, ctx.session.user.id));
     }),
-  getHomeBoard: publicProcedure.query(async ({ ctx }) => {
-    const userId = ctx.session?.user.id;
-    const user = userId
-      ? ((await ctx.db.query.users.findFirst({
-          where: eq(users.id, userId),
-        })) ?? null)
-      : null;
+  getHomeBoard: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/boards/home",
+        operationId: "get_home_board",
+        summary: "Show the board you land on, with its sections and items.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "View access to the board, or a public board.",
+    })
+    .output(documentedOutput(getHomeBoardOutput))
+    .query(async ({ ctx }) => {
+      const userId = ctx.session?.user.id;
+      const user = userId
+        ? ((await ctx.db.query.users.findFirst({
+            where: eq(users.id, userId),
+          })) ?? null)
+        : null;
 
-    const homeBoardId = await getHomeIdBoardAsync(ctx.db, user, ctx.deviceType);
+      const homeBoardId = await getHomeIdBoardAsync(ctx.db, user, ctx.deviceType);
 
-    if (!homeBoardId) {
-      throw new TRPCError({
-        code: "NOT_FOUND",
-        message: "No home board found",
-      });
-    }
+      if (!homeBoardId) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "No home board found",
+        });
+      }
 
-    const boardWhere = eq(boards.id, homeBoardId);
+      const boardWhere = eq(boards.id, homeBoardId);
 
-    await throwIfActionForbiddenAsync(ctx, boardWhere, "view");
+      await throwIfActionForbiddenAsync(ctx, boardWhere, "view");
 
-    return await getFullBoardWithWhereAsync(ctx.db, boardWhere, ctx.session?.user.id ?? null);
-  }),
-  getBoardByName: publicProcedure.input(boardByNameSchema).query(async ({ input, ctx }) => {
-    const boardWhere = eq(sql`UPPER(${boards.name})`, input.name.toUpperCase());
-    await throwIfActionForbiddenAsync(ctx, boardWhere, "view");
+      return await getFullBoardWithWhereAsync(ctx.db, boardWhere, ctx.session?.user.id ?? null);
+    }),
+  getBoardByName: publicProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/boards/by-name",
+        operationId: "get_board_by_name",
+        summary: "Show a board by its name, with its sections and items.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "View access to the board, or a public board.",
+    })
+    .input(boardByNameSchema)
+    .output(documentedOutput(getBoardByNameOutput))
+    .query(async ({ input, ctx }) => {
+      const boardWhere = eq(sql`UPPER(${boards.name})`, input.name.toUpperCase());
+      await throwIfActionForbiddenAsync(ctx, boardWhere, "view");
 
-    return await getFullBoardWithWhereAsync(ctx.db, boardWhere, ctx.session?.user.id ?? null);
-  }),
+      return await getFullBoardWithWhereAsync(ctx.db, boardWhere, ctx.session?.user.id ?? null);
+    }),
   // Board-as-code: read a board's full content by id (metadata + settings +
   // responsive layouts + sections + items with per-layout grid positions).
   getById: publicProcedure
@@ -808,7 +963,16 @@ export const boardRouter = createTRPCRouter({
     .input(boardItemRefSchema)
     .output(fullBoardOutputSchema)
     .meta({
-      openapi: { method: "DELETE", path: "/api/boards/{id}/items/{itemId}", tags: ["boards"], protect: true },
+      openapi: {
+        method: "DELETE",
+        path: "/api/boards/{id}/items/{itemId}",
+        operationId: "delete_board_item",
+        summary: "Remove one item from a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
+      confirm: "Remove this item from the board?",
       mcp: { enabled: true, description: "Remove an item from a board by itemId. Returns the saved board." },
     })
     .mutation(async ({ ctx, input }) => {
@@ -824,7 +988,15 @@ export const boardRouter = createTRPCRouter({
     .input(boardItemUpdateSchema)
     .output(fullBoardOutputSchema)
     .meta({
-      openapi: { method: "PATCH", path: "/api/boards/{id}/items/{itemId}", tags: ["boards"], protect: true },
+      openapi: {
+        method: "PATCH",
+        path: "/api/boards/{id}/items/{itemId}",
+        operationId: "update_board_item",
+        summary: "Change one item on a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
       mcp: {
         enabled: true,
         description:
@@ -854,7 +1026,15 @@ export const boardRouter = createTRPCRouter({
     .input(boardSectionAddSchema)
     .output(fullBoardOutputSchema)
     .meta({
-      openapi: { method: "POST", path: "/api/boards/{id}/sections", tags: ["boards"], protect: true },
+      openapi: {
+        method: "POST",
+        path: "/api/boards/{id}/sections",
+        operationId: "add_board_section",
+        summary: "Add a section to a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
       mcp: {
         enabled: true,
         description: "Add a section (category, empty, or dynamic) to a board. Returns the saved board.",
@@ -876,7 +1056,15 @@ export const boardRouter = createTRPCRouter({
     .input(boardSectionUpdateSchema)
     .output(fullBoardOutputSchema)
     .meta({
-      openapi: { method: "PATCH", path: "/api/boards/{id}/sections/{sectionId}", tags: ["boards"], protect: true },
+      openapi: {
+        method: "PATCH",
+        path: "/api/boards/{id}/sections/{sectionId}",
+        operationId: "update_board_section",
+        summary: "Change one section of a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
       mcp: {
         enabled: true,
         description:
@@ -902,7 +1090,16 @@ export const boardRouter = createTRPCRouter({
     .input(boardSectionRefSchema)
     .output(fullBoardOutputSchema)
     .meta({
-      openapi: { method: "DELETE", path: "/api/boards/{id}/sections/{sectionId}", tags: ["boards"], protect: true },
+      openapi: {
+        method: "DELETE",
+        path: "/api/boards/{id}/sections/{sectionId}",
+        operationId: "delete_board_section",
+        summary: "Remove a section from a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
+      confirm: "Remove this section from the board?",
       mcp: {
         enabled: true,
         description:
@@ -1068,7 +1265,15 @@ export const boardRouter = createTRPCRouter({
     }),
   savePartialBoardSettings: protectedProcedure
     .meta({
-      openapi: { method: "PATCH", path: "/api/boards/{id}/settings", tags: ["boards"], protect: true },
+      openapi: {
+        method: "PATCH",
+        path: "/api/boards/{id}/settings",
+        operationId: "update_board_settings",
+        summary: "Change the look and settings of a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
       mcp: {
         enabled: true,
         description:
@@ -1115,158 +1320,202 @@ export const boardRouter = createTRPCRouter({
     .output(fullBoardOutputSchema)
     .meta(saveBoardMeta)
     .mutation(async ({ input, ctx }) => await saveBoardContentAsync(ctx, input, input.expectedVersion)),
-  getBoardPermissions: protectedProcedure.input(byIdSchema).query(async ({ input, ctx }) => {
-    await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "full");
-
-    const dbGroupPermissions = await ctx.db.query.groupPermissions.findMany({
-      where: inArray(
-        groupPermissions.permission,
-        getPermissionsWithParents(["board-view-all", "board-modify-all", "board-full-all"]),
-      ),
-      columns: {
-        groupId: false,
+  getBoardPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "GET",
+        path: "/api/boards/{id}/permissions",
+        operationId: "get_board_permissions",
+        summary: "Show who may view, change or manage a board.",
+        tags: ["boards"],
+        protect: true,
       },
-      with: {
-        group: {
-          columns: {
-            id: true,
-            name: true,
-          },
+      access: "Full access to the board.",
+    })
+    .input(byIdSchema)
+    .output(documentedOutput(getBoardPermissionsOutput))
+    .query(async ({ input, ctx }) => {
+      await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.id), "full");
+
+      const dbGroupPermissions = await ctx.db.query.groupPermissions.findMany({
+        where: inArray(
+          groupPermissions.permission,
+          getPermissionsWithParents(["board-view-all", "board-modify-all", "board-full-all"]),
+        ),
+        columns: {
+          groupId: false,
         },
-      },
-    });
-
-    const userPermissions = await ctx.db.query.boardUserPermissions.findMany({
-      where: eq(boardUserPermissions.boardId, input.id),
-      with: {
-        user: {
-          columns: {
-            id: true,
-            name: true,
-            image: true,
-            email: true,
-          },
-        },
-      },
-    });
-
-    const dbGroupBoardPermission = await ctx.db.query.boardGroupPermissions.findMany({
-      where: eq(boardGroupPermissions.boardId, input.id),
-      with: {
-        group: {
-          columns: {
-            id: true,
-            name: true,
-          },
-        },
-      },
-    });
-
-    return {
-      inherited: dbGroupPermissions.toSorted((permissionA, permissionB) => {
-        return permissionA.group.name.localeCompare(permissionB.group.name);
-      }),
-      users: userPermissions
-        .map(({ user, permission }) => ({
-          user,
-          permission,
-        }))
-        .toSorted((permissionA, permissionB) => {
-          return (permissionA.user.name ?? "").localeCompare(permissionB.user.name ?? "");
-        }),
-      groups: dbGroupBoardPermission
-        .map(({ group, permission }) => ({
+        with: {
           group: {
-            id: group.id,
-            name: group.name,
+            columns: {
+              id: true,
+              name: true,
+            },
           },
-          permission,
-        }))
-        .toSorted((permissionA, permissionB) => {
+        },
+      });
+
+      const userPermissions = await ctx.db.query.boardUserPermissions.findMany({
+        where: eq(boardUserPermissions.boardId, input.id),
+        with: {
+          user: {
+            columns: {
+              id: true,
+              name: true,
+              image: true,
+              email: true,
+            },
+          },
+        },
+      });
+
+      const dbGroupBoardPermission = await ctx.db.query.boardGroupPermissions.findMany({
+        where: eq(boardGroupPermissions.boardId, input.id),
+        with: {
+          group: {
+            columns: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      });
+
+      return {
+        inherited: dbGroupPermissions.toSorted((permissionA, permissionB) => {
           return permissionA.group.name.localeCompare(permissionB.group.name);
         }),
-    };
-  }),
-  saveUserBoardPermissions: protectedProcedure.input(boardSavePermissionsSchema).mutation(async ({ input, ctx }) => {
-    await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.entityId), "full");
-
-    await handleTransactionsAsync(ctx.db, {
-      async handleAsync(db, schema) {
-        await db.transaction(async (transaction) => {
-          await transaction.delete(schema.boardUserPermissions).where(eq(boardUserPermissions.boardId, input.entityId));
-          if (input.permissions.length === 0) {
-            return;
-          }
-          await transaction.insert(schema.boardUserPermissions).values(
-            input.permissions.map((permission) => ({
-              userId: permission.principalId,
-              permission: permission.permission,
-              boardId: input.entityId,
-            })),
-          );
-        });
+        users: userPermissions
+          .map(({ user, permission }) => ({
+            user,
+            permission,
+          }))
+          .toSorted((permissionA, permissionB) => {
+            return (permissionA.user.name ?? "").localeCompare(permissionB.user.name ?? "");
+          }),
+        groups: dbGroupBoardPermission
+          .map(({ group, permission }) => ({
+            group: {
+              id: group.id,
+              name: group.name,
+            },
+            permission,
+          }))
+          .toSorted((permissionA, permissionB) => {
+            return permissionA.group.name.localeCompare(permissionB.group.name);
+          }),
+      };
+    }),
+  saveUserBoardPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/boards/{entityId}/permissions/users",
+        operationId: "set_board_user_permissions",
+        summary: "Replace the people who have access to a board.",
+        tags: ["boards"],
+        protect: true,
       },
-      handleSync(db) {
-        db.transaction((transaction) => {
-          transaction.delete(boardUserPermissions).where(eq(boardUserPermissions.boardId, input.entityId)).run();
-          if (input.permissions.length === 0) {
-            return;
-          }
-          transaction
-            .insert(boardUserPermissions)
-            .values(
+      access: "Full access to the board.",
+    })
+    .input(boardSavePermissionsSchema)
+    .output(documentedOutput(z.void()))
+    .mutation(async ({ input, ctx }) => {
+      await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.entityId), "full");
+
+      await handleTransactionsAsync(ctx.db, {
+        async handleAsync(db, schema) {
+          await db.transaction(async (transaction) => {
+            await transaction
+              .delete(schema.boardUserPermissions)
+              .where(eq(boardUserPermissions.boardId, input.entityId));
+            if (input.permissions.length === 0) {
+              return;
+            }
+            await transaction.insert(schema.boardUserPermissions).values(
               input.permissions.map((permission) => ({
                 userId: permission.principalId,
                 permission: permission.permission,
                 boardId: input.entityId,
               })),
-            )
-            .run();
-        });
+            );
+          });
+        },
+        handleSync(db) {
+          db.transaction((transaction) => {
+            transaction.delete(boardUserPermissions).where(eq(boardUserPermissions.boardId, input.entityId)).run();
+            if (input.permissions.length === 0) {
+              return;
+            }
+            transaction
+              .insert(boardUserPermissions)
+              .values(
+                input.permissions.map((permission) => ({
+                  userId: permission.principalId,
+                  permission: permission.permission,
+                  boardId: input.entityId,
+                })),
+              )
+              .run();
+          });
+        },
+      });
+    }),
+  saveGroupBoardPermissions: protectedProcedure
+    .meta({
+      openapi: {
+        method: "PUT",
+        path: "/api/boards/{entityId}/permissions/groups",
+        operationId: "set_board_group_permissions",
+        summary: "Replace the groups that have access to a board.",
+        tags: ["boards"],
+        protect: true,
       },
-    });
-  }),
-  saveGroupBoardPermissions: protectedProcedure.input(boardSavePermissionsSchema).mutation(async ({ input, ctx }) => {
-    await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.entityId), "full");
+      access: "Full access to the board.",
+    })
+    .input(boardSavePermissionsSchema)
+    .output(documentedOutput(z.void()))
+    .mutation(async ({ input, ctx }) => {
+      await throwIfActionForbiddenAsync(ctx, eq(boards.id, input.entityId), "full");
 
-    await handleTransactionsAsync(ctx.db, {
-      async handleAsync(db, schema) {
-        await db.transaction(async (transaction) => {
-          await transaction
-            .delete(schema.boardGroupPermissions)
-            .where(eq(boardGroupPermissions.boardId, input.entityId));
-          if (input.permissions.length === 0) {
-            return;
-          }
-          await transaction.insert(schema.boardGroupPermissions).values(
-            input.permissions.map((permission) => ({
-              groupId: permission.principalId,
-              permission: permission.permission,
-              boardId: input.entityId,
-            })),
-          );
-        });
-      },
-      handleSync(db) {
-        db.transaction((transaction) => {
-          transaction.delete(boardGroupPermissions).where(eq(boardGroupPermissions.boardId, input.entityId)).run();
-          if (input.permissions.length === 0) {
-            return;
-          }
-          transaction
-            .insert(boardGroupPermissions)
-            .values(
+      await handleTransactionsAsync(ctx.db, {
+        async handleAsync(db, schema) {
+          await db.transaction(async (transaction) => {
+            await transaction
+              .delete(schema.boardGroupPermissions)
+              .where(eq(boardGroupPermissions.boardId, input.entityId));
+            if (input.permissions.length === 0) {
+              return;
+            }
+            await transaction.insert(schema.boardGroupPermissions).values(
               input.permissions.map((permission) => ({
                 groupId: permission.principalId,
                 permission: permission.permission,
                 boardId: input.entityId,
               })),
-            )
-            .run();
-        });
-      },
-    });
-  }),
+            );
+          });
+        },
+        handleSync(db) {
+          db.transaction((transaction) => {
+            transaction.delete(boardGroupPermissions).where(eq(boardGroupPermissions.boardId, input.entityId)).run();
+            if (input.permissions.length === 0) {
+              return;
+            }
+            transaction
+              .insert(boardGroupPermissions)
+              .values(
+                input.permissions.map((permission) => ({
+                  groupId: permission.principalId,
+                  permission: permission.permission,
+                  boardId: input.entityId,
+                })),
+              )
+              .run();
+          });
+        },
+      });
+    }),
   importOldmarrConfig: permissionRequiredProcedure
     .requiresPermission("board-create")
     .input(importJsonFileSchema)
@@ -1275,9 +1524,48 @@ export const boardRouter = createTRPCRouter({
       const oldmarr = oldmarrConfigSchema.parse(JSON.parse(content));
       await importOldmarrAsync(ctx.db, oldmarr, input.configuration);
     }),
+  importOldmarrBoard: permissionRequiredProcedure
+    .requiresPermission("board-create")
+    .meta({
+      openapi: {
+        method: "POST",
+        path: "/api/boards/import",
+        operationId: "import_board",
+        summary: "Create a board from an exported Homarr configuration of the versions before 1.0.",
+        tags: ["boards"],
+        protect: true,
+      },
+    })
+    .input(
+      oldmarrImportConfigurationSchema.extend({
+        config: z
+          .record(z.string(), anyValue("The format belongs to old Homarr versions and is checked when it is read."))
+          .describe("The content of the exported JSON file."),
+      }),
+    )
+    .output(z.void())
+    .mutation(async ({ input: { config, ...configuration }, ctx }) => {
+      const oldmarr = oldmarrConfigSchema.safeParse(config);
+      if (!oldmarr.success) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "The configuration is not a valid export",
+          cause: oldmarr.error,
+        });
+      }
+      await importOldmarrAsync(ctx.db, oldmarr.data, configuration);
+    }),
   addItem: protectedProcedure
     .meta({
-      openapi: { method: "POST", path: "/api/boards/items", tags: ["boards"], protect: true },
+      openapi: {
+        method: "POST",
+        path: "/api/boards/items",
+        operationId: "add_board_item",
+        summary: "Add an item to a board.",
+        tags: ["boards"],
+        protect: true,
+      },
+      access: "Modify access to the board.",
       mcp: {
         enabled: true,
         description:
@@ -1813,17 +2101,15 @@ const saveBoardContentAsync = async (
               addedSections
                 .filter((section) => section.kind === "dynamic")
                 .flatMap((section) =>
-                  section.layouts.map(
-                    (sectionLayout): InferInsertModel<typeof schema.sectionLayouts> => ({
-                      layoutId: sectionLayout.layoutId,
-                      sectionId: section.id,
-                      parentSectionId: sectionLayout.parentSectionId,
-                      height: sectionLayout.height,
-                      width: sectionLayout.width,
-                      xOffset: sectionLayout.xOffset,
-                      yOffset: sectionLayout.yOffset,
-                    }),
-                  ),
+                  section.layouts.map((sectionLayout): InferInsertModel<typeof schema.sectionLayouts> => ({
+                    layoutId: sectionLayout.layoutId,
+                    sectionId: section.id,
+                    parentSectionId: sectionLayout.parentSectionId,
+                    height: sectionLayout.height,
+                    width: sectionLayout.width,
+                    xOffset: sectionLayout.xOffset,
+                    yOffset: sectionLayout.yOffset,
+                  })),
                 ),
             );
           }
@@ -1843,17 +2129,15 @@ const saveBoardContentAsync = async (
           );
           await transaction.insert(schema.itemLayouts).values(
             addedItems.flatMap((item) =>
-              item.layouts.map(
-                (layoutSection): InferInsertModel<typeof schema.itemLayouts> => ({
-                  layoutId: layoutSection.layoutId,
-                  sectionId: layoutSection.sectionId,
-                  itemId: item.id,
-                  height: layoutSection.height,
-                  width: layoutSection.width,
-                  xOffset: layoutSection.xOffset,
-                  yOffset: layoutSection.yOffset,
-                }),
-              ),
+              item.layouts.map((layoutSection): InferInsertModel<typeof schema.itemLayouts> => ({
+                layoutId: layoutSection.layoutId,
+                sectionId: layoutSection.sectionId,
+                itemId: item.id,
+                height: layoutSection.height,
+                width: layoutSection.width,
+                xOffset: layoutSection.xOffset,
+                yOffset: layoutSection.yOffset,
+              })),
             ),
           );
         }
@@ -2030,17 +2314,15 @@ const saveBoardContentAsync = async (
                 addedSections
                   .filter((section) => section.kind === "dynamic")
                   .flatMap((section) =>
-                    section.layouts.map(
-                      (sectionLayout): InferInsertModel<typeof sectionLayouts> => ({
-                        layoutId: sectionLayout.layoutId,
-                        sectionId: section.id,
-                        parentSectionId: sectionLayout.parentSectionId,
-                        height: sectionLayout.height,
-                        width: sectionLayout.width,
-                        xOffset: sectionLayout.xOffset,
-                        yOffset: sectionLayout.yOffset,
-                      }),
-                    ),
+                    section.layouts.map((sectionLayout): InferInsertModel<typeof sectionLayouts> => ({
+                      layoutId: sectionLayout.layoutId,
+                      sectionId: section.id,
+                      parentSectionId: sectionLayout.parentSectionId,
+                      height: sectionLayout.height,
+                      width: sectionLayout.width,
+                      xOffset: sectionLayout.xOffset,
+                      yOffset: sectionLayout.yOffset,
+                    })),
                   ),
               )
               .run();
@@ -2066,17 +2348,15 @@ const saveBoardContentAsync = async (
             .insert(itemLayouts)
             .values(
               addedItems.flatMap((item) =>
-                item.layouts.map(
-                  (layoutSection): InferInsertModel<typeof itemLayouts> => ({
-                    layoutId: layoutSection.layoutId,
-                    sectionId: layoutSection.sectionId,
-                    itemId: item.id,
-                    height: layoutSection.height,
-                    width: layoutSection.width,
-                    xOffset: layoutSection.xOffset,
-                    yOffset: layoutSection.yOffset,
-                  }),
-                ),
+                item.layouts.map((layoutSection): InferInsertModel<typeof itemLayouts> => ({
+                  layoutId: layoutSection.layoutId,
+                  sectionId: layoutSection.sectionId,
+                  itemId: item.id,
+                  height: layoutSection.height,
+                  width: layoutSection.width,
+                  xOffset: layoutSection.xOffset,
+                  yOffset: layoutSection.yOffset,
+                })),
               ),
             )
             .run();

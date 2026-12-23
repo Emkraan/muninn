@@ -10,6 +10,8 @@ export type { Session } from "next-auth";
 
 declare module "next-auth" {
   interface Session {
+    /** Set when the caller signed in with an API key and not as a person. */
+    isApiKey?: true;
     user: {
       id: string;
       permissions: GroupPermissionKey[];
