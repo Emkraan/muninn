@@ -76,16 +76,10 @@ Use the OpenAPI endpoints. API keys on `/api/trpc/...` are deprecated and will s
 
 ### Usage Examples
 
-**OpenAPI endpoint:**
+List the apps:
 
 ```bash
-curl -H 'ApiKey: <id>.<token>' http://localhost:7575/api/health/live
-```
-
-**tRPC endpoint:**
-
-```bash
-curl -H 'ApiKey: <id>.<token>' http://localhost:7575/api/trpc/app.all
+curl -H 'ApiKey: <id>.<token>' http://localhost:7575/api/v1/apps
 ```
 
 ### Use Cases
