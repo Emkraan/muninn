@@ -77,6 +77,25 @@ jobs:
           packages/auth/api-key/test
           apps/nextjs/src/app/api
 
+      # docs-deploy.yml builds the docs only after a merge, so a broken page or
+      # dependency would first show on main. Compared with the base commit; a
+      # manual run has none and always builds.
+      - name: Check whether the docs are affected
+        id: docs
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          if [ -n "$BASE_SHA" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            changed="$(git diff --name-only "$BASE_SHA" HEAD -- apps/docs packages/definitions/src/docs pnpm-lock.yaml pnpm-workspace.yaml)"
+            [ -n "$changed" ] || exit 0
+          fi
+          echo "affected=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build docs
+        if: steps.docs.outputs.affected == 'true'
+        run: pnpm -F @homarr/docs build
+
   ci:
     name: ci
     needs: [base, check]

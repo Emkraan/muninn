@@ -6,6 +6,12 @@
       "description": "Hold dotenv below 18: 18 ships its own `dotenv` CLI (`dotenv run -f`) that shadows dotenv-cli's `dotenv -e ... --` used by every with-env script and breaks next build. Lift the hold in the change that migrates the scripts.",
       "matchPackageNames": ["dotenv"],
       "allowedVersions": "<18.0.0"
+    },
+    {
+      "description": "Hold the js-yaml 3 override below 4: gray-matter calls yaml.safeLoad, which js-yaml 4 removed, so the docs build breaks. Lift the hold when gray-matter no longer asks for js-yaml 3.",
+      "matchPackageNames": ["js-yaml"],
+      "matchCurrentValue": "/^>=3\\./",
+      "allowedVersions": "<4.0.0"
     }
   ]
 }
