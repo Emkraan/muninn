@@ -2373,7 +2373,7 @@
                         ]
                       },
                       "managed": {
-                        "description": "deployment: set by an environment variable of the server, so it cannot be changed or deleted here.",
+                        "description": "deployment: set by an environment variable of the server, so only its scopes change here and it cannot be deleted.",
                         "enum": [
                           "user",
                           "deployment"
@@ -2769,7 +2769,7 @@
     },
     "/api/v1/api-keys/{id}": {
       "patch": {
-        "description": "Needs: Your own key. An API key also needs other-manage-api-keys.",
+        "description": "Needs: Your own key, or any key with other-manage-api-keys, which an API key always needs. A key set by the deployment needs every permission.",
         "operationId": "update_api_key_scopes",
         "parameters": [
           {
@@ -2897,11 +2897,11 @@
             "apikey": []
           }
         ],
-        "summary": "Change what one of your own API keys may do.",
+        "summary": "Change what an API key may do.",
         "tags": [
           "apiKeys"
         ],
-        "x-access": "Your own key. An API key also needs other-manage-api-keys.",
+        "x-access": "Your own key, or any key with other-manage-api-keys, which an API key always needs. A key set by the deployment needs every permission.",
         "x-permission": null
       }
     },

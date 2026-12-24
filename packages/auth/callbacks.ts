@@ -6,13 +6,13 @@ import type { Database } from "@homarr/db";
 import { eq, inArray } from "@homarr/db";
 import { groupMembers, groupPermissions, users } from "@homarr/db/schema";
 import type { GroupPermissionKey } from "@homarr/definitions";
-import { getPermissionsWithChildren, groupPermissionKeys } from "@homarr/definitions";
+import { getPermissionsWithChildren } from "@homarr/definitions";
 
-import { getServicePrincipalIds, isServicePrincipalId } from "./api-key/service-keys";
+import { getServicePermissionsAsync, isServicePrincipalId } from "./api-key/service-keys";
 
 export const getCurrentUserPermissionsAsync = async (db: Database, userId: string): Promise<GroupPermissionKey[]> => {
   if (isServicePrincipalId(userId)) {
-    return getServicePrincipalIds().includes(userId) ? [...groupPermissionKeys] : [];
+    return await getServicePermissionsAsync(db, userId);
   }
 
   const dbGroupMembers = await db.query.groupMembers.findMany({

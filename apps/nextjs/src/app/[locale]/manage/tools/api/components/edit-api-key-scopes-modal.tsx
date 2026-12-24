@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { MultiSelect, Stack, TextInput } from "@mantine/core";
+import { MultiSelect, Stack, Switch, TextInput } from "@mantine/core";
 import { z } from "zod/v4";
 
 import { clientApi } from "@homarr/api/client";
@@ -15,20 +15,27 @@ import { useI18n, useScopedI18n } from "@homarr/translation/client";
 
 import { scopeOption } from "./create-api-key-modal";
 
-const formSchema = z.object({
-  scopes: z.array(z.string()).min(1),
-});
+const formSchema = z
+  .object({ fullAccess: z.boolean(), scopes: z.array(z.string()) })
+  .refine(({ fullAccess, scopes }) => fullAccess || scopes.length > 0, { path: ["scopes"] });
+
+// "admin" includes every other scope, so the switch stands for it and the list leaves it out.
+const selectableScopes = groupPermissionKeys.filter((permission) => permission !== "admin");
 
 export const EditApiKeyScopesModal = createModal<{ id: string; name: string; scopes: string[] }>(
   ({ actions, innerProps }) => {
     const t = useScopedI18n("management.page.tool.api.tab.apiKey");
     const tRoot = useI18n();
 
+    // A key without scopes is from before they existed and may do everything.
+    const hasFullAccess = innerProps.scopes.length === 0 || innerProps.scopes.includes("admin");
     const form = useZodForm(formSchema, {
-      initialValues: { scopes: innerProps.scopes },
+      initialValues: hasFullAccess
+        ? { fullAccess: true, scopes: [...selectableScopes] }
+        : { fullAccess: false, scopes: innerProps.scopes },
     });
 
-    const scopeOptions = useMemo(() => groupPermissionKeys.map((permission) => scopeOption(permission)), []);
+    const scopeOptions = useMemo(() => selectableScopes.map((permission) => scopeOption(permission)), []);
 
     const { mutate, isPending } = clientApi.apiKeys.update.useMutation({
       async onSuccess() {
@@ -43,23 +50,34 @@ export const EditApiKeyScopesModal = createModal<{ id: string; name: string; sco
 
     const handleSubmit = (values: z.infer<typeof formSchema>) => {
       // Values originate from groupPermissionKeys, so the cast is safe.
-      mutate({ id: innerProps.id, scopes: values.scopes as GroupPermissionKey[] });
+      mutate({ id: innerProps.id, scopes: values.fullAccess ? ["admin"] : (values.scopes as GroupPermissionKey[]) });
     };
 
     return (
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack gap="md">
           <TextInput label={t("create.field.name.label")} value={innerProps.name} disabled readOnly />
-          <MultiSelect
-            label={t("create.field.scopes.label")}
-            description={t("create.field.scopes.description")}
-            data={scopeOptions}
-            searchable
-            clearable
+          <Switch
+            label={t("editScopes.fullAccess.label")}
+            description={t("editScopes.fullAccess.description")}
             data-autofocus
-            {...form.getInputProps("scopes")}
+            {...form.getInputProps("fullAccess", { type: "checkbox" })}
           />
-          <ModalFormFooter onCancel={actions.closeModal} loading={isPending} submitLabel={tRoot("common.action.saveChanges")} />
+          {!form.values.fullAccess && (
+            <MultiSelect
+              label={t("create.field.scopes.label")}
+              description={t("editScopes.description")}
+              data={scopeOptions}
+              searchable
+              clearable
+              {...form.getInputProps("scopes")}
+            />
+          )}
+          <ModalFormFooter
+            onCancel={actions.closeModal}
+            loading={isPending}
+            submitLabel={tRoot("common.action.saveChanges")}
+          />
         </Stack>
       </form>
     );

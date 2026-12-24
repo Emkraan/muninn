@@ -5051,7 +5051,12 @@
                 }
               },
               "editScopes": {
-                "title": "Edit API key scopes"
+                "title": "Edit API key scopes",
+                "description": "Permissions this key grants. The change applies from its next request.",
+                "fullAccess": {
+                  "label": "Full access",
+                  "description": "Every permission, those added later included."
+                }
               },
               "create": {
                 "title": "Create API key",
@@ -5850,6 +5855,9 @@
       },
       "tools": {
         "label": "Tools",
+        "api": {
+          "label": "API"
+        },
         "tasks": {
           "label": "Tasks"
         },
