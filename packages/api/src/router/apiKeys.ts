@@ -4,7 +4,12 @@ import { z } from "zod/v4";
 import { randomBytes } from "crypto";
 
 import { hashPasswordAsync } from "@homarr/auth";
-import { getServicePrincipalIds, isServicePrincipalId } from "@homarr/auth/api-key";
+import {
+  getServicePrincipalIds,
+  getServiceScopesAsync,
+  isServicePrincipalId,
+  setServiceScopesAsync,
+} from "@homarr/auth/api-key";
 import { generateSecureRandomToken } from "@homarr/common/server";
 import { and, eq } from "@homarr/db";
 import { apiKeys } from "@homarr/db/schema";
@@ -12,6 +17,7 @@ import type { Session } from "@homarr/auth";
 import { getPermissionsWithChildren, groupPermissionKeys } from "@homarr/definitions";
 import { apiKeyCreateSchema, apiKeyUpdateSchema, defaultApiKeyScopes } from "@homarr/validation/api-key";
 
+import { writeAuditEntry } from "../audit";
 import { createTRPCRouter, permissionRequiredProcedure, protectedProcedure } from "../trpc";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -53,7 +59,7 @@ export const apiKeysRouter = createTRPCRouter({
           managed: z
             .enum(["user", "deployment"])
             .describe(
-              "deployment: set by an environment variable of the server, so it cannot be changed or deleted here.",
+              "deployment: set by an environment variable of the server, so only its scopes change here and it cannot be deleted.",
             ),
           user: z.object({
             id: z.string(),
@@ -87,18 +93,26 @@ export const apiKeysRouter = createTRPCRouter({
         },
       });
 
-      const serviceKeys = getServicePrincipalIds().map((principalId) => ({
-        id: principalId,
-        name: principalId,
-        scopes: JSON.stringify(groupPermissionKeys),
-        expiresAt: null,
-        createdAt: null,
-        lastUsedAt: null,
-        managed: "deployment" as const,
-        user: { id: principalId, name: principalId, image: null, email: null },
-      }));
+      const serviceKeys = await Promise.all(
+        getServicePrincipalIds().map(async (principalId) => ({
+          id: principalId,
+          name: principalId,
+          scopes: JSON.stringify((await getServiceScopesAsync(ctx.db, principalId)) ?? groupPermissionKeys),
+          expiresAt: null,
+          createdAt: null,
+          lastUsedAt: null,
+          managed: "deployment" as const,
+          user: { id: principalId, name: principalId, image: null, email: null },
+        })),
+      );
 
-      return [...serviceKeys, ...userKeys.map((userKey) => ({ ...userKey, managed: "user" as const }))];
+      return [
+        ...serviceKeys,
+        // What was chosen for a service is a row of this table as well, but no key.
+        ...userKeys
+          .filter(({ id }) => !isServicePrincipalId(id))
+          .map((userKey) => ({ ...userKey, managed: "user" as const })),
+      ];
     }),
   // Decoupled from the "admin" permission: any authenticated user may mint a key,
   // but only for scopes they themselves hold (validated below) and always bound
@@ -167,24 +181,26 @@ export const apiKeysRouter = createTRPCRouter({
       const secret = `${id}.${token}`;
       return { id, token: secret, apiKey: secret };
     }),
-  // Edit the scopes of an EXISTING key. Owner-bound: a caller may only edit
-  // their own keys, and the same escalation guard as create applies, so a key
-  // can never be widened beyond what its owner holds. Only the scopes column is
-  // written; the key secret is never rotated (existing clients keep working).
+  // Edit the scopes of an EXISTING key: one's own, or anyone's with the
+  // key-management permission. The same escalation guard as create applies, and
+  // at sign-in a key never exceeds what its owner holds. Only the scopes column
+  // is written; the key secret is never rotated (existing clients keep working).
   update: protectedProcedure
     .meta({
       openapi: {
         method: "PATCH",
         path: "/api/v1/api-keys/{id}",
         operationId: "update_api_key_scopes",
-        summary: "Change what one of your own API keys may do.",
+        summary: "Change what an API key may do.",
         tags: ["apiKeys"],
         protect: true,
       },
-      access: "Your own key. An API key also needs other-manage-api-keys.",
+      access:
+        "Your own key, or any key with other-manage-api-keys, which an API key always needs. A key set by the deployment needs every permission.",
       mcp: {
         enabled: true,
-        description: "Update the scopes of one of your own API keys. Input: id (string), scopes (permission keys).",
+        description:
+          "Update the scopes of an API key. Input: id (string), scopes (permission keys; admin is everything). service:<name> is the key the deployment sets.",
       },
     })
     .input(apiKeyUpdateSchema)
@@ -202,10 +218,39 @@ export const apiKeysRouter = createTRPCRouter({
         });
       }
 
-      // Owner-bound: confirm the key exists AND belongs to the caller before writing.
+      const auditAsync = async (before: string | null) =>
+        await writeAuditEntry(ctx.db, {
+          userId: ctx.session.user.id,
+          userEmail: ctx.session.user.email ?? "",
+          action: "apiKeys.update",
+          targetId: input.id,
+          detail: { before, after: input.scopes },
+          outcome: "success",
+          resourceType: "api_key",
+          resourceId: input.id,
+        });
+
+      if (isServicePrincipalId(input.id)) {
+        if (!getServicePrincipalIds().includes(input.id)) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "API key not found" });
+        }
+        // Without this a service that was cut down could give itself everything back.
+        if (!groupPermissionKeys.every((permission) => callerPermissions.has(permission))) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Only a caller who holds every permission can change a key that the deployment sets",
+          });
+        }
+        const before = await getServiceScopesAsync(ctx.db, input.id);
+        await setServiceScopesAsync(ctx.db, input.id, input.scopes);
+        await auditAsync(before && JSON.stringify(before));
+        return;
+      }
+
+      const mayManageAll = callerPermissions.has("other-manage-api-keys");
       const existing = await ctx.db.query.apiKeys.findFirst({
-        where: and(eq(apiKeys.id, input.id), eq(apiKeys.userId, ctx.session.user.id)),
-        columns: { id: true },
+        where: and(eq(apiKeys.id, input.id), mayManageAll ? undefined : eq(apiKeys.userId, ctx.session.user.id)),
+        columns: { id: true, scopes: true },
       });
       if (!existing) {
         throw new TRPCError({ code: "NOT_FOUND", message: "API key not found" });
@@ -215,6 +260,7 @@ export const apiKeysRouter = createTRPCRouter({
         .update(apiKeys)
         .set({ scopes: JSON.stringify(input.scopes) })
         .where(eq(apiKeys.id, input.id));
+      await auditAsync(existing.scopes);
     }),
   delete: permissionRequiredProcedure
     .requiresPermission("other-manage-api-keys")

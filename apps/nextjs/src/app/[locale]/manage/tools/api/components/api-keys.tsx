@@ -22,7 +22,6 @@ dayjs.extend(relativeTime);
 
 interface ApiKeysManagementProps {
   apiKeys: RouterOutputs["apiKeys"]["getAll"];
-  currentUserId: string;
 }
 
 type ApiKeyRow = RouterOutputs["apiKeys"]["getAll"][number];
@@ -37,7 +36,7 @@ const parseScopes = (scopes: string | null): string[] => {
   }
 };
 
-export const ApiKeysManagement = ({ apiKeys, currentUserId }: ApiKeysManagementProps) => {
+export const ApiKeysManagement = ({ apiKeys }: ApiKeysManagementProps) => {
   const { openModal: openCreateModal } = useModalAction(CreateApiKeyModal);
   const { openModal: openEditModal } = useModalAction(EditApiKeyScopesModal);
   const { openConfirmModal } = useConfirmModal();
@@ -146,21 +145,19 @@ export const ApiKeysManagement = ({ apiKeys, currentUserId }: ApiKeysManagementP
         header: t("table.header.actions"),
         Cell: ({ row }) => (
           <Group gap="xs">
-            {row.original.user.id === currentUserId && (
-              <ActionIcon
-                variant="subtle"
-                aria-label="Edit scopes"
-                onClick={() =>
-                  openEditModal({
-                    id: row.original.id,
-                    name: row.original.name || row.original.id,
-                    scopes: parseScopes(row.original.scopes),
-                  })
-                }
-              >
-                <IconPencil size="1rem" />
-              </ActionIcon>
-            )}
+            <ActionIcon
+              variant="subtle"
+              aria-label={t("editScopes.title")}
+              onClick={() =>
+                openEditModal({
+                  id: row.original.id,
+                  name: row.original.name || row.original.id,
+                  scopes: parseScopes(row.original.scopes),
+                })
+              }
+            >
+              <IconPencil size="1rem" />
+            </ActionIcon>
             {row.original.managed === "user" && (
               <ActionIcon onClick={() => handleDelete(row.original.id)} loading={isPendingDelete} c="red">
                 <IconTrash size="1rem" />
@@ -170,7 +167,7 @@ export const ApiKeysManagement = ({ apiKeys, currentUserId }: ApiKeysManagementP
         ),
       },
     ],
-    [t, handleDelete, isPendingDelete, openEditModal, currentUserId],
+    [t, handleDelete, isPendingDelete, openEditModal],
   );
 
   const table = useMantineReactTable({

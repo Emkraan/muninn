@@ -10,7 +10,7 @@ import { groupPermissionKeys } from "@homarr/definitions";
 
 import { hashPasswordAsync } from "../../security";
 import { getSessionFromApiKeyAsync } from "../get-api-key-session";
-import { getServicePrincipalIds, logServiceKeys } from "../service-keys";
+import { getServicePrincipalIds, logServiceKeys, setServiceScopesAsync } from "../service-keys";
 
 const { logged, log } = vi.hoisted(() => {
   const logged: string[] = [];
@@ -104,6 +104,37 @@ describe("service keys", () => {
     expect(logged).toEqual([]);
     expect(getServicePrincipalIds()).toEqual([]);
     expect(await getSessionFromApiKeyAsync(db, "", ...requestParams)).toBeNull();
+  });
+
+  test("a service holds what was chosen for it, and so do the keys it made", async () => {
+    const db = createDb();
+    const key = createKey();
+    vi.stubEnv("SERVICE_KEY_CLAUDIUS", key);
+    const permissionsAsync = async (rawKey: string) =>
+      (await getSessionFromApiKeyAsync(db, rawKey, ...requestParams))?.user.permissions.toSorted();
+    await permissionsAsync(key);
+    const [id, token] = [createId(), createKey()];
+    await db.insert(apiKeys).values({
+      id,
+      apiKey: await hashPasswordAsync(token),
+      userId: "service:claudius",
+      name: "made by the service",
+      scopes: JSON.stringify(["other-view-logs", "media-upload"]),
+    });
+
+    await Promise.all([1, 2].map(async () => await setServiceScopesAsync(db, "service:claudius", ["media-full-all"])));
+
+    expect(await permissionsAsync(key)).toEqual(["media-full-all", "media-upload", "media-view-all"]);
+    expect(await permissionsAsync(`${id}.${token}`)).toEqual(["media-upload"]);
+    // The stored choice is a row of the key table, but nobody can sign in with it.
+    expect(await permissionsAsync("service:claudius.")).toBeUndefined();
+    expect(await permissionsAsync("service:claudius.x")).toBeUndefined();
+
+    await setServiceScopesAsync(db, "service:claudius", ["admin"]);
+    expect(await permissionsAsync(key)).toEqual([...groupPermissionKeys].toSorted());
+
+    await db.update(apiKeys).set({ scopes: "{" }).where(eq(apiKeys.id, "service:claudius"));
+    await expect(permissionsAsync(key)).rejects.toThrow("cannot be read");
   });
 
   test("a key that a service made stops working with the service", async () => {

@@ -4,12 +4,12 @@ import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database } from "@homarr/db";
 import { eq } from "@homarr/db";
 import { apiKeys } from "@homarr/db/schema";
-import type { GroupPermissionKey } from "@homarr/definitions";
 import { getPermissionsWithChildren } from "@homarr/definitions";
 
 import { comparePasswordsAsync } from "../security";
 import { createSessionAsync } from "../server";
-import { ensureServiceUserAsync, findServicePrincipalId } from "./service-keys";
+import { parseScopes } from "./scopes";
+import { ensureServiceUserAsync, findServicePrincipalId, isServicePrincipalId } from "./service-keys";
 
 const logger = createLogger({ module: "apiKeyAuth" });
 
@@ -18,24 +18,6 @@ const logger = createLogger({ module: "apiKeyAuth" });
 // once per key id per process so operators are nudged to re-issue scoped keys.
 // New keys always carry an explicit, non-empty scopes array.
 const warnedLegacyKeyIds = new Set<string>();
-
-const parseScopes = (raw: string | null): GroupPermissionKey[] | null => {
-  if (raw === null || raw.length === 0) {
-    return null;
-  }
-
-  try {
-    const parsed = JSON.parse(raw) as unknown;
-    if (!Array.isArray(parsed) || parsed.length === 0) {
-      return null;
-    }
-    return parsed.filter((value): value is GroupPermissionKey => typeof value === "string");
-  } catch {
-    // Malformed scopes are treated as a legacy full-permission key rather than
-    // silently locking the key out.
-    return null;
-  }
-};
 
 /**
  * Validate an API key from the request header and return a session if valid.
@@ -66,7 +48,8 @@ export const getSessionFromApiKeyAsync = async (
 
   const [apiKeyId, apiKey] = apiKeyHeaderValue.split(".");
 
-  if (!apiKeyId || !apiKey) {
+  // The row under a service's id holds what the service may do and is no key.
+  if (!apiKeyId || !apiKey || isServicePrincipalId(apiKeyId)) {
     logger.warn("Failed to authenticate with api-key", { ipAddress, userAgent, reason: "API_KEY_INVALID_FORMAT" });
     return null;
   }

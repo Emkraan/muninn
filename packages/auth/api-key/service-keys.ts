@@ -3,7 +3,11 @@ import { createHash, timingSafeEqual } from "crypto";
 import { createLogger } from "@homarr/core/infrastructure/logs";
 import type { Database } from "@homarr/db";
 import { eq } from "@homarr/db";
-import { users } from "@homarr/db/schema";
+import { apiKeys, users } from "@homarr/db/schema";
+import type { GroupPermissionKey } from "@homarr/definitions";
+import { getPermissionsWithChildren, groupPermissionKeys } from "@homarr/definitions";
+
+import { parseScopes } from "./scopes";
 
 const logger = createLogger({ module: "serviceKeys" });
 
@@ -102,4 +106,51 @@ export const ensureServiceUserAsync = async (db: Database, principalId: string) 
     throw error;
   }
   return { id: principalId, name: principalId, email: null, emailVerified: null };
+};
+
+const getServiceScopesRowAsync = async (db: Database, principalId: string) =>
+  await db.query.apiKeys.findFirst({ where: eq(apiKeys.id, principalId), columns: { scopes: true } });
+
+/**
+ * What was chosen for a service in the web page or over the API, or null when
+ * nothing was. The choice is a row in the key table under the id of the
+ * principal, with no hash, so it never signs anyone in.
+ */
+export const getServiceScopesAsync = async (
+  db: Database,
+  principalId: string,
+): Promise<GroupPermissionKey[] | null> => {
+  const row = await getServiceScopesRowAsync(db, principalId);
+  if (!row) return null;
+  const scopes = parseScopes(row.scopes);
+  // Guessing "everything" would hand back what someone took away.
+  if (scopes === null) throw new Error(`The stored scopes of ${principalId} cannot be read`);
+  return scopes;
+};
+
+/** Everything, or what was chosen. Nothing once the variable is gone. */
+export const getServicePermissionsAsync = async (db: Database, principalId: string): Promise<GroupPermissionKey[]> => {
+  if (!getServicePrincipalIds().includes(principalId)) return [];
+  const scopes = await getServiceScopesAsync(db, principalId);
+  return scopes === null ? [...groupPermissionKeys] : getPermissionsWithChildren(scopes);
+};
+
+export const setServiceScopesAsync = async (db: Database, principalId: string, scopes: GroupPermissionKey[]) => {
+  await ensureServiceUserAsync(db, principalId);
+  const value = JSON.stringify(scopes);
+  const updateAsync = async () => await db.update(apiKeys).set({ scopes: value }).where(eq(apiKeys.id, principalId));
+
+  if ((await getServiceScopesRowAsync(db, principalId)) !== undefined) {
+    await updateAsync();
+    return;
+  }
+  try {
+    await db
+      .insert(apiKeys)
+      .values({ id: principalId, apiKey: "", userId: principalId, name: principalId, scopes: value });
+  } catch (error) {
+    // Two first changes at the same time: the other one created it.
+    if ((await getServiceScopesRowAsync(db, principalId)) === undefined) throw error;
+    await updateAsync();
+  }
 };

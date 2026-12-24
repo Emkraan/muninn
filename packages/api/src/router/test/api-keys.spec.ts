@@ -7,9 +7,12 @@ import { createId } from "@homarr/common";
 import { apiKeys, users } from "@homarr/db/schema";
 import { createDb } from "@homarr/db/test";
 import type { GroupPermissionKey } from "@homarr/definitions";
+import { groupPermissionKeys } from "@homarr/definitions";
 
 import { apiKeysRouter } from "../apiKeys";
 
+// The audit log signs its entries with a key derived from this one.
+vi.mock("@homarr/common/env", () => ({ env: { SECRET_ENCRYPTION_KEY: "0".repeat(64) } }));
 vi.mock("@homarr/auth", async () => {
   const security = await import("@homarr/auth/security");
   return { ...security, auth: () => null };
@@ -88,6 +91,42 @@ describe("API keys", () => {
 
     const holding = await setupAsync(["other-view-logs", "other-manage-api-keys"], true);
     await expect(holding.caller.create({ name: "next", scopes: ["other-view-logs"] })).resolves.toHaveProperty("token");
+  });
+
+  test("with the key-management permission anyone's key is changed, without it only one's own", async () => {
+    const { db, caller } = await setupAsync(["other-view-logs", "media-upload", "other-manage-api-keys"]);
+    await db.insert(users).values({ id: "other", name: "other" });
+    await db.insert(apiKeys).values({ id: "theirs", apiKey: "hash", userId: "other", name: "theirs", scopes: "[]" });
+
+    await caller.update({ id: "theirs", scopes: ["media-upload"] });
+    expect((await db.query.apiKeys.findFirst())?.scopes).toBe('["media-upload"]');
+    await expect(caller.update({ id: "theirs", scopes: ["admin"] })).rejects.toThrow("permissions you do not have");
+
+    const session: Session = {
+      user: { id: "someone-else", permissions: ["media-upload"], colorScheme: "light" },
+      expires: new Date().toISOString(),
+    };
+    const without = apiKeysRouter.createCaller({ db, deviceType: undefined, session });
+    await expect(without.update({ id: "theirs", scopes: ["media-upload"] })).rejects.toThrow("not found");
+  });
+
+  test("only a holder of every permission chooses what a service key may do", async () => {
+    vi.stubEnv("SERVICE_KEY_CLAUDIUS", randomBytes(24).toString("hex"));
+    const id = "service:claudius";
+    const partly = await setupAsync(["other-manage-api-keys", "other-view-logs"]);
+    await expect(partly.caller.update({ id, scopes: ["other-view-logs"] })).rejects.toThrow("every permission");
+
+    const { db, caller } = await setupAsync([...groupPermissionKeys]);
+    await expect(caller.update({ id: "service:gone", scopes: ["other-view-logs"] })).rejects.toThrow("not found");
+    await expect(caller.update({ id, scopes: [] })).rejects.toThrow();
+    await caller.update({ id, scopes: ["other-view-logs"] });
+    await caller.update({ id, scopes: ["media-upload"] });
+
+    const listed = await caller.getAll();
+    expect(listed).toMatchObject([{ id, managed: "deployment", scopes: '["media-upload"]' }]);
+    const [, change] = await db.query.adminAudit.findMany();
+    expect(change).toMatchObject({ action: "apiKeys.update", targetId: id });
+    expect(JSON.parse(change?.detail ?? "")).toEqual({ before: '["other-view-logs"]', after: ["media-upload"] });
   });
 
   test("service keys are listed as managed by the deployment and cannot be deleted", async () => {
