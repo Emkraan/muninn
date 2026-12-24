@@ -136,5 +136,9 @@ export const config = {
   // Run on every path except Next.js internals and static assets.
   // Expanded from the Homarr default to cover /api/ for rate limiting and
   // request-id injection (admin-hub-standard §12).
-  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  // sw.js and manifest.webmanifest are served from the root: adding a language to
+  // their path makes them 404, and then Muninn cannot be installed as an app.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon\\.ico$|sw\\.js$|manifest\\.webmanifest$|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
 };

@@ -5085,7 +5085,7 @@
                 "neverUsed": "Never used",
                 "legacyBadge": "Legacy (full access)",
                 "deploymentBadge": "Set by the deployment",
-                "scopeCount": "{count} scopes",
+                "scopeCount": "{count, plural, one {# scope} other {# scopes}}",
                 "header": {
                   "id": "ID",
                   "name": "Name",
