@@ -84,7 +84,9 @@ export const ApiKeysManagement = ({ apiKeys }: ApiKeysManagementProps) => {
               ) : (
                 <Tooltip label={scopes.join(", ")} multiline maw={320}>
                   <Text size="xs" c="dimmed">
-                    {t("table.scopeCount", { count: scopes.length })}
+                    {scopes.includes("admin")
+                      ? t("editScopes.fullAccess.label")
+                      : t("table.scopeCount", { count: scopes.length })}
                   </Text>
                 </Tooltip>
               )}
