@@ -62,6 +62,7 @@ const readOnlyModules = {
   toolbar: false,
 };
 
+// Without "formula" and "video" on purpose: the HTML export of quill does not escape them (GHSA-v3m3-f69x-jf25).
 const quillFormats = [
   "bold",
   "italic",

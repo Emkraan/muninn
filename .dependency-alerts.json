@@ -1,0 +1,9 @@
+{
+  "no_fix": {
+    "GHSA-v3m3-f69x-jf25": {
+      "package": "quill",
+      "checked": "2026-12-27",
+      "reason": "Needed by the Anchor note widget (react-quill-new, the only package that requires quill). The flaw is that the HTML export getSemanticHTML() writes the values of the formula and video embeds without escaping, through their html() methods. react-quill-new does call the export on every change and quill calls it on copy, but the widget passes a formats list (quillFormats in packages/widgets/src/anchor-note/component.tsx) without formula and video, so quill never registers those two embeds: a stored note that holds one is refused with 'Unable to create video blot', and pasted ones lose the embed. Checked in a browser with quill 2.0.3: the export returns the markup unescaped with the default formats and cannot be made to with the list of the widget. The widget also ignores the exported HTML: it stores and renders Delta only. Searched the code for quill, getSemanticHTML and getHTML (the hits for getHTML are the Notebook widget, which uses Tiptap), and the installed packages for getSemanticHTML."
+    }
+  }
+}
