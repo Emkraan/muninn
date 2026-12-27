@@ -37,7 +37,6 @@
     "croner": "catalog:",
     "dayjs": "catalog:",
     "dotenv": "catalog:",
-    "fastify": "catalog:",
     "superjson": "catalog:",
     "undici": "catalog:"
   },

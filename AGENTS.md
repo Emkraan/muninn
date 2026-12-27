@@ -7,7 +7,7 @@ muninn/
 ├── apps/
 │   ├── nextjs/          # Main Next.js application (port 3000)
 │   ├── docs/            # Docusaurus 3 documentation site (@homarr/docs)
-│   ├── tasks/           # Cron job runner + Fastify tRPC API (port 3002)
+│   ├── tasks/           # Cron job runner
 │   └── websocket/       # Standalone tRPC WebSocket server (port 3001)
 ├── packages/
 │   ├── api/             # tRPC appRouter, procedures, OpenAPI
