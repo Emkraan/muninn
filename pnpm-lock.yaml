@@ -55,8 +55,8 @@ catalogs:
       specifier: ^2.6.0
       version: 2.6.0
     '@immich/sdk':
-      specifier: ^3.0.2
-      version: 3.0.2
+      specifier: ^4.0.0
+      version: 4.0.1
     '@jellyfin/sdk':
       specifier: ^1.0.0
       version: 1.0.2
@@ -1985,7 +1985,7 @@ importers:
         version: link:../validation
       '@immich/sdk':
         specifier: 'catalog:'
-        version: 3.0.2
+        version: 4.0.1
       '@jellyfin/sdk':
         specifier: 'catalog:'
         version: 1.0.2(axios@1.23.0(debug@4.4.3(supports-color@11.0.0))(supports-color@11.0.0))
@@ -4859,8 +4859,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@immich/sdk@3.0.2':
-    resolution: {integrity: sha512-jnW8rISib4SWUX0C/1Un9Bp0FiT261v8lKrqE7U9oWaALemZ0aGDxgjnr8GpcJH1iiBaYat/Ho/qxFt/sBKcIw==}
+  '@immich/sdk@4.0.1':
+    resolution: {integrity: sha512-e4QJ1ymzPXMzogwJ5Veg9bTfhopGb8EFpCXaeHeH55f03ZpAXhL9UonEP7D/hRWSKbFMzgL8hYBD72lF+4xVPw==}
 
   '@inquirer/ansi@1.0.2':
     resolution: {integrity: sha512-S8qNSZiYzFd0wAcyG5AXCvUHC5Sr7xpZ9wZ2py9XR88jUz8wooStVx5M6dRzczbBWjic9NP7+rY0Xi7qqK/aMQ==}
@@ -11448,6 +11448,7 @@ packages:
   marked-terminal@7.3.0:
     resolution: {integrity: sha512-t4rBvPsHc57uE/2nJOLmMbZCQ4tgAccAED3ngXQqW6g+TxA488JzJ+FK3lQkzBQOI1mRV/r/Kq+1ZlJ4D0owQw==}
     engines: {node: '>=16.0.0'}
+    deprecated: Contains a bug, please upgrade to 7.3.1
     peerDependencies:
       marked: '>=1 <16'
 
@@ -12567,6 +12568,7 @@ packages:
 
   po-parser@2.2.0:
     resolution: {integrity: sha512-NdTrKgh0oO7+y+RFX8KKhOB438x/j94UGXEFzl/7pHH0JjWSn42iJ9tgmPksIO6n1JKDHmNDcejPJfKspljB9g==}
+    deprecated: Moved to @eloqnt/po-parser, which continues from 2.2.1 with the same API
 
   points-on-curve@0.2.0:
     resolution: {integrity: sha512-0mYKnYYe9ZcqMCWhUjItv/oHjvgEsfKvnUTg8sAtnHr3GVy7rGkXCb6d5cSyqrWqL4k81b9CPg3urd+T7aop3A==}
@@ -18644,7 +18646,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.5':
     optional: true
 
-  '@immich/sdk@3.0.2':
+  '@immich/sdk@4.0.1':
     dependencies:
       '@oazapfts/runtime': 1.2.0
 
