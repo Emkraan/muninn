@@ -19,7 +19,7 @@ catalog:
   "@gitbeaker/rest": ^44.0.0
   "@homarr/gridstack": ^1.12.0
   "@homarr/node-unifi": ^2.6.0
-  "@immich/sdk": ^3.0.2
+  "@immich/sdk": ^4.0.0
   "@jellyfin/sdk": ^1.0.0
   "@kubernetes/client-node": ^2.0.0
   "@modelcontextprotocol/sdk": 1.32.2
