@@ -77,8 +77,6 @@ COPY --from=builder /app/apps/nextjs/next.config.ts .
 COPY --from=builder /app/apps/nextjs/package.json .
 COPY --from=builder /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 
-COPY --from=builder /app/node_modules/better-sqlite3/build/Release/better_sqlite3.node /app/build/better_sqlite3.node
-
 COPY --from=builder /app/packages/db/migrations ./db/migrations
 
 # SQLite -> Postgres one-shot data migration tool. Shipped next to the migrate
@@ -86,9 +84,17 @@ COPY --from=builder /app/packages/db/migrations ./db/migrations
 #   node ./db/copy-sqlite-to-postgres.cjs <sqlite-file-path> [--truncate]
 COPY --from=builder /app/packages/db/migrations/copy-sqlite-to-postgres.cjs ./db/copy-sqlite-to-postgres.cjs
 
+# better-sqlite3 13 brings its binary ready-made in prebuilds/, and looks for it next to the folder
+# of the script that loads it. The migrate bundles and the copy tool are such scripts.
+COPY --from=builder /app/node_modules/better-sqlite3/prebuilds/linuxmusl-*.node /app/prebuilds/
+RUN ln -s /app/prebuilds /app/db/migrations/prebuilds
+
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=builder /app/apps/nextjs/.next/standalone ./
+# The output trace does not see a binary whose name is only known at run time
+RUN mkdir -p node_modules/better-sqlite3/prebuilds && \
+    cp /app/prebuilds/*.node node_modules/better-sqlite3/prebuilds/
 COPY --from=builder /app/apps/nextjs/.next/static ./apps/nextjs/.next/static
 COPY --from=builder /app/apps/nextjs/public ./apps/nextjs/public
 COPY scripts/run.sh ./run.sh
