@@ -131,7 +131,7 @@ catalog:
   esbuild: ^0.28.1
   fast-xml-parser: ^5.12.1
   flag-icons: ^7.5.0
-  glob: ^14.0.6
+  glob: ^15.0.0
   ical.js: ^2.2.1
   ioredis: 6.0.0
   isomorphic-dompurify: ^4.0.0
