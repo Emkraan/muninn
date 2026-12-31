@@ -52,7 +52,12 @@ FROM base AS runner
 WORKDIR /app
 
 # gettext is required for envsubst, openssl for generating AUTH_SECRET, su-exec for running application as non-root
-RUN apk add --no-cache redis nginx bash gettext su-exec openssl
+RUN apk upgrade --no-cache && apk add --no-cache redis nginx bash gettext su-exec openssl
+# The app runs with node alone. npm, corepack and yarn only install packages, and the ones they
+# bring have known vulnerabilities that no rebuild of the base image fixes.
+RUN rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+        /usr/local/bin/yarn /usr/local/bin/yarnpkg
 RUN mkdir /appdata
 VOLUME /appdata
 
