@@ -301,8 +301,8 @@ catalogs:
       specifier: ^6.0.0
       version: 6.0.0
     better-sqlite3:
-      specifier: ^12.11.1
-      version: 12.11.1
+      specifier: ^13.0.0
+      version: 13.2.0
     chroma-js:
       specifier: ^3.2.0
       version: 3.2.0
@@ -1005,7 +1005,7 @@ importers:
         version: 1.0.0
       better-sqlite3:
         specifier: 'catalog:'
-        version: 12.11.1(bare-buffer@3.7.4)
+        version: 13.2.0
       chroma-js:
         specifier: 'catalog:'
         version: 3.2.0
@@ -1020,7 +1020,7 @@ importers:
         version: 17.4.2
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1)
+        version: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1)
       flag-icons:
         specifier: 'catalog:'
         version: 7.5.0
@@ -1083,7 +1083,7 @@ importers:
         version: 2.2.6
       trpc-to-mcp:
         specifier: 'catalog:'
-        version: 1.3.2(@trpc/server@11.18.0(@typescript/typescript6@6.0.2))(better-auth@1.7.23(83b8a7cb7843c59fa185cc0b0904e5d3))(mcp-handler@1.1.0(@modelcontextprotocol/sdk@1.32.2(supports-color@11.0.0)(zod@4.6.7))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0)))(supports-color@11.0.0)(zod@4.6.7)
+        version: 1.3.2(05cfed3721b2160dbc58f73802a18b96)
       use-deep-compare-effect:
         specifier: 'catalog:'
         version: 1.8.1(react@19.3.1)
@@ -1387,7 +1387,7 @@ importers:
         version: 2.2.6
       trpc-to-mcp:
         specifier: 'catalog:'
-        version: 1.3.2(ce97ae3542031a31225d72bbc9014dee)
+        version: 1.3.2(4b395a46fc3a1f95308d8c0bf4918ca0)
       trpc-to-openapi:
         specifier: 'catalog:'
         version: 3.3.0(patch_hash=c4a6c9c314f5223c1e13e44b1c9323f9268ca5e9d4311fe387e5f0283217a4d6)(@trpc/server@11.18.0(@typescript/typescript6@6.0.2))(zod-openapi@5.4.6(zod@4.6.7))(zod@4.6.7)
@@ -1569,13 +1569,13 @@ importers:
         version: 0.13.11(@typescript/typescript6@6.0.2)(arktype@2.1.20)(zod@4.6.7)
       better-sqlite3:
         specifier: 'catalog:'
-        version: 12.11.1(bare-buffer@3.7.4)
+        version: 13.2.0
       dns-caching:
         specifier: 'catalog:'
         version: 0.2.9
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
+        version: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
       ioredis:
         specifier: 'catalog:'
         version: 6.0.0(supports-color@11.0.0)
@@ -1741,7 +1741,7 @@ importers:
         version: 12.2.3(bare-buffer@3.7.4)(supports-color@11.0.0)
       better-sqlite3:
         specifier: 'catalog:'
-        version: 12.11.1(bare-buffer@3.7.4)
+        version: 13.2.0
       dotenv:
         specifier: 'catalog:'
         version: 17.4.2
@@ -1750,10 +1750,10 @@ importers:
         version: 0.31.10
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
+        version: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
       drizzle-zod:
         specifier: 'catalog:'
-        version: 0.8.3(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))(zod@4.6.7)
+        version: 0.8.3(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))(zod@4.6.7)
       mysql2:
         specifier: 'catalog:'
         version: 3.25.0(@types/node@26.6.6)
@@ -8464,9 +8464,9 @@ packages:
       zod:
         optional: true
 
-  better-sqlite3@12.11.1:
-    resolution: {integrity: sha512-dq9AtApgg5PGFtBzPFSBl3HZQjHok5gaQCM6zh2Yk0aSmDCs1CbnVI8/HgASQkNKsWFpseIO9beg5xxpYhbIfA==}
-    engines: {node: 20.x || 22.x || 23.x || 24.x || 25.x || 26.x}
+  better-sqlite3@13.2.0:
+    resolution: {integrity: sha512-Z8Q/9x/uNyKxA1v4FNodyItRVRw1TeKBrmj32JhxhR0ceNcBY+wMobt/Bv7M7TzwPAXjnZRtNaEsATnUZSKWZQ==}
+    engines: {node: '>=22'}
 
   bidi-js@1.0.3:
     resolution: {integrity: sha512-RKshQI1R3YQ+n9YJz2QQ147P66ELpa1FQEg20Dk8oW9t2KgLbpDLLp9aGZ7y8WHSshDknG0bknqGw5/tyCs5tw==}
@@ -8480,9 +8480,6 @@ packages:
   binary-extensions@2.3.0:
     resolution: {integrity: sha512-Ceh+7ox5qe7LJuLHoY0feh3pHuUDHAcRUeyL2VYghZwfpkNIy/+8Ocg0a3UuSoYzavmylwuLWQOf3hl0jjMMIw==}
     engines: {node: '>=8'}
-
-  bindings@1.5.0:
-    resolution: {integrity: sha512-p2q/t/mhvuOj/UeLlV6566GD/guowlr0hHxClI0W9m7MWYkL1F0hLo+0Aexs9HSPCtR1SXQ0TD3MMKrXZajbiQ==}
 
   bl@4.1.0:
     resolution: {integrity: sha512-1W07cM9gS6DcLperZfFSj+bWLtaPGSOHWhPiGzXmvVJbRLdG82sH/Kn8EtW1VqWVA54AKf2h5k5BbnIbwF3h6w==}
@@ -9917,10 +9914,6 @@ packages:
     resolution: {integrity: sha512-EHlpxMCpHWSAh1dgS6bVeoLAXGnJNdR93aabr4QCGbzOM73o5XmRfM/e5FUqsw3aagP8S8XEWUWFAxnRBnAF0Q==}
     engines: {node: ^18.19.0 || >=20.5.0}
 
-  expand-template@2.0.3:
-    resolution: {integrity: sha512-XYfuKMvj4O35f/pOXLObndIRvyQ+/+6AhODh+OKWj9S9498pHHn/IMszH+gt0fBCRWMNfk1ZSp5x3AifmnI2vg==}
-    engines: {node: '>=6'}
-
   expect-type@1.3.0:
     resolution: {integrity: sha512-knvyeauYhqjOYvQ66MznSMs83wmHrCycNEN6Ao+2AeYEfxUIkuiVxdEa1qlGEPK+We3n0THiDciYSsCcgW/DoA==}
     engines: {node: '>=12.0.0'}
@@ -10037,9 +10030,6 @@ packages:
   file-selector@2.1.2:
     resolution: {integrity: sha512-QgXo+mXTe8ljeqUFaX3QVHc5osSItJ/Km+xpocx0aSqWGMSCf6qYs/VnzZgS864Pjn5iceMRFigeAV7AfTlaig==}
     engines: {node: '>= 12'}
-
-  file-uri-to-path@1.0.0:
-    resolution: {integrity: sha512-0Zt+s3L7Vf1biwWZ29aARiVYLx7iMGnEUl9x33fbB/j3jR81u/O2LbqK+Bm1CDSNDKVtJ/YjwY7TUd5SkeLQLw==}
 
   fill-range@7.1.1:
     resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
@@ -10224,9 +10214,6 @@ packages:
 
   git-log-parser@1.2.1:
     resolution: {integrity: sha512-PI+sPDvHXNPl5WNOErAK05s3j0lgwUzMN6o8cyQrDaKfT3qd7TmNJKeXX+SknI5I0QhG5fVPAEwSY4tRGDtYoQ==}
-
-  github-from-package@0.0.0:
-    resolution: {integrity: sha512-SyHy3T1v2NUXn29OsWdxmK6RwHD+vkj3v8en8AOBZ1wBQ/hCAQ5bAQTD02kW4W9tUp/3Qh6J8r9EvntiyCmOOw==}
 
   github-slugger@1.5.0:
     resolution: {integrity: sha512-wIh+gKBI9Nshz2o46B0B3f5k/W+WI9ZAv6y5Dn5WJ5SK1t0TnDimB4WE5rmTD05ZAIn8HALCZVmCsvj0w0v0lw==}
@@ -11928,9 +11915,6 @@ packages:
     resolution: {integrity: sha512-XPUa/jz+P1oJvN9VBxw4L9MtdFfaH3DAryqPssqhb2kXjmb9npz0dly6rCsgFWOPr4Yg9mTfM3MDZgZZ+7A3lA==}
     engines: {node: ^20.0.0 || >=22.0.0}
 
-  napi-build-utils@1.0.2:
-    resolution: {integrity: sha512-ONmRUqK7zj7DWX0D9ADe03wbwOBZxNAfF20PlGfCWQcD3+/MakShIHrMqx9YwPTfxDdF1zLeL+RGZiR9kGMLdg==}
-
   napi-windows-process-start-time@0.1.0:
     resolution: {integrity: sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==}
     engines: {node: '>=20'}
@@ -12010,10 +11994,6 @@ packages:
 
   no-case@3.0.4:
     resolution: {integrity: sha512-fgAN3jGAh+RoxUGZHTSOLJIqUc2wmoBwGR4tbpNAKmmovFoWq0OdRkb0VkldReO2a2iBT/OEulG9XSUc10r3zg==}
-
-  node-abi@3.67.0:
-    resolution: {integrity: sha512-bLn/fU/ALVBE9wj+p4Y21ZJWYFjUXLXPi/IewyLZkx3ApxKDNBWCKdReeKOtD8dWpOdDCeMyLh6ZewzcLsG2Nw==}
-    engines: {node: '>=10'}
 
   node-addon-api@7.1.1:
     resolution: {integrity: sha512-5m3bsyrjFWE1xf7nz7YXdN4udnVtXK6/Yfgn5qnahL6bCkf2yKt4k3nuTKAtT4r3IG8JNR2ncsIMdZuAzJjHQQ==}
@@ -13044,12 +13024,6 @@ packages:
       preact-render-to-string:
         optional: true
 
-  prebuild-install@7.1.2:
-    resolution: {integrity: sha512-UnNke3IQb6sgarcZIDU3gbMeTp/9SSU1DAIkil7PrqG1vZlBtY5msYccSKSHDqa3hNg436IXK+SNImReuA1wEQ==}
-    engines: {node: '>=10'}
-    deprecated: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.
-    hasBin: true
-
   pretty-error@4.0.0:
     resolution: {integrity: sha512-AoJ5YMAcXKYxKhuJGdcvse+Voc6v1RgnsR3nWcYU7q4t6z0Q6T86sv5Zq8VIRbOWWFpvdGE83LtdSMNd+6Y0xw==}
 
@@ -13839,12 +13813,6 @@ packages:
     resolution: {integrity: sha512-iuh+gPf28RkltuJC7W5MRi6XAjTDCAPC/prJUpQoG4vIP3MJZ+GTydVnodXA7pwvTKb2cA0m9OFZW/cdWy/I/w==}
     engines: {node: '>=6'}
 
-  simple-concat@1.0.1:
-    resolution: {integrity: sha512-cSFtAPtRhljv69IK0hTVZQ+OfE9nePi/rtJmw5UjHeVyVroEqJXP1sFztKUy1qU+xvz3u/sfYJLa947b7nAN2Q==}
-
-  simple-get@4.0.1:
-    resolution: {integrity: sha512-brv7p5WgH0jmQJr1ZDDfKDOSeWWg+OVypG99A/5vYGPqJ6pxiaHLy8nxtFjBA7oMa01ebA9gfh1uMCFqOuXxvA==}
-
   sirv@2.0.4:
     resolution: {integrity: sha512-94Bdh3cC2PKrbgSOUqTiGPWVZeSiXfKOVZNJniWoqrWrRkB1CJzBU3NEbiTsPcYy1lDsANA/THzS+9WBiy5nfQ==}
     engines: {node: '>= 10'}
@@ -14482,9 +14450,6 @@ packages:
   tsyringe@4.10.0:
     resolution: {integrity: sha512-axr3IdNuVIxnaK5XGEUFTu3YmAQ6lllgrvqfEoR16g/HGnYY/6We4oWENtAnzK6/LpJ2ur9PAb80RBt7/U4ugw==}
     engines: {node: '>= 6.0.0'}
-
-  tunnel-agent@0.6.0:
-    resolution: {integrity: sha512-McnNiV1l8RYeY8tBgEpuodCC1mLUdbSN+CYBL7kJsJNInOP8UjDDEwdk6Mw60vdLLrr5NHKZhMAOSrR2NZuQ+w==}
 
   tunnel@0.0.6:
     resolution: {integrity: sha512-1h/Lnq9yajKY2PEbBadPXj3VxsDDu844OnaAo52UVmIzIvwwtBPIuNvkjuzBlTWpfJyUbG3ez0KSBibQkj4ojg==}
@@ -16317,19 +16282,19 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
 
-  '@better-auth/drizzle-adapter@1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1))':
+  '@better-auth/drizzle-adapter@1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1))':
     dependencies:
       '@better-auth/core': 1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
-      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1)
+      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1)
 
-  '@better-auth/drizzle-adapter@1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))':
+  '@better-auth/drizzle-adapter@1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))':
     dependencies:
       '@better-auth/core': 1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
-      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
+      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
 
   '@better-auth/kysely-adapter@1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(kysely@0.29.2)':
     dependencies:
@@ -22804,10 +22769,10 @@ snapshots:
 
   before-after-hook@4.0.0: {}
 
-  better-auth@1.7.23(83b8a7cb7843c59fa185cc0b0904e5d3):
+  better-auth@1.7.23(@opentelemetry/api@1.9.0)(@types/node@24.13.3)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1))(msw@2.14.6(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(mysql2@3.25.0(@types/node@24.13.3))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0))(pg@8.22.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@24.13.3)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.101.0)(sugarss@5.0.0(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)(vue@3.5.48(@typescript/typescript6@6.0.2)):
     dependencies:
       '@better-auth/core': 1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0)
-      '@better-auth/drizzle-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1))
+      '@better-auth/drizzle-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1))
       '@better-auth/kysely-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(kysely@0.29.2)
       '@better-auth/memory-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)
       '@better-auth/mongo-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)
@@ -22825,7 +22790,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       drizzle-kit: 0.31.10
-      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1)
+      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1)
       mysql2: 3.25.0(@types/node@24.13.3)
       next: 16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0)
       pg: 8.22.0
@@ -22841,10 +22806,10 @@ snapshots:
       - msw
       - vite
 
-  better-auth@1.7.23(@opentelemetry/api@1.9.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))(msw@2.14.6(@types/node@26.6.6)(@typescript/typescript6@6.0.2))(mysql2@3.25.0(@types/node@26.6.6))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0))(pg@8.22.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.101.0)(sugarss@5.0.0(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)(vue@3.5.48(@typescript/typescript6@6.0.2)):
+  better-auth@1.7.23(@opentelemetry/api@1.9.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))(msw@2.14.6(@types/node@26.6.6)(@typescript/typescript6@6.0.2))(mysql2@3.25.0(@types/node@26.6.6))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0))(pg@8.22.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.101.0)(sugarss@5.0.0(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)(vue@3.5.48(@typescript/typescript6@6.0.2)):
     dependencies:
       '@better-auth/core': 1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0)
-      '@better-auth/drizzle-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))
+      '@better-auth/drizzle-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))
       '@better-auth/kysely-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)(kysely@0.29.2)
       '@better-auth/memory-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)
       '@better-auth/mongo-adapter': 1.7.23(@better-auth/core@1.7.23(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.5(zod@4.6.7))(jose@6.2.3)(kysely@0.29.2)(nanostores@1.3.0))(@better-auth/utils@0.5.1)
@@ -22862,7 +22827,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       drizzle-kit: 0.31.10
-      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
+      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
       mysql2: 3.25.0(@types/node@26.6.6)
       next: 16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0)
       pg: 8.22.0
@@ -22887,12 +22852,9 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  better-sqlite3@12.11.1(bare-buffer@3.7.4):
+  better-sqlite3@13.2.0:
     dependencies:
-      bindings: 1.5.0
-      prebuild-install: 7.1.2(bare-buffer@3.7.4)
-    transitivePeerDependencies:
-      - bare-buffer
+      node-addon-api: 8.3.1
 
   bidi-js@1.0.3:
     dependencies:
@@ -22903,10 +22865,6 @@ snapshots:
   bignumber.js@9.3.1: {}
 
   binary-extensions@2.3.0: {}
-
-  bindings@1.5.0:
-    dependencies:
-      file-uri-to-path: 1.0.0
 
   bl@4.1.0:
     dependencies:
@@ -24133,37 +24091,37 @@ snapshots:
       esbuild: 0.28.1
       tsx: 4.21.0
 
-  drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1):
+  drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1):
     optionalDependencies:
       '@electric-sql/pglite': 0.5.16
       '@libsql/client-wasm': 0.14.0
       '@opentelemetry/api': 1.9.0
       '@types/better-sqlite3': 9.6.0
       '@types/pg': 8.20.0
-      better-sqlite3: 12.11.1(bare-buffer@3.7.4)
+      better-sqlite3: 13.2.0
       gel: 2.0.0(supports-color@11.0.0)
       kysely: 0.29.2
       mysql2: 3.25.0(@types/node@24.13.3)
       pg: 8.22.0
       sql.js: 1.14.1
 
-  drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1):
+  drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1):
     optionalDependencies:
       '@electric-sql/pglite': 0.5.16
       '@libsql/client-wasm': 0.14.0
       '@opentelemetry/api': 1.9.0
       '@types/better-sqlite3': 9.6.0
       '@types/pg': 8.20.0
-      better-sqlite3: 12.11.1(bare-buffer@3.7.4)
+      better-sqlite3: 13.2.0
       gel: 2.0.0(supports-color@11.0.0)
       kysely: 0.29.2
       mysql2: 3.25.0(@types/node@26.6.6)
       pg: 8.22.0
       sql.js: 1.14.1
 
-  drizzle-zod@0.8.3(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))(zod@4.6.7):
+  drizzle-zod@0.8.3(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))(zod@4.6.7):
     dependencies:
-      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
+      drizzle-orm: 0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1)
       zod: 4.6.7
 
   dunder-proto@1.0.1:
@@ -24436,8 +24394,6 @@ snapshots:
       strip-final-newline: 4.0.0
       yoctocolors: 2.1.1
 
-  expand-template@2.0.3: {}
-
   expect-type@1.3.0: {}
 
   express-rate-limit@8.5.2(express@5.3.0(supports-color@11.0.0)):
@@ -24612,8 +24568,6 @@ snapshots:
   file-selector@2.1.2:
     dependencies:
       tslib: 2.8.1
-
-  file-uri-to-path@1.0.0: {}
 
   fill-range@7.1.1:
     dependencies:
@@ -24796,8 +24750,6 @@ snapshots:
       stream-combiner2: 1.1.1
       through2: 2.0.5
       traverse: 0.6.8
-
-  github-from-package@0.0.0: {}
 
   github-slugger@1.5.0: {}
 
@@ -26896,8 +26848,6 @@ snapshots:
 
   nanostores@1.3.0: {}
 
-  napi-build-utils@1.0.2: {}
-
   napi-windows-process-start-time@0.1.0:
     optional: true
 
@@ -27002,10 +26952,6 @@ snapshots:
     dependencies:
       lower-case: 2.0.2
       tslib: 2.8.1
-
-  node-abi@3.67.0:
-    dependencies:
-      semver: 7.8.6
 
   node-addon-api@7.1.1: {}
 
@@ -28182,23 +28128,6 @@ snapshots:
     optionalDependencies:
       preact-render-to-string: 6.5.11(preact@10.29.7)
 
-  prebuild-install@7.1.2(bare-buffer@3.7.4):
-    dependencies:
-      detect-libc: 2.1.2
-      expand-template: 2.0.3
-      github-from-package: 0.0.0
-      minimist: 1.2.8
-      mkdirp-classic: 0.5.3
-      napi-build-utils: 1.0.2
-      node-abi: 3.67.0
-      pump: 3.0.2
-      rc: 1.2.8
-      simple-get: 4.0.1
-      tar-fs: 3.1.3(bare-buffer@3.7.4)
-      tunnel-agent: 0.6.0
-    transitivePeerDependencies:
-      - bare-buffer
-
   pretty-error@4.0.0:
     dependencies:
       lodash: 4.18.1
@@ -29345,14 +29274,6 @@ snapshots:
       figures: 2.0.0
       pkg-conf: 2.1.0
 
-  simple-concat@1.0.1: {}
-
-  simple-get@4.0.1:
-    dependencies:
-      decompress-response: 6.0.0
-      once: 1.4.0
-      simple-concat: 1.0.1
-
   sirv@2.0.4:
     dependencies:
       '@polka/url': 1.0.0-next.25
@@ -29939,22 +29860,22 @@ snapshots:
 
   trough@2.2.0: {}
 
-  trpc-to-mcp@1.3.2(@trpc/server@11.18.0(@typescript/typescript6@6.0.2))(better-auth@1.7.23(83b8a7cb7843c59fa185cc0b0904e5d3))(mcp-handler@1.1.0(@modelcontextprotocol/sdk@1.32.2(supports-color@11.0.0)(zod@4.6.7))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0)))(supports-color@11.0.0)(zod@4.6.7):
+  trpc-to-mcp@1.3.2(05cfed3721b2160dbc58f73802a18b96):
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@11.0.0)(zod@4.6.7)
       '@trpc/server': 11.18.0(@typescript/typescript6@6.0.2)
-      better-auth: 1.7.23(83b8a7cb7843c59fa185cc0b0904e5d3)
+      better-auth: 1.7.23(@opentelemetry/api@1.9.0)(@types/node@24.13.3)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@24.13.3))(pg@8.22.0)(sql.js@1.14.1))(msw@2.14.6(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(mysql2@3.25.0(@types/node@24.13.3))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0))(pg@8.22.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@24.13.3)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.101.0)(sugarss@5.0.0(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)(vue@3.5.48(@typescript/typescript6@6.0.2))
       mcp-handler: 1.1.0(@modelcontextprotocol/sdk@1.32.2(supports-color@11.0.0)(zod@4.6.7))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@24.13.3)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0))
       zod: 4.6.7
     transitivePeerDependencies:
       - '@cfworker/json-schema'
       - supports-color
 
-  trpc-to-mcp@1.3.2(ce97ae3542031a31225d72bbc9014dee):
+  trpc-to-mcp@1.3.2(4b395a46fc3a1f95308d8c0bf4918ca0):
     dependencies:
       '@modelcontextprotocol/sdk': 1.32.2(supports-color@11.0.0)(zod@4.6.7)
       '@trpc/server': 11.18.0(@typescript/typescript6@6.0.2)
-      better-auth: 1.7.23(@opentelemetry/api@1.9.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@12.11.1(bare-buffer@3.7.4))(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))(msw@2.14.6(@types/node@26.6.6)(@typescript/typescript6@6.0.2))(mysql2@3.25.0(@types/node@26.6.6))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0))(pg@8.22.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.101.0)(sugarss@5.0.0(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)(vue@3.5.48(@typescript/typescript6@6.0.2))
+      better-auth: 1.7.23(@opentelemetry/api@1.9.0)(@types/node@26.6.6)(@vitest/coverage-v8@4.1.12)(@vitest/ui@4.1.12)(drizzle-kit@0.31.10)(drizzle-orm@0.45.2(@electric-sql/pglite@0.5.16)(@libsql/client-wasm@0.14.0)(@opentelemetry/api@1.9.0)(@types/better-sqlite3@9.6.0)(@types/pg@8.20.0)(better-sqlite3@13.2.0)(gel@2.0.0(supports-color@11.0.0))(kysely@0.29.2)(mysql2@3.25.0(@types/node@26.6.6))(pg@8.22.0)(sql.js@1.14.1))(msw@2.14.6(@types/node@26.6.6)(@typescript/typescript6@6.0.2))(mysql2@3.25.0(@types/node@26.6.6))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0))(pg@8.22.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vite@8.4.6(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.101.0)(sugarss@5.0.0(postcss@8.5.35))(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))(vitest@4.1.12)(vue@3.5.48(@typescript/typescript6@6.0.2))
       mcp-handler: 1.1.0(@modelcontextprotocol/sdk@1.32.2(supports-color@11.0.0)(zod@4.6.7))(next@16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0))
       zod: 4.6.7
     transitivePeerDependencies:
@@ -30013,10 +29934,6 @@ snapshots:
   tsyringe@4.10.0:
     dependencies:
       tslib: 1.14.1
-
-  tunnel-agent@0.6.0:
-    dependencies:
-      safe-buffer: 5.2.1
 
   tunnel@0.0.6: {}
 
