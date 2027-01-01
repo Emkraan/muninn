@@ -4,6 +4,46 @@
       "package": "quill",
       "checked": "2026-12-27",
       "reason": "Needed by the Anchor note widget (react-quill-new, the only package that requires quill). The flaw is that the HTML export getSemanticHTML() writes the values of the formula and video embeds without escaping, through their html() methods. react-quill-new does call the export on every change and quill calls it on copy, but the widget passes a formats list (quillFormats in packages/widgets/src/anchor-note/component.tsx) without formula and video, so quill never registers those two embeds: a stored note that holds one is refused with 'Unable to create video blot', and pasted ones lose the embed. Checked in a browser with quill 2.0.3: the export returns the markup unescaped with the default formats and cannot be made to with the list of the widget. The widget also ignores the exported HTML: it stores and renders Delta only. Searched the code for quill, getSemanticHTML and getHTML (the hits for getHTML are the Notebook widget, which uses Tiptap), and the installed packages for getSemanticHTML."
+    },
+    "GHSA-64vc-xmc6-68xc": {
+      "package": "html-minifier-terser",
+      "checked": "2027-01-01",
+      "reason": "The flaw is in the minifyURLs option, which nothing sets, and minify() is not called. Needed by the docs site only: in pnpm-lock.yaml, @docusaurus/bundler 3.10.2 and html-webpack-plugin 5.6.7 depend on it, and the webpack minimizer plugins list it as an optional peer that nothing configures. The build script of apps/docs sets SKIP_HTML_MINIFICATION=true, with which minifyHtml.ts of the bundler returns each page unchanged before it calls minify(). html-webpack-plugin is only added for docusaurus start, a local development server, where its minify option is off. Searched the code (apps, packages, tooling, scripts) for html-minifier, htmlMinifier, minifyURLs, processScripts, minify and html-webpack-plugin, and read the published sources of minifyHtml.ts and minification.ts (bundler), webpack/client.ts and webpack/base.ts (Docusaurus core) and html-webpack-plugin."
+    },
+    "GHSA-8hjf-fpv2-qp3w": {
+      "package": "html-minifier-terser",
+      "checked": "2027-01-01",
+      "reason": "The flaw is quadratic time while parsing crafted input. No input reaches the parser because minify() is not called. Needed by the docs site only: in pnpm-lock.yaml, @docusaurus/bundler 3.10.2 and html-webpack-plugin 5.6.7 depend on it, and the webpack minimizer plugins list it as an optional peer that nothing configures. The build script of apps/docs sets SKIP_HTML_MINIFICATION=true, with which minifyHtml.ts of the bundler returns each page unchanged before it calls minify(). html-webpack-plugin is only added for docusaurus start, a local development server, where its minify option is off. Searched the code (apps, packages, tooling, scripts) for html-minifier, htmlMinifier, minifyURLs, processScripts, minify and html-webpack-plugin, and read the published sources of minifyHtml.ts and minification.ts (bundler), webpack/client.ts and webpack/base.ts (Docusaurus core) and html-webpack-plugin."
+    },
+    "GHSA-8qm5-hj8f-2jcg": {
+      "package": "html-minifier-terser",
+      "checked": "2027-01-01",
+      "reason": "The flaw is in how the parser reads malformed markup. No markup reaches the parser because minify() is not called. Needed by the docs site only: in pnpm-lock.yaml, @docusaurus/bundler 3.10.2 and html-webpack-plugin 5.6.7 depend on it, and the webpack minimizer plugins list it as an optional peer that nothing configures. The build script of apps/docs sets SKIP_HTML_MINIFICATION=true, with which minifyHtml.ts of the bundler returns each page unchanged before it calls minify(). html-webpack-plugin is only added for docusaurus start, a local development server, where its minify option is off. Searched the code (apps, packages, tooling, scripts) for html-minifier, htmlMinifier, minifyURLs, processScripts, minify and html-webpack-plugin, and read the published sources of minifyHtml.ts and minification.ts (bundler), webpack/client.ts and webpack/base.ts (Docusaurus core) and html-webpack-plugin."
+    },
+    "GHSA-fqqw-8w82-9whr": {
+      "package": "html-minifier-terser",
+      "checked": "2027-01-01",
+      "reason": "The flaw is that minification decodes escaped template delimiters. Nothing is minified because minify() is not called. Needed by the docs site only: in pnpm-lock.yaml, @docusaurus/bundler 3.10.2 and html-webpack-plugin 5.6.7 depend on it, and the webpack minimizer plugins list it as an optional peer that nothing configures. The build script of apps/docs sets SKIP_HTML_MINIFICATION=true, with which minifyHtml.ts of the bundler returns each page unchanged before it calls minify(). html-webpack-plugin is only added for docusaurus start, a local development server, where its minify option is off. Searched the code (apps, packages, tooling, scripts) for html-minifier, htmlMinifier, minifyURLs, processScripts, minify and html-webpack-plugin, and read the published sources of minifyHtml.ts and minification.ts (bundler), webpack/client.ts and webpack/base.ts (Docusaurus core) and html-webpack-plugin."
+    },
+    "GHSA-rhj3-8v7v-9x9v": {
+      "package": "html-minifier-terser",
+      "checked": "2027-01-01",
+      "reason": "The flaw is in the handling of noscript, noframes and noembed content, and minify() is not called. The sources of apps/docs hold none of these elements. Needed by the docs site only: in pnpm-lock.yaml, @docusaurus/bundler 3.10.2 and html-webpack-plugin 5.6.7 depend on it, and the webpack minimizer plugins list it as an optional peer that nothing configures. The build script of apps/docs sets SKIP_HTML_MINIFICATION=true, with which minifyHtml.ts of the bundler returns each page unchanged before it calls minify(). html-webpack-plugin is only added for docusaurus start, a local development server, where its minify option is off. Searched the code (apps, packages, tooling, scripts) for html-minifier, htmlMinifier, minifyURLs, processScripts, minify and html-webpack-plugin, and read the published sources of minifyHtml.ts and minification.ts (bundler), webpack/client.ts and webpack/base.ts (Docusaurus core) and html-webpack-plugin."
+    },
+    "GHSA-w94h-pxwq-2r67": {
+      "package": "html-minifier-terser",
+      "checked": "2027-01-01",
+      "reason": "The flaw needs the processScripts option, which nothing sets, and minify() is not called. Needed by the docs site only: in pnpm-lock.yaml, @docusaurus/bundler 3.10.2 and html-webpack-plugin 5.6.7 depend on it, and the webpack minimizer plugins list it as an optional peer that nothing configures. The build script of apps/docs sets SKIP_HTML_MINIFICATION=true, with which minifyHtml.ts of the bundler returns each page unchanged before it calls minify(). html-webpack-plugin is only added for docusaurus start, a local development server, where its minify option is off. Searched the code (apps, packages, tooling, scripts) for html-minifier, htmlMinifier, minifyURLs, processScripts, minify and html-webpack-plugin, and read the published sources of minifyHtml.ts and minification.ts (bundler), webpack/client.ts and webpack/base.ts (Docusaurus core) and html-webpack-plugin."
+    },
+    "GHSA-xj2w-hgmw-33h3": {
+      "package": "html-minifier-terser",
+      "checked": "2027-01-01",
+      "reason": "The flaw is in minifying attribute values that hold CSS or JavaScript escapes. Nothing is minified because minify() is not called. Needed by the docs site only: in pnpm-lock.yaml, @docusaurus/bundler 3.10.2 and html-webpack-plugin 5.6.7 depend on it, and the webpack minimizer plugins list it as an optional peer that nothing configures. The build script of apps/docs sets SKIP_HTML_MINIFICATION=true, with which minifyHtml.ts of the bundler returns each page unchanged before it calls minify(). html-webpack-plugin is only added for docusaurus start, a local development server, where its minify option is off. Searched the code (apps, packages, tooling, scripts) for html-minifier, htmlMinifier, minifyURLs, processScripts, minify and html-webpack-plugin, and read the published sources of minifyHtml.ts and minification.ts (bundler), webpack/client.ts and webpack/base.ts (Docusaurus core) and html-webpack-plugin."
+    },
+    "GHSA-xwg2-h89f-j6f4": {
+      "package": "html-minifier-terser",
+      "checked": "2027-01-01",
+      "reason": "The flaw is in the default ignoreCustomFragments, which applies to every call of minify(), and minify() is not called. Needed by the docs site only: in pnpm-lock.yaml, @docusaurus/bundler 3.10.2 and html-webpack-plugin 5.6.7 depend on it, and the webpack minimizer plugins list it as an optional peer that nothing configures. The build script of apps/docs sets SKIP_HTML_MINIFICATION=true, with which minifyHtml.ts of the bundler returns each page unchanged before it calls minify(). html-webpack-plugin is only added for docusaurus start, a local development server, where its minify option is off. Searched the code (apps, packages, tooling, scripts) for html-minifier, htmlMinifier, minifyURLs, processScripts, minify and html-webpack-plugin, and read the published sources of minifyHtml.ts and minification.ts (bundler), webpack/client.ts and webpack/base.ts (Docusaurus core) and html-webpack-plugin."
     }
   }
 }

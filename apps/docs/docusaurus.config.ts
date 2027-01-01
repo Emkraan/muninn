@@ -32,6 +32,9 @@ const config: Config = {
       fasterByDefault: true,
       mdx1CompatDisabledByDefault: false,
     },
+    // The build script sets SKIP_HTML_MINIFICATION=true, so the HTML is not minified at all: the
+    // default minifier, html-minifier-terser, has flaws with no fix (.dependency-alerts.json), and
+    // the SWC one rejects markup that browsers accept.
     faster: {
       swcHtmlMinimizer: false,
     },
