@@ -391,8 +391,8 @@ catalogs:
       specifier: ^3.10.1
       version: 3.10.1
     ldapts:
-      specifier: 8.2.0
-      version: 8.2.0
+      specifier: 9.3.11
+      version: 9.3.11
     lodash.clonedeep:
       specifier: ^4.5.0
       version: 4.5.0
@@ -1439,7 +1439,7 @@ importers:
         version: 0.9.1
       ldapts:
         specifier: 'catalog:'
-        version: 8.2.0
+        version: 9.3.11
       next:
         specifier: 'catalog:'
         version: 16.4.6(@babel/core@7.29.7(supports-color@11.0.0))(@opentelemetry/api@1.9.0)(@playwright/test@1.61.1)(@types/node@26.6.6)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.101.0)
@@ -11029,9 +11029,9 @@ packages:
   layout-base@2.0.1:
     resolution: {integrity: sha512-dp3s92+uNI1hWIpPGH3jK2kxE2lMjdXdr+DH8ynZHpd6PUlH6x6cbuXnoMmiNumznqaNO31xu9e79F0uuZ0JFg==}
 
-  ldapts@8.2.0:
-    resolution: {integrity: sha512-XfKocadpoHc1kNgtbTBBhD+pSh1U9KVTzxcKwDS4ulFFyC7rJkLC3TwIfbQ4rt3my9KHz8qsw9qFXVjcPOGebw==}
-    engines: {node: '>=20'}
+  ldapts@9.3.11:
+    resolution: {integrity: sha512-uc0DQcwQvYVgYJCAlhhzxeI7Ltw7kqskbCUF2+QCTowYonjZm7HkXx2oluooQoCx+VwngqJ1WMQA+FYdSO+p7A==}
+    engines: {node: '>=22'}
 
   leader-line-new@1.1.9:
     resolution: {integrity: sha512-x56aRYaqJTA4aAS2fgbSpvWKY3IxRXDSFeGkNBmCQ3LX44B3F1HEjcBTkCiK5I3W0nPWeUTWe7dTt59VtdfFWw==}
@@ -25584,7 +25584,7 @@ snapshots:
 
   layout-base@2.0.1: {}
 
-  ldapts@8.2.0:
+  ldapts@9.3.11:
     dependencies:
       strict-event-emitter-types: 2.0.0
 
