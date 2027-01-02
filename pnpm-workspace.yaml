@@ -135,7 +135,7 @@ catalog:
   ical.js: ^2.2.1
   ioredis: 6.0.0
   isomorphic-dompurify: ^4.0.0
-  jotai: ^2.20.1
+  jotai: ^3.0.0
   jsdom: ^29.1.1
   json5: ^2.2.3
   jsonpath-plus: ^10.4.0
