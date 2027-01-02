@@ -13,8 +13,8 @@ catalog:
   "@dnd-kit/sortable": ^10.0.0
   "@dnd-kit/utilities": ^3.2.2
   "@drizzle-team/brocli": ^0.12.0
-  "@electric-sql/pglite": ^0.5.0
-  "@extractus/feed-extractor": 8.0.3
+  "@electric-sql/pglite": ^0.6.0
+  "@extractus/feed-extractor": 8.0.4
   "@gfazioli/mantine-onboarding-tour": ^4.0.6
   "@gitbeaker/rest": ^44.0.0
   "@homarr/gridstack": ^1.12.0
@@ -22,7 +22,7 @@ catalog:
   "@immich/sdk": ^4.0.0
   "@jellyfin/sdk": ^1.0.0
   "@kubernetes/client-node": ^2.0.0
-  "@modelcontextprotocol/sdk": 1.32.2
+  "@modelcontextprotocol/sdk": 1.32.3
   "@mantine/charts": ^9.4.1
   "@mantine/colors-generator": ^9.4.1
   "@mantine/core": ^9.4.1
@@ -34,7 +34,7 @@ catalog:
   "@mantine/notifications": ^9.4.1
   "@mantine/spotlight": ^9.4.1
   "@mantine/tiptap": ^9.4.1
-  "@next/eslint-plugin-next": 16.4.6
+  "@next/eslint-plugin-next": 16.5.3
   "@octokit/auth-app": ^8.2.0
   "@paralleldrive/cuid2": ^3.3.0
   "@playwright/test": ^1.61.1
@@ -54,22 +54,22 @@ catalog:
   "@testcontainers/mysql": ^12.2.3
   "@testcontainers/postgresql": ^12.2.3
   "@testcontainers/redis": ^12.2.3
-  "@tiptap/extension-color": 3.34.0
-  "@tiptap/extension-highlight": 3.34.0
-  "@tiptap/extension-image": 3.34.0
-  "@tiptap/extension-link": 3.34.0
-  "@tiptap/extension-placeholder": 3.34.0
-  "@tiptap/extension-table": 3.34.0
-  "@tiptap/extension-table-cell": 3.34.0
-  "@tiptap/extension-table-header": 3.34.0
-  "@tiptap/extension-table-row": 3.34.0
-  "@tiptap/extension-task-item": 3.34.0
-  "@tiptap/extension-task-list": 3.34.0
-  "@tiptap/extension-text-align": 3.34.0
-  "@tiptap/extension-text-style": 3.34.0
-  "@tiptap/extension-underline": 3.34.0
-  "@tiptap/react": 3.34.0
-  "@tiptap/starter-kit": 3.34.0
+  "@tiptap/extension-color": 3.35.4
+  "@tiptap/extension-highlight": 3.35.4
+  "@tiptap/extension-image": 3.35.4
+  "@tiptap/extension-link": 3.35.4
+  "@tiptap/extension-placeholder": 3.35.4
+  "@tiptap/extension-table": 3.35.4
+  "@tiptap/extension-table-cell": 3.35.4
+  "@tiptap/extension-table-header": 3.35.4
+  "@tiptap/extension-table-row": 3.35.4
+  "@tiptap/extension-task-item": 3.35.4
+  "@tiptap/extension-task-list": 3.35.4
+  "@tiptap/extension-text-align": 3.35.4
+  "@tiptap/extension-text-style": 3.35.4
+  "@tiptap/extension-underline": 3.35.4
+  "@tiptap/react": 3.35.4
+  "@tiptap/starter-kit": 3.35.4
   "@trpc/client": ^11.18.0
   "@trpc/next": ^11.18.0
   "@trpc/react-query": ^11.18.0
@@ -88,7 +88,7 @@ catalog:
   "@types/node-unifi": ^2.5.1
   "@types/pg": ^8.20.0
   "@types/prismjs": ^1.26.6
-  "@types/react": 19.3.0
+  "@types/react": 19.3.4
   "@types/react-dom": 19.3.0
   "@scalar/api-reference-react": ^0.9.107
   "@types/video.js": ^7.3.58
@@ -102,7 +102,7 @@ catalog:
   "@xterm/addon-canvas": ^0.7.0
   "@xterm/addon-fit": 0.11.0
   "@xterm/xterm": ^6.0.0
-  adm-zip: 0.6.1
+  adm-zip: 0.7.2
   jszip: ^3.10.1
   sql.js: ^1.14.1
   babel-plugin-react-compiler: ^1.0.0
@@ -114,7 +114,7 @@ catalog:
   conventional-changelog-conventionalcommits: ^10.2.0
   cookie: 2.0.2
   cookies: ^0.9.1
-  croner: 11.0.0
+  croner: 11.2.2
   cross-env: ^10.1.0
   crypto-js: ^4.2.0
   dayjs: ^1.11.21
@@ -133,7 +133,7 @@ catalog:
   flag-icons: ^7.5.0
   glob: ^15.0.0
   ical.js: ^2.2.1
-  ioredis: 6.0.0
+  ioredis: 6.2.0
   isomorphic-dompurify: ^4.0.0
   jotai: ^3.0.0
   jsdom: ^31.0.0
@@ -147,13 +147,13 @@ catalog:
   mantine-react-table: npm:mantine-react-table-open@9.0.6
   mcp-handler: ^1.1.0
   maria2: ^0.4.1
-  mysql2: 3.25.0
-  next: 16.4.6
+  mysql2: 3.27.0
+  next: 16.5.3
   next-auth: 5.0.0-beta.32
-  next-intl: 4.15.1
+  next-intl: 4.17.5
   node-loader: ^2.1.0
   octokit: ^5.0.5
-  oxfmt: ^0.78.0
+  oxfmt: ^0.85.0
   oxlint: ^1.73.0
   pg: ^8.22.0
   postcss-preset-mantine: ^1.18.0
@@ -170,18 +170,18 @@ catalog:
   sass: ^1.101.0
   semantic-release: ^25.0.5
   semver-parser: ^4.2.1
-  superjson: 2.2.6
+  superjson: 2.2.7
   svgson: ^5.3.1
   testcontainers: ^12.2.3
   timezones-ical-library: ^2.2.1
   trpc-to-mcp: ^1.3.2
   trpc-to-openapi: ^3.3.0
   tsdav: ^2.3.0
-  tsx: 4.23.15
+  tsx: 4.23.18
   turbo: ^2.10.4
   typescript: "npm:@typescript/typescript6@^6.0.2"
   vite: ^8.1.7
-  undici: 7.30.1
+  undici: 7.30.5
   use-deep-compare-effect: ^1.8.1
   video.js: ^8.23.9
   vite-tsconfig-paths: ^6.1.1
@@ -257,13 +257,13 @@ overrides:
   "vite@>=5.0.0 <=5.4.18": ">=8.1.4"
   # Dependabot security alerts (transitive pins)
   "@auth/core@<0.41.3": ">=0.41.3 <0.42.0"
-  "@xmldom/xmldom@<0.8.15": ">=0.8.15 <0.9.0"
+  "@xmldom/xmldom@<0.8.15": ">=0.8.15 <0.10.0"
   "@babel/core@<=7.29.0": ">=7.29.6 <9.0.0"
   "@grpc/grpc-js@<1.14.5": ">=1.14.5 <2.0.0"
   "@hono/node-server@<2.1.6": ">=2.1.6 <3.0.0"
   "@protobufjs/utf8@<=1.1.0": ">=1.1.1"
   "@rvf/set-get@>=7.0.0 <7.0.2": ">=7.0.2"
-  "better-auth@>=1.1.3 <1.6.22": "1.7.23"
+  "better-auth@>=1.1.3 <1.6.22": "1.7.32"
   "body-parser@<1.20.9": ">=1.20.9 <3.0.0"
   "body-parser@>=2.0.0 <2.4.0": ">=2.4.0 <3.0.0"
   "dompurify@<3.5.0": ">=3.5.0 <4.0.0"
