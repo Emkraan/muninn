@@ -385,8 +385,8 @@ catalogs:
       specifier: ^31.0.0
       version: 31.0.0
     jsonpath-plus:
-      specifier: ^10.4.0
-      version: 10.4.0
+      specifier: ^11.0.0
+      version: 11.3.1
     jszip:
       specifier: ^3.10.1
       version: 3.10.1
@@ -640,7 +640,7 @@ importers:
     dependencies:
       jsonpath-plus:
         specifier: 'catalog:'
-        version: 10.4.0
+        version: 11.3.1
     devDependencies:
       '@playwright/test':
         specifier: 'catalog:'
@@ -1369,7 +1369,7 @@ importers:
         version: 11.18.0(@tanstack/react-query@5.101.2(react@19.3.1))(@trpc/client@11.18.0(@trpc/server@11.18.0(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2))(@trpc/server@11.18.0(@typescript/typescript6@6.0.2))(@typescript/typescript6@6.0.2)(react@19.3.1)
       jsonpath-plus:
         specifier: 'catalog:'
-        version: 10.4.0
+        version: 11.3.1
       lodash.clonedeep:
         specifier: 'catalog:'
         version: 4.5.0
@@ -2702,7 +2702,7 @@ importers:
         version: 1.11.21
       jsonpath-plus:
         specifier: 'catalog:'
-        version: 10.4.0
+        version: 11.3.1
       lucide-react:
         specifier: 'catalog:'
         version: 1.24.0(react@19.3.1)
@@ -5030,8 +5030,20 @@ packages:
     peerDependencies:
       jsep: ^0.4.0||^1.0.0
 
+  '@jsep-plugin/assignment@1.4.0':
+    resolution: {integrity: sha512-nw2Px23Eirx0PFTVoPrb3FEq9Wkmg6vxcDtt38MtBCf1G0tjLCB9cK+3seOXyiw+6+aalgYhvJabQbWwMVKlEQ==}
+    engines: {node: '>= 10.16.0'}
+    peerDependencies:
+      jsep: ^0.4.0||^1.0.0
+
   '@jsep-plugin/regex@1.0.4':
     resolution: {integrity: sha512-q7qL4Mgjs1vByCaTnDFcBnV9HS7GVPJX5vyVoCgZHNSC9rjwIlmbXG5sUuorR5ndfHAIlJ8pVStxvjXHbNvtUg==}
+    engines: {node: '>= 10.16.0'}
+    peerDependencies:
+      jsep: ^0.4.0||^1.0.0
+
+  '@jsep-plugin/regex@1.1.0':
+    resolution: {integrity: sha512-2Vkbda+XRjK6VTI6Lrh0sNBuMT8mZ51EhqMvO+V2rSdmqjs7NAGssxPZfkL23EFzYfSrvxyd1ZjOdqPQMM50og==}
     engines: {node: '>= 10.16.0'}
     peerDependencies:
       jsep: ^0.4.0||^1.0.0
@@ -10910,6 +10922,10 @@ packages:
     resolution: {integrity: sha512-B7qPcEVE3NVkmSJbaYxvv4cHkVW7DQsZz13pUMrfS8z8Q/BuShN+gcTXrUlPiGqM2/t/EEaI030bpxMqY8gMlw==}
     engines: {node: '>= 10.16.0'}
 
+  jsep@1.6.0:
+    resolution: {integrity: sha512-Y8Tr54CX7B5YGAwo7/n8eumidEX3Opx98RyyQVnlHqUaZcPA8uUzL2v1rshr9ypW9Q6hNjfJtg3sL+8kaNE7TA==}
+    engines: {node: '>= 20.16.0'}
+
   jsesc@3.1.0:
     resolution: {integrity: sha512-/sM3dO2FOzXjKQhJuo0Q173wf2KOo8t4I8vHy6lF9poUp7bKT0/NHE8fPX23PwfhnykfqnC2xRxOnVw5XuGIaA==}
     engines: {node: '>=6'}
@@ -10950,6 +10966,11 @@ packages:
   jsonpath-plus@10.4.0:
     resolution: {integrity: sha512-T92WWatJXmhBbKsgH/0hl+jxjdXrifi5IKeMY02DWggRxX0UElcbVzPlmgLTbvsPeW1PasQ6xE2Q75stkhGbsA==}
     engines: {node: '>=18.0.0'}
+    hasBin: true
+
+  jsonpath-plus@11.3.1:
+    resolution: {integrity: sha512-sTpaCIBTSpCx5Xuy4LgjeRbaWBa0Vx0V4KB0eqStii2FUzCi7PfY7tSoGPd8RCP31Nlto7tKBm5l5PWYktik/A==}
+    engines: {node: '>=22.0.0'}
     hasBin: true
 
   jszip@3.10.1:
@@ -18693,9 +18714,17 @@ snapshots:
     dependencies:
       jsep: 1.4.0
 
+  '@jsep-plugin/assignment@1.4.0(jsep@1.6.0)':
+    dependencies:
+      jsep: 1.6.0
+
   '@jsep-plugin/regex@1.0.4(jsep@1.4.0)':
     dependencies:
       jsep: 1.4.0
+
+  '@jsep-plugin/regex@1.1.0(jsep@1.6.0)':
+    dependencies:
+      jsep: 1.6.0
 
   '@jsonjoy.com/base64@1.1.2(tslib@2.8.1)':
     dependencies:
@@ -25463,6 +25492,8 @@ snapshots:
 
   jsep@1.4.0: {}
 
+  jsep@1.6.0: {}
+
   jsesc@3.1.0: {}
 
   json-buffer@3.0.1: {}
@@ -25494,6 +25525,12 @@ snapshots:
       '@jsep-plugin/assignment': 1.3.0(jsep@1.4.0)
       '@jsep-plugin/regex': 1.0.4(jsep@1.4.0)
       jsep: 1.4.0
+
+  jsonpath-plus@11.3.1:
+    dependencies:
+      '@jsep-plugin/assignment': 1.4.0(jsep@1.6.0)
+      '@jsep-plugin/regex': 1.1.0(jsep@1.6.0)
+      jsep: 1.6.0
 
   jszip@3.10.1:
     dependencies:
