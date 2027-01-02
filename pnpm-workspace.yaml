@@ -139,7 +139,7 @@ catalog:
   jsdom: ^31.0.0
   json5: ^2.2.3
   jsonpath-plus: ^11.0.0
-  ldapts: 8.2.0
+  ldapts: 9.3.11
   lodash.clonedeep: ^4.5.0
   lucide-react: ^1.24.0
   "mantine-contextmenu": ^9.3.1
