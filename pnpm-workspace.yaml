@@ -273,7 +273,7 @@ overrides:
   "http-proxy-middleware@>=0.8.0 <2.0.12": ">=2.0.12 <5.0.0"
   "immutable@>=5.0.0-beta.1 <5.1.8": ">=5.1.8"
   "ip-address@<10.7.4": ">=10.7.4 <11.0.0"
-  "joi@<17.13.9": ">=17.13.9 <18.0.0"
+  "joi@<17.13.9": ">=17.13.9 <19.0.0"
   # Stays below 4: gray-matter, which reads the front matter of the docs, calls
   # yaml.safeLoad, and js-yaml 4 removed it. renovate.json holds this too.
   "js-yaml@<3.15.0": ">=3.15.0 <4.0.0"
